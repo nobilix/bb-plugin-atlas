@@ -53,6 +53,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The label the issue is filed under; a fresh repository does not have it.
+          gh label create upstream --color 0e8a16 \
+            --description "A newer bb release than the pin" 2>/dev/null || true
           gh issue create \
             --title "${{ steps.existing.outputs.title }}" \
             --body-file upstream-delta.md \
