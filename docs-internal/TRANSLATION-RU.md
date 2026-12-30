@@ -1,6 +1,6 @@
 # Russian locale: English pages → Russian pages
 
-The Russian pages under `site/src/content/docs/ru/` and `site/src/content/intros/ru/` are written **from the current English MDX**. The English pages carry the facts: the pinned release bb 0.49.0 / SDK 0.6.132, the 32 / 5 / 6 / 37 count vocabulary, the verified claims in `VERIFIED-AT-PIN.md`.
+The Russian pages under `site/src/content/docs/ru/` and `site/src/content/intros/ru/` are written **from the current English MDX**. The English pages carry the facts: the pinned release bb 0.52.1 / SDK 0.6.343, the 39 / 5 / 6 / 44 count vocabulary, the verified claims in `VERIFIED-AT-PIN.md`.
 
 How Russian is written — voice, accuracy rules, glossary — is in [`translations/ru/STYLE.md`](../translations/ru/STYLE.md). It is the system prompt of the translation script and the guide for editing a page by hand, so there is one set of rules for both.
 
@@ -19,7 +19,7 @@ The site's own UI strings are in `site/src/i18n/ui.ts`; the reader-facing text o
 
 ## Updating the Russian pages
 
-`translations/ru/translate.py` writes a Russian page from its English source with the Gemini API, in three passes: a first draft with the whole English site as context, a pass that rewrites whatever still reads as a translation, and a check that compares the two pages and fixes meaning only. It prints every fix the check made, and what the run cost.
+`translations/ru/translate.py` writes a Russian page from its English source with Gemini, called through the Antigravity CLI (`agy`), in three passes: a first draft with the whole English site as context, a pass that rewrites whatever still reads as a translation, and a check that compares the two pages and fixes meaning only. It prints every fix the check made, and how many tokens the run took.
 
 ```sh
 uv run translations/ru/translate.py docs/start.mdx   # the pages whose English changed
@@ -28,4 +28,4 @@ uv run translations/ru/translate.py --report         # glossary forms STYLE.md r
 uv run translations/ru/translate_surfaces.py         # the surface and group text whose English changed
 ```
 
-The key is `$GEMINI_API_KEY` or the macOS keychain item `gemini-api-key`. Read the printed fixes, then `pnpm build && pnpm test`. For a one-sentence change in English, editing the Russian page by hand and updating its `sourceHash` is simpler.
+`agy` has to be installed and signed in; `agy usage` shows what is left of the quota. Read the printed fixes, then `pnpm build && pnpm test`. For a one-sentence change in English, editing the Russian page by hand and updating its `sourceHash` is simpler.

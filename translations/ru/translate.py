@@ -1,21 +1,20 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["google-genai>=1.33", "pydantic>=2"]
+# dependencies = ["pydantic>=2"]
 # ///
 """
-Write the Russian pages from the English ones with the Gemini API.
+Write the Russian pages from the English ones with Gemini, through the Antigravity CLI.
 
 One page per call, in three passes. The first pass rewrites the English page in
 Russian under the rules in STYLE.md, with the whole English site in its context
-so every page is written knowing what bb is and naming things the same way; the
-repeated prefix is cached by the API. The second pass sees only the Russian page
+so every page is written knowing what bb is and naming things the same way. The second pass sees only the Russian page
 and the rules, and rewrites whatever still reads as a translation. The third
 puts the English and the Russian page side by side and fixes only meaning: who
 does what, must against does, hedges, security claims, facts lost or added. It
 returns edits, not a page, so every change is printed and can be reviewed. A
 report at the end lists any term the glossary rules out that still made it into
-a page, and what the run cost.
+a page, and how many tokens the run took.
 
 Code blocks and MDX markers are replaced by placeholders before any pass and
 restored after, so the model never sees them; code spans, links, headings and
@@ -27,36 +26,34 @@ English. Only --check starts from them.
 
     uv run translations/ru/translate.py                   # every page
     uv run translations/ru/translate.py docs/start.mdx    # one page, relative to site/src/content
-    uv run translations/ru/translate.py --selftest        # check the masking and the checks, no API calls
+    uv run translations/ru/translate.py --selftest        # check the masking and the checks, no model calls
     uv run translations/ru/translate.py --check           # only the third pass, on the pages as they are
     uv run translations/ru/translate.py --report          # the consistency report on the pages as they are
 
-The key comes from $GEMINI_API_KEY, else from the macOS keychain item
-`gemini-api-key` (`security add-generic-password -a "$USER" -s gemini-api-key -w`).
+It needs `agy`, signed in; the run counts against that account's quota (`agy usage`).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 from dataclasses import dataclass
 from pathlib import Path
+
+from pydantic import BaseModel
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 CONTENT = REPO / "site" / "src" / "content"
 ROOTS = ("docs", "intros")
 STYLE = (HERE / "STYLE.md").read_text().split("\n---\n", 1)[1].strip()
-# The strongest model the API serves since the 3.x Pro previews were retired. In a trial on
-# four pages it also caught twice as many meaning errors as 3.1 Pro did, so it checks too.
-DEFAULT_MODEL = "gemini-3.8-flash"
-CHECK_MODEL = "gemini-3.8-flash"
+MODEL = "gemini-4-neon-high"
 
 # The agent corpus is English on every page, so links to it are not localized.
 ENGLISH_ONLY = {"/llms.txt", "/llms-full.txt", "/llms-small.txt", "/briefs.json"}
@@ -219,18 +216,6 @@ def render(page: Page, title: str, description: str, body: str) -> str:
 # --- the model -------------------------------------------------------------
 
 
-def api_key() -> str:
-    if key := os.environ.get("GEMINI_API_KEY"):
-        return key
-    try:
-        return subprocess.run(
-            ["security", "find-generic-password", "-a", os.environ.get("USER", ""), "-s", "gemini-api-key", "-w"],
-            capture_output=True, text=True, check=True,
-        ).stdout.strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        sys.exit("No key: set GEMINI_API_KEY or add the keychain item `gemini-api-key`.")
-
-
 FIRST = """Перепиши эту страницу по-русски по правилам из системной инструкции.
 Верни title, description и body. Плейсхолдеры ⟦…⟧, фрагменты в обратных кавычках и адреса ссылок оставь как есть.
 
@@ -283,54 +268,46 @@ def first_pass_instruction() -> str:
 
 
 class Usage:
-    """Tokens spent across all calls, and what they cost at list price."""
-
-    # USD per million tokens: input, cached input, output (thinking included).
-    PRICES = {"gemini-3.8-flash": (0.75, 0.075, 3.75)}
+    """Tokens spent across all calls."""
 
     def __init__(self) -> None:
         self.lock = Lock()
         self.input = self.output = 0
-        self.cost = 0.0
 
-    def add(self, model: str, meta) -> None:
-        fresh = (meta.prompt_token_count or 0) - (cached := meta.cached_content_token_count or 0)
-        out = (meta.candidates_token_count or 0) + (meta.thoughts_token_count or 0)
-        price = self.PRICES.get(model, (0, 0, 0))
+    def add(self, usage: dict) -> None:
         with self.lock:
-            self.input += fresh + cached
-            self.output += out
-            self.cost += (fresh * price[0] + cached * price[1] + out * price[2]) / 1e6
+            self.input += usage["input_tokens"]
+            self.output += usage["output_tokens"]
 
     def __str__(self) -> str:
-        return f"tokens: {self.input} in, {self.output} out, ≈ ${self.cost:.2f} at list price"
+        return f"tokens: {self.input} in, {self.output} out"
 
 
 USAGE = Usage()
 
 
-def ask(client, model: str, system: str, prompt: str, data: dict, schema=None) -> dict:
-    from google.genai import types
-    from pydantic import BaseModel
+class Result(BaseModel):
+    title: str
+    description: str
+    body: str
 
-    class Result(BaseModel):
-        title: str
-        description: str
-        body: str
 
-    response = client.models.generate_content(
-        model=model,
-        contents=prompt + json.dumps(data, ensure_ascii=False),
-        config=types.GenerateContentConfig(
-            system_instruction=system,
-            response_mime_type="application/json",
-            response_schema=schema or Result,
-        ),
-    )
-    USAGE.add(model, response.usage_metadata)
-    if response.parsed is None:
-        raise RuntimeError("the model returned nothing")
-    return response.parsed.model_dump()
+def ask(model: str, system: str, prompt: str, data: dict, schema: type[BaseModel] = Result) -> dict:
+    """One turn of `agy` in an empty directory: text in, JSON of the schema's shape out."""
+    with tempfile.TemporaryDirectory() as empty:
+        run = subprocess.run(
+            ["agy", "--sandbox", "--disable-slash-commands", "--output-format", "json", "--model", model,
+             "--json-schema", json.dumps(schema.model_json_schema())],
+            input=f"{system}\n\n# Задание\n\nОтветь сразу, не пользуясь инструментами.\n\n{prompt}{json.dumps(data, ensure_ascii=False)}",
+            cwd=empty, capture_output=True, text=True, timeout=1200,
+        )
+    if run.returncode or not run.stdout.strip():
+        raise RuntimeError(f"agy: {(run.stderr or run.stdout).strip()[-400:]}")
+    answer = json.loads(run.stdout)
+    if answer["status"] != "SUCCESS" or not answer.get("structured_output"):
+        raise RuntimeError(f"agy: {answer['status']}, no structured output")
+    USAGE.add(answer["usage"])
+    return schema.model_validate(answer["structured_output"]).model_dump()
 
 
 def repair(english: str, russian: dict) -> dict:
@@ -353,10 +330,8 @@ def prose_fixes(text: str) -> str:
     return re.sub(r"<([^<>\n]+)>", r"&lt;\1&gt;", text)
 
 
-def check(client, page: Page, russian: dict) -> tuple[dict, list[str]]:
+def check(page: Page, russian: dict) -> tuple[dict, list[str]]:
     """The third pass: the English and the Russian page side by side, meaning fixed where they part."""
-    from pydantic import BaseModel
-
     class Edit(BaseModel):
         before: str
         after: str
@@ -366,7 +341,7 @@ def check(client, page: Page, russian: dict) -> tuple[dict, list[str]]:
         edits: list[Edit]
 
     english = {"title": page.title, "description": page.description, "body": page.body}
-    edits = ask(client, CHECK_MODEL, STYLE, CHECK, {"english": english, "russian": russian}, Edits)["edits"]
+    edits = ask(MODEL, STYLE, CHECK, {"english": english, "russian": russian}, Edits)["edits"]
     notes = []
     for edit in edits:
         field = next((f for f in ("title", "description", "body") if russian[f].count(edit["before"]) == 1), None)
@@ -382,24 +357,24 @@ def check(client, page: Page, russian: dict) -> tuple[dict, list[str]]:
     return russian, notes
 
 
-def translate(client, model: str, context: str, page: Page) -> tuple[str, list[str]]:
+def translate(model: str, context: str, page: Page) -> tuple[str, list[str]]:
     """Returns the Russian file and notes; raises when no attempt keeps the page intact."""
     english = {"title": page.title, "description": page.description, "body": page.body}
     notes: list[str] = []
     for attempt in range(2):
-        first = repair(page.body, ask(client, model, context, FIRST, english))
+        first = repair(page.body, ask(model, context, FIRST, english))
         if issues := problems(page.body, first["body"]):
             notes.append(f"first pass, try {attempt + 1}: {'; '.join(issues)}")
             continue
         for _ in range(2):
-            second = repair(page.body, ask(client, model, STYLE, SECOND, first))
+            second = repair(page.body, ask(model, STYLE, SECOND, first))
             if not (issues := problems(page.body, second["body"])):
                 break
             notes.append(f"second pass: {'; '.join(issues)}")
         else:
             notes.append("kept the first pass: the second kept breaking the page")
             second = first
-        checked, fixes = check(client, page, second)
+        checked, fixes = check(page, second)
         return render(page, **checked), notes + fixes
     raise RuntimeError("; ".join(notes))
 
@@ -439,7 +414,7 @@ def consistency_report(sources: list[Path]) -> None:
 
 
 def selftest() -> int:
-    """No API: masking round-trips, and the checks accept the Russian pages the tests accept."""
+    """No model: masking round-trips, and the checks accept the Russian pages the tests accept."""
     failed = 0
     for source in english_pages():
         page = load(source)
@@ -459,11 +434,11 @@ def selftest() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pages", nargs="*", help="English pages relative to site/src/content, e.g. docs/start.mdx")
-    parser.add_argument("--model", default=os.environ.get("GEMINI_MODEL", DEFAULT_MODEL))
+    parser.add_argument("--model", default=MODEL)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--selftest", action="store_true")
-    parser.add_argument("--report", action="store_true", help="only the consistency report, no API calls")
-    parser.add_argument("--check", action="store_true", help=f"only the third pass ({CHECK_MODEL}), on the Russian pages as they are")
+    parser.add_argument("--report", action="store_true", help="only the consistency report, no model calls")
+    parser.add_argument("--check", action="store_true", help=f"only the third pass ({MODEL}), on the Russian pages as they are")
     args = parser.parse_args()
     if args.selftest:
         return selftest()
@@ -471,9 +446,6 @@ def main() -> int:
         consistency_report(english_pages())
         return 0
 
-    from google import genai
-
-    client = genai.Client(api_key=api_key())
     sources = [CONTENT / p for p in args.pages] if args.pages else english_pages()
     context = "" if args.check else first_pass_instruction()
 
@@ -482,14 +454,14 @@ def main() -> int:
         # Links as the English page has them; rendering puts the locale back.
         russian = {"title": front_value(front, "title"), "description": front_value(front, "description"),
                    "body": re.sub(r"\]\(/ru(?=/)", "](", mask(body)[0])}
-        checked, notes = check(client, page, russian)
+        checked, notes = check(page, russian)
         return render(page, **checked), notes
 
     def run(source: Path) -> bool:
         page = load(source)
         name = source.relative_to(CONTENT)
         try:
-            text, notes = verify(page) if args.check else translate(client, args.model, context, page)
+            text, notes = verify(page) if args.check else translate(args.model, context, page)
         except Exception as error:  # noqa: BLE001 — one page failing must not stop the rest
             print(f"✗ {name}: {error}", flush=True)
             return False
@@ -498,7 +470,7 @@ def main() -> int:
         print(f"✓ {name}" + "".join(f"\n    {n}" for n in notes), flush=True)
         return True
 
-    print(f"{len(sources)} pages with {CHECK_MODEL if args.check else args.model}", flush=True)
+    print(f"{len(sources)} pages with {MODEL if args.check else args.model}", flush=True)
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(run, sources))
     print(f"{sum(results)} written, {len(results) - sum(results)} failed")

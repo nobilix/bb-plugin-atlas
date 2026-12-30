@@ -31,8 +31,8 @@ This file is the system prompt of `translations/ru/translate.py`, and the guide 
 | English | Русский |
 |---|---|
 | surface | поверхность |
-| slot; slot method (`app.slots.*`) | слот; метод-слот («32 метода-слота») |
-| builder region; registration point | регион билдера; точка регистрации («37 точек регистрации»; никогда не одно суммарное число «слотов») |
+| slot; slot method (`app.slots.*`) | слот; метод-слот («39 методов-слотов») |
+| builder region; registration point | регион билдера; точка регистрации («44 точки регистрации»; никогда не одно суммарное число «слотов») |
 | entry; server / app / host entry | точка входа; серверная / клиентская / хостовая точка входа |
 | factory | фабрика |
 | thread | тред |
@@ -64,6 +64,9 @@ This file is the system prompt of `translations/ru/translate.py`, and the guide 
 | props; hook (React) | пропсы; хук |
 | permalink | постоянная ссылка |
 | changelog | changelog |
+| preview (API, package) | превью |
+| service; to provide a service | сервис; предоставлять сервис |
+| exclusive slot | эксклюзивный слот |
 | breaking change | ломающее изменение |
 
 ## Пример

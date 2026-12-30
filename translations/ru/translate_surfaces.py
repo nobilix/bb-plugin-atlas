@@ -1,15 +1,15 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["google-genai>=1.33", "pydantic>=2"]
+# dependencies = ["pydantic>=2"]
 # ///
 """
 Write the Russian overlay of data/surfaces.json, translations/ru/surfaces.json,
-with the Gemini API.
+with Gemini, through the Antigravity CLI.
 
 Only groups and surfaces that are new or whose English changed are written; the
 list comes from hash.mjs, the code the tests use. Entries go in batches with the
-whole English site in context, as the pages do, then the check model compares
+whole English site in context, as the pages do, then a second call compares
 each batch with the English and fixes meaning only. Each entry written gets
 the hash of the English it was made from (hash.mjs computes it, as the tests
 do); an entry that failed keeps its old hash, so it stays stale.
@@ -23,7 +23,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from translate import CHECK_MODEL, DEFAULT_MODEL, HERE, REPO, STYLE, USAGE, api_key, ask, first_pass_instruction, problems, repair
+from translate import HERE, MODEL, REPO, STYLE, USAGE, ask, first_pass_instruction, problems, repair
 
 SOURCE = REPO / "data" / "surfaces.json"
 OVERLAY = HERE / "surfaces.json"
@@ -119,18 +119,18 @@ def schemas():
     return Batch, Checked
 
 
-def translate_batch(client, model: str, context: str, english: list[dict]) -> tuple[dict[str, dict], list[str]]:
+def translate_batch(model: str, context: str, english: list[dict]) -> tuple[dict[str, dict], list[str]]:
     Batch, Checked = schemas()
     by_id = {e["id"]: e for e in english}
     for attempt in range(2):
-        answer = ask(client, model, context, FIRST, {"entries": english}, Batch)["entries"]
+        answer = ask(model, context, FIRST, {"entries": english}, Batch)["entries"]
         draft = {e["id"]: repaired(by_id[e["id"]], e) for e in answer if e["id"] in by_id}
         if set(draft) == set(by_id) and not any(broken(by_id[i], draft[i]) for i in by_id):
             break
     else:
         bad = {i: broken(by_id[i], draft[i]) if i in draft else ["missing"] for i in by_id}
         raise RuntimeError("; ".join(f"{i}: {', '.join(v)}" for i, v in bad.items() if v))
-    checked = ask(client, CHECK_MODEL, STYLE, CHECK, {"english": english, "russian": list(draft.values())}, Checked)
+    checked = ask(MODEL, STYLE, CHECK, {"english": english, "russian": list(draft.values())}, Checked)
     fixed = {e["id"]: repaired(by_id[e["id"]], e) for e in checked["entries"] if e["id"] in by_id}
     # A fix that breaks an entry is dropped: the draft already passed.
     result = {i: fixed[i] if i in fixed and not broken(by_id[i], fixed[i]) else draft[i] for i in by_id}
@@ -150,8 +150,6 @@ def overlay_entry(kind: str, english: dict, russian: dict, source_hash: str) -> 
 
 
 def main() -> int:
-    from google import genai
-
     todo = stale()
     if not todo:
         print("translations/ru/surfaces.json: all groups and surfaces current")
@@ -160,13 +158,12 @@ def main() -> int:
     items = {f"{kind}/{item['id']}": english_entry(kind, item) for kind in ("groups", "surfaces") for item in source[kind]}
     english = [items[key] for key in todo]
     batches = [english[i:i + BATCH] for i in range(0, len(english), BATCH)]
-    client = genai.Client(api_key=api_key())
     context = first_pass_instruction()
-    print(f"{len(english)} entries in {len(batches)} batches with {DEFAULT_MODEL}, checked with {CHECK_MODEL}", flush=True)
+    print(f"{len(english)} entries in {len(batches)} batches with {MODEL}", flush=True)
 
     def run(batch: list[dict]):
         try:
-            return translate_batch(client, DEFAULT_MODEL, context, batch)
+            return translate_batch(MODEL, context, batch)
         except Exception as error:  # noqa: BLE001 — one batch failing must not stop the rest
             print(f"✗ {', '.join(e['id'] for e in batch)}: {error}", flush=True)
             return None
