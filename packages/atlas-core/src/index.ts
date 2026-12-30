@@ -4,6 +4,7 @@
  * a pin, and returns records, Markdown or URLs.
  */
 export * from "./schema.ts";
+export * from "./symbol-key.ts";
 export * from "./permalink.ts";
 export * from "./rules.ts";
 export * from "./annotations.ts";

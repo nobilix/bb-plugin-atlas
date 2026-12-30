@@ -39,8 +39,13 @@ export const SYMBOL_KINDS = [
   "property",
 ] as const;
 
+/** The preview package. A record without `package` is about `@get-bb/plugin-sdk`. */
+export const PREVIEW_PACKAGE = "@get-bb/plugin";
+const PackageSchema = z.literal(PREVIEW_PACKAGE).optional();
+
 export const SymbolSchema = z.object({
   name: z.string().min(1),
+  package: PackageSchema,
   path: z.string().min(1),
   line: z.int().positive(),
   kind: z.enum(SYMBOL_KINDS),
@@ -56,6 +61,7 @@ export const SurfaceSchema = z.object({
   summary: z.string(),
   bullets: z.array(z.string()),
   tagline: z.string().optional(),
+  package: PackageSchema,
   reference: z.array(z.string()).optional(),
   experimental: z.boolean(),
   firstParty: z.array(z.string()),

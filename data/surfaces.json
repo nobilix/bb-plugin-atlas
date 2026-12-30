@@ -4,7 +4,7 @@
       "blurb": "The main bb window, containing the sidebar, the conversation, and the side panel. A plugin can add rows, controls, panel tabs, and message content to the numbered regions.",
       "fixtureKind": "spatial",
       "id": "app-shell",
-      "sourceLine": 42,
+      "sourceLine": 43,
       "surfaceIds": [
         "sidebar-navigation",
         "nav-panel",
@@ -12,9 +12,12 @@
         "thread-row-metadata",
         "thread-list",
         "sidebar-footer",
+        "thread-header-title",
         "thread-header",
         "thread-actions",
+        "thread-header-row",
         "thread-context-card",
+        "thread-rail",
         "timeline-renderers",
         "message-directives",
         "code-fence-renderers",
@@ -35,7 +38,7 @@
       "blurb": "bb's searchable command menu. A plugin can add actions that match, rank, and run alongside bb's own commands.",
       "fixtureKind": "spatial",
       "id": "command-palette",
-      "sourceLine": 591,
+      "sourceLine": 752,
       "surfaceIds": [
         "command-palette-actions"
       ],
@@ -45,7 +48,7 @@
       "blurb": "The prompt box used to start a thread and to reply inside one. A plugin can replace the box, add banners, menu entries, and action buttons to it, answer mention searches, highlight the draft prompt, and supply the agent that runs the message.",
       "fixtureKind": "spatial",
       "id": "composer",
-      "sourceLine": 620,
+      "sourceLine": 786,
       "surfaceIds": [
         "composer-replacement",
         "composer-banners",
@@ -62,7 +65,7 @@
       "blurb": "The screen bb opens on, holding the new-thread composer and a side panel. A plugin can add a section below the composer, and an action in that panel that opens its own tab.",
       "fixtureKind": "spatial",
       "id": "home",
-      "sourceLine": 841,
+      "sourceLine": 1022,
       "surfaceIds": [
         "homepage-section",
         "new-thread-panel"
@@ -73,7 +76,7 @@
       "blurb": "The settings page bb creates for every installed plugin. A plugin can declare fields for bb to render and add its own section below them.",
       "fixtureKind": "spatial",
       "id": "settings",
-      "sourceLine": 878,
+      "sourceLine": 1060,
       "surfaceIds": [
         "declarative-settings",
         "settings-section"
@@ -84,9 +87,10 @@
       "blurb": "The page bb shows for an installed plugin under Plugins: what it is, what it registers, and whether it is healthy. A plugin can report that it needs configuring, and bb says so at the top of this page.",
       "fixtureKind": "spatial",
       "id": "extensions",
-      "sourceLine": 946,
+      "sourceLine": 1133,
       "surfaceIds": [
-        "plugin-status"
+        "plugin-status",
+        "plugin-management"
       ],
       "title": "Plugin page"
     },
@@ -108,6 +112,7 @@
             "wire",
             "thread-events",
             "dispatch-hook",
+            "delete-finalize-hook",
             "environment-providers",
             "machine-providers",
             "server-access",
@@ -119,11 +124,13 @@
         {
           "surfaceIds": [
             "storage",
+            "exclusive-slots",
             "bb-sdk",
             "thread-plugin-metadata",
             "desktop-browsers",
             "ai-services",
-            "host-components"
+            "host-components",
+            "lazy-components"
           ],
           "title": "Data & platform"
         },
@@ -132,9 +139,17 @@
             "testing"
           ],
           "title": "Confidence"
+        },
+        {
+          "surfaceIds": [
+            "server-entry",
+            "shared-services",
+            "app-entry"
+          ],
+          "title": "New plugin API (preview)"
         }
       ],
-      "sourceLine": 972,
+      "sourceLine": 1171,
       "surfaceIds": [
         "cli",
         "agent-tools",
@@ -142,30 +157,36 @@
         "wire",
         "thread-events",
         "dispatch-hook",
+        "delete-finalize-hook",
         "environment-providers",
         "machine-providers",
         "server-access",
         "host-workers",
         "provider-bridges",
         "storage",
+        "exclusive-slots",
         "bb-sdk",
         "thread-plugin-metadata",
         "desktop-browsers",
         "ai-services",
         "host-components",
-        "testing"
+        "lazy-components",
+        "testing",
+        "server-entry",
+        "shared-services",
+        "app-entry"
       ],
       "title": "Plugin backend"
     }
   ],
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "surfaces": [
@@ -201,7 +222,7 @@
       "group": "app-shell",
       "id": "sidebar-navigation",
       "number": 1,
-      "sourceLine": 49,
+      "sourceLine": 50,
       "summary": "Replace the sidebar's navigation, as a rail or as rows above the thread list. With this, a plugin can:",
       "title": "Sidebar navigation"
     },
@@ -210,6 +231,7 @@
         "PluginNavPanelRegistration",
         "PluginNavPanelRegistration.experimental_sidebar",
         "PluginNavPanelProps",
+        "PluginNavPanelProps.experimental_search",
         "ExperimentalBadge",
         "ExperimentalBadgeTone",
         "ExperimentalFixedTabTargetContract",
@@ -219,31 +241,36 @@
         "experimental_useFixedTabTarget",
         "ExperimentalFixedTabTargetState",
         "PluginNavPanelRegistration.experimental_usePageTitle",
+        "PluginNavPanelRegistration.experimental_headerTitle",
+        "PluginNavPanelRegistration.experimental_hideFromNavigation",
         "ExperimentalPageTitle",
         "ExperimentalPageBreadcrumb",
         "useBbContext",
+        "BbContext.experimental_pluginPanel",
+        "ExperimentalPluginPanelPage",
         "useBbNavigate",
         "BbNavigate.toPluginPanel",
         "BbNavigate.experimental_openTerminal"
       ],
       "bullets": [
         "Build dashboards, boards or inboxes with a custom sidebar on their own routes",
-        "Give the page a shareable URL, pane breadcrumbs and a focused window title",
+        "Share filtered views by URL and give each pane a title, breadcrumbs and a focused window title",
         "Add fixed tabs beside Browser and Terminal, and open terminals it started in any folder",
-        "Show a live count or dot on its navigation entry"
+        "Show a live count or dot on its navigation entry, or keep the page out of navigation and the palette"
       ],
       "experimental": false,
       "firstParty": [
         "Automations",
         "Docs",
         "GitHub",
+        "Skills",
         "Tasks",
         "Theme Preview"
       ],
       "group": "app-shell",
       "id": "nav-panel",
       "number": 2,
-      "sourceLine": 82,
+      "sourceLine": 83,
       "summary": "Add a navigation rail destination that opens a full page your plugin renders. With this, a plugin can:",
       "title": "Full-page panels"
     },
@@ -262,7 +289,7 @@
       "group": "app-shell",
       "id": "thread-row-status",
       "number": 3,
-      "sourceLine": 115,
+      "sourceLine": 128,
       "summary": "Add a small status icon to a thread's row in the sidebar. With this, a plugin can:",
       "title": "Thread row status"
     },
@@ -286,7 +313,7 @@
       "group": "app-shell",
       "id": "thread-row-metadata",
       "number": 4,
-      "sourceLine": 131,
+      "sourceLine": 144,
       "summary": "Add a small badge on the metadata line under each thread's title in the sidebar. With this, a plugin can:",
       "title": "Thread row metadata"
     },
@@ -294,14 +321,21 @@
       "apiSymbols": [
         "PluginThreadListRegistration",
         "PluginThreadListProps",
+        "PluginThreadListProps.experimental_scrollElement",
         "experimental_useSidebarThreads",
+        "experimental_useThread",
+        "ExperimentalThreadState",
+        "ExperimentalThread",
+        "PluginSidebarThreadsState.experimental_page",
         "PluginSidebarThreadsState.experimental_archived",
         "PluginSidebarThreadsState.experimental_hosts",
         "PluginSidebarThreadsState",
         "PluginSidebarThread",
+        "PluginSidebarThread.experimental_statusChangedAt",
         "PluginSidebarSection",
         "experimental_useArchiveEnvironmentThreads",
         "BbNavigate.toThread",
+        "BbNavigate.experimental_threadHref",
         "BbNavigate.toCompose",
         "experimental_useSidebarThreadSplit",
         "PluginSidebarThreadSplit",
@@ -334,7 +368,7 @@
       ],
       "bullets": [
         "Group, sort, and draw every row your own way",
-        "Read live threads, sections, projects, and run status",
+        "Read live threads, sections, projects, and run status, with opt-in paging for active threads",
         "Use optimistic SDK writes and bb's actions to move, pin, rename, restore, archive, and split threads",
         "Keep bb's New thread button, search, and footer around it"
       ],
@@ -345,7 +379,7 @@
       "group": "app-shell",
       "id": "thread-list",
       "number": 5,
-      "sourceLine": 151,
+      "sourceLine": 164,
       "summary": "Replace the sidebar's thread list with one your plugin renders. With this, a plugin can:",
       "title": "The thread list"
     },
@@ -362,6 +396,7 @@
         "PluginSidebarFooterActionRegistration",
         "PluginSidebarFooterActionProps",
         "experimental_useServers",
+        "experimental_hasServers",
         "ExperimentalServers",
         "ExperimentalServer"
       ],
@@ -369,25 +404,47 @@
         "Run an action, or open a small panel above the footer",
         "Show quick status, such as usage limits, without leaving the thread",
         "Follow the user's order and visibility choices in Appearance",
-        "Switch this device to another of its bb servers, in bb Desktop and the mobile app"
+        "Switch this device between its bb servers or add one, in bb Desktop and the mobile app"
       ],
       "experimental": true,
       "firstParty": [
-        "Provider usage"
+        "Provider usage",
+        "Server switcher"
       ],
       "group": "app-shell",
       "id": "sidebar-footer",
       "number": 6,
-      "sourceLine": 206,
+      "sourceLine": 226,
       "summary": "Add an icon to the bottom of bb's sidebar. With this, a plugin can:",
       "title": "Sidebar footer items"
+    },
+    {
+      "apiSymbols": [
+        "PluginAppSlots.experimental_threadHeaderTitle",
+        "ExperimentalThreadHeaderTitleRegistration",
+        "ExperimentalThreadHeaderTitleProps"
+      ],
+      "bullets": [
+        "Show a project › branch breadcrumb when a [header row](thread-header-row) shows the title",
+        "Put links and buttons in the title while bb keeps the thread menu, header buttons and pane controls",
+        "Step aside for bb's rename field while the user renames the thread",
+        "Fall back to bb's title on a crash; users pick one title ([exclusive slots](exclusive-slots))"
+      ],
+      "experimental": true,
+      "firstParty": [],
+      "group": "app-shell",
+      "id": "thread-header-title",
+      "number": 7,
+      "sourceLine": 256,
+      "summary": "Replace the thread title text in the header of every thread pane. With this, a plugin can:",
+      "title": "Thread header title"
     },
     {
       "apiSymbols": [
         "PluginThreadActionPlacement"
       ],
       "bullets": [
-        "Show a labelled button after the workspace's Open button, only while it applies to the thread",
+        "Show an icon-and-label button after the thread's Open button while it applies",
         "Fold into the thread menu on phones and in narrow split panes",
         "Load data only for the threads whose header is on screen"
       ],
@@ -397,8 +454,8 @@
       ],
       "group": "app-shell",
       "id": "thread-header",
-      "number": 7,
-      "sourceLine": 235,
+      "number": 8,
+      "sourceLine": 274,
       "summary": "Add a button to the header of an open thread: a thread action with placement \"header\". With this, a plugin can:",
       "title": "Thread header buttons"
     },
@@ -406,6 +463,7 @@
       "apiSymbols": [
         "PluginThreadActionRegistration",
         "PluginThreadActionDataInput",
+        "PluginThreadActionDataInput.experimental_threads",
         "PluginThreadActionItemInput",
         "PluginThreadActionBulkItemInput",
         "PluginThreadActionTarget",
@@ -417,13 +475,16 @@
         "experimental_useThreadActionRegistrations",
         "experimental_ThreadActionsMenu",
         "experimental_ThreadActionsContextMenu",
-        "experimental_THREAD_ACTION_GROUPS"
+        "experimental_THREAD_ACTION_GROUPS",
+        "ExperimentalThreadRequests",
+        "experimental_useThreadRequests",
+        "ExperimentalPluginActionContext.threadRequests"
       ],
       "bullets": [
         "Appear in every thread menu, the long-press drawer, and the menu for several selected threads",
         "Offer a list of choices that bb renders as a submenu, a drawer step, or a popover",
         "Read app-wide data once and derive each thread's entry from it",
-        "Render bb's own thread menus in a replacement thread list"
+        "Render bb's thread menus in your own list, or run its Archive and Delete with confirmation and Undo"
       ],
       "experimental": true,
       "firstParty": [
@@ -432,28 +493,51 @@
       ],
       "group": "app-shell",
       "id": "thread-actions",
-      "number": 8,
-      "sourceLine": 249,
+      "number": 9,
+      "sourceLine": 288,
       "summary": "Add an action to every thread menu and the sidebar row's quick actions. With this, a plugin can:",
       "title": "Thread menu actions"
     },
     {
       "apiSymbols": [
+        "PluginAppSlots.experimental_threadHeaderRow",
+        "ExperimentalThreadHeaderRowRegistration",
+        "ExperimentalThreadHeaderRowProps"
+      ],
+      "bullets": [
+        "Show a tab strip of the threads that share the thread's environment",
+        "Stack with other plugins' rows in a set order, in every thread pane of a split layout",
+        "Open or switch the thread's side-panel tabs and navigate between threads",
+        "Take no space for a thread by rendering nothing; a crash removes only that row"
+      ],
+      "experimental": true,
+      "firstParty": [],
+      "group": "app-shell",
+      "id": "thread-header-row",
+      "number": 10,
+      "sourceLine": 322,
+      "summary": "Add a full-width row between a thread's header and its conversation. With this, a plugin can:",
+      "title": "Rows under the thread header"
+    },
+    {
+      "apiSymbols": [
+        "PluginAppSlots.experimental_threadContextItem",
+        "ExperimentalThreadContextItemRegistration",
+        "ExperimentalThreadContextItemBanner",
+        "ExperimentalThreadContextItemCard",
         "PluginAppSlots.experimental_threadContextCardRow",
         "PluginAppSlots.experimental_threadContextCardSection",
         "ExperimentalThreadContextCardRowRegistration",
         "ExperimentalThreadContextCardSectionRegistration",
         "ExperimentalThreadContextCardProps",
-        "experimental_useThreadContextKind",
-        "ExperimentalThreadContextKind",
         "experimental_ThreadContextCardRow",
         "ExperimentalThreadContextCardRowProps"
       ],
       "bullets": [
         "Keep a pull request, change counts, or related threads in view while messages scroll",
-        "Sit among bb's own rows in the Info tab's groups, drawn with the same row",
-        "Hide a matching context segment while the pane shows the card",
-        "Leave the card, placement, and the header button to bb"
+        "Sit among bb's own rows and sections in the Info tab's groups, drawn with the same row and section",
+        "Show one item in the card and above the composer, never twice in the same pane",
+        "Appear in thread panes on desktops and tablets, never on phones"
       ],
       "experimental": true,
       "firstParty": [
@@ -462,10 +546,40 @@
       ],
       "group": "app-shell",
       "id": "thread-context-card",
-      "number": 9,
-      "sourceLine": 279,
-      "summary": "Add a row or a titled section to the context card of every thread pane. With this, a plugin can:",
+      "number": 11,
+      "sourceLine": 340,
+      "summary": "Add thread context that bb places in the context card, above the composer, or both. With this, a plugin can:",
       "title": "Thread context card"
+    },
+    {
+      "apiSymbols": [
+        "PluginAppSlots.experimental_threadRailOutline",
+        "ExperimentalThreadRailOutlineRegistration",
+        "ExperimentalThreadRailOutlineProps",
+        "PluginAppSlots.experimental_threadRail",
+        "ExperimentalThreadRailRegistration",
+        "ExperimentalThreadRailProps",
+        "experimental_useConversationOutline",
+        "ExperimentalConversationOutline",
+        "ExperimentalConversationOutlineItem",
+        "experimental_useTimelineViewport",
+        "ExperimentalTimelineViewport",
+        "BbNavigate.toThread"
+      ],
+      "bullets": [
+        "Draw your own outline of every prompt and reply; users pick one ([exclusive slots](exclusive-slots))",
+        "Mark the messages in view and reveal any message in place, as bb's outline does",
+        "Stack a minimap or other strip under the outline, in every pane of a split layout",
+        "Pause while the pane is too narrow; a crash falls back to bb's outline"
+      ],
+      "experimental": true,
+      "firstParty": [],
+      "group": "app-shell",
+      "id": "thread-rail",
+      "number": 12,
+      "sourceLine": 367,
+      "summary": "Replace bb's thread outline, or add an item to the rail beside a thread's conversation. With this, a plugin can:",
+      "title": "Thread outline and rail"
     },
     {
       "apiSymbols": [
@@ -480,8 +594,8 @@
       "firstParty": [],
       "group": "app-shell",
       "id": "timeline-renderers",
-      "number": 10,
-      "sourceLine": 304,
+      "number": 13,
+      "sourceLine": 394,
       "summary": "Add rich detail to the timeline entries your plugin creates. With this, a plugin can:",
       "title": "Timeline entry content"
     },
@@ -494,7 +608,8 @@
       "bullets": [
         "Let an agent write `::name` to place your component in its message",
         "Show charts, task lists, or previews inline in the conversation",
-        "Open workspace files when someone clicks the embed"
+        "Open the thread's files when someone clicks the embed",
+        "Share a name only by the [user's pick](exclusive-slots); it shows as text until then"
       ],
       "experimental": false,
       "firstParty": [
@@ -506,8 +621,8 @@
       ],
       "group": "app-shell",
       "id": "message-directives",
-      "number": 11,
-      "sourceLine": 319,
+      "number": 14,
+      "sourceLine": 409,
       "summary": "Add live components to an agent's reply. With this, a plugin can:",
       "title": "Rich message embeds"
     },
@@ -515,20 +630,22 @@
       "apiSymbols": [
         "ExperimentalCodeFenceRendererRegistration",
         "ExperimentalCodeFenceRendererProps",
-        "ExperimentalCodeFenceStatus"
+        "ExperimentalCodeFenceStatus",
+        "experimental_WideBlock",
+        "ExperimentalWideBlockProps"
       ],
       "bullets": [
         "Let an agent write a fenced ```ui block that your component renders live as the reply streams",
         "Keep one component, with its state, per block for the whole reply",
         "Tell a block that is still streaming from one that closed or was cut off",
-        "Fall back to BB's code block when the plugin is off or a block's component throws"
+        "Fall back to BB's code block if off or throwing; [one pick](exclusive-slots) per language"
       ],
       "experimental": true,
       "firstParty": [],
       "group": "app-shell",
       "id": "code-fence-renderers",
-      "number": 12,
-      "sourceLine": 342,
+      "number": 15,
+      "sourceLine": 433,
       "summary": "Replace fenced code blocks in an agent's reply with live UI. With this, a plugin can:",
       "title": "Inline code-block renderers"
     },
@@ -536,12 +653,36 @@
       "apiSymbols": [
         "PluginMessageActionRegistration",
         "PluginMessageActionContext",
-        "ThreadChatMessageReference"
+        "ExperimentalPluginActionContext",
+        "ThreadChatMessageReference",
+        "BbNavigate.toThread",
+        "BbNavigate.experimental_threadHref",
+        "PluginMessageActionRegistration.experimental_surfaces",
+        "ExperimentalMessageActionSurface",
+        "PluginMessageActionRegistration.experimental_placement",
+        "PluginMessageActionRegistration.experimental_group",
+        "PluginMessageActionRegistration.experimental_order",
+        "experimental_MESSAGE_ACTION_GROUPS",
+        "PluginMessageActionRegistration.experimental_useData",
+        "ExperimentalMessageActionDataInput",
+        "PluginMessageActionRegistration.experimental_item",
+        "PluginMessageActionRegistration.experimental_selectionItem",
+        "ExperimentalMessageActionPlacement",
+        "ExperimentalMessageActionInvocation",
+        "ExperimentalMessageActionItemInput",
+        "ExperimentalMessageActionSelectionInput",
+        "ExperimentalMessageActionRunInput",
+        "ExperimentalMessageAction",
+        "PluginMessageActionContext.composer",
+        "experimental_appendQuoteToDraft",
+        "ThreadChatProps.experimental_messageActions",
+        "ExperimentalThreadChatMessageAction"
       ],
       "bullets": [
-        "Appear under messages on hover, or on text selected in a reply, in the main timeline only",
-        "Receive the message with the sequence its link uses, or the selected text",
-        "Open a [side-panel tab](thread-panel) or write into the composer with the result"
+        "Appear under user or assistant messages, in their menu, or on text selected in a reply",
+        "Show, hide or disable itself per message, from the message, its thread and its own data",
+        "Receive the message with its link sequence and attachments, or the selected text and its Markdown",
+        "Quote into the prompt box, fork the thread, or open bb's Edit, as bb's own actions do"
       ],
       "experimental": false,
       "firstParty": [
@@ -549,8 +690,8 @@
       ],
       "group": "app-shell",
       "id": "message-actions",
-      "number": 13,
-      "sourceLine": 360,
+      "number": 16,
+      "sourceLine": 453,
       "summary": "Add an action to messages in a thread. With this, a plugin can:",
       "title": "Message actions"
     },
@@ -563,7 +704,7 @@
       ],
       "bullets": [
         "Show timestamps, status, or statistics beside chosen user and assistant messages",
-        "Read message identity, creation time, and turn details without receiving streaming text",
+        "Read message identity, link sequence, time, and turn without receiving streaming text",
         "Use React state and shared queries; mounted effects clean up when messages leave view",
         "Rely on bb for placement, styling, ordering, plugin context, and isolated loading and errors"
       ],
@@ -571,8 +712,8 @@
       "firstParty": [],
       "group": "app-shell",
       "id": "message-metadata",
-      "number": 14,
-      "sourceLine": 377,
+      "number": 17,
+      "sourceLine": 494,
       "summary": "Add React metadata above conversation messages or in their hover action row. With this, a plugin can:",
       "title": "Message metadata"
     },
@@ -584,9 +725,17 @@
         "PluginRowPresentation",
         "PluginPendingInteractionRegistration",
         "experimental_useQuestionFormHost",
+        "ExperimentalQuestionFormHost",
         "ExperimentalQuestionFormAction",
         "PluginPendingInteractionProps",
-        "PluginPendingInteractionView"
+        "PluginPendingInteractionView",
+        "experimental_parseMcpElicitation",
+        "experimental_validateMcpFormContent",
+        "McpElicitation",
+        "McpElicitationResponse",
+        "McpFormContent",
+        "McpFormField",
+        "McpFormValidation"
       ],
       "bullets": [
         "Replace the prompt box with your form, even after the turn has ended",
@@ -597,21 +746,38 @@
       "experimental": false,
       "firstParty": [
         "Ask User Question",
+        "Claude Code provider",
+        "Codex provider",
         "Pi provider",
         "Secrets"
       ],
       "group": "app-shell",
       "id": "pending-interaction",
-      "number": 15,
-      "sourceLine": 396,
+      "number": 18,
+      "reference": [
+        "A provider plugin shows an MCP server's form, link, or unsupported request with the component registry's mcp-elicitation-form. The form reads the payload with experimental_parseMcpElicitation and checks answers with experimental_validateMcpFormContent, the rules the bridge applies before it answers the server. The Codex and Claude Code providers render MCP elicitations this way."
+      ],
+      "sourceLine": 513,
       "summary": "Add a form that asks the person a question and returns the answer to the agent. With this, a plugin can:",
       "title": "In-thread forms"
     },
     {
       "apiSymbols": [
+        "experimental_ThreadInfo",
+        "experimental_ThreadInfoEnvironmentRows",
+        "experimental_useThread",
+        "experimental_useEnvironment",
+        "ExperimentalEnvironmentState",
+        "ExperimentalEnvironment",
+        "ExperimentalEnvironmentHost",
+        "experimental_useThreadStorageFiles",
+        "ExperimentalThreadStorageFilesState",
+        "ExperimentalThreadStorageFile",
         "ExperimentalThreadInfoRowRegistration",
         "ExperimentalThreadInfoSectionRegistration",
         "ExperimentalThreadInfoProps",
+        "ExperimentalThreadInfoEnvironmentRowsProps",
+        "ExperimentalThreadInfoEnvironmentRowId",
         "experimental_THREAD_INFO_ROW_GROUPS",
         "experimental_THREAD_INFO_SECTION_GROUPS",
         "experimental_InfoSection",
@@ -626,7 +792,8 @@
       "bullets": [
         "Show plugin state for the thread beside Project, Environment, Branch, and Pull request",
         "List related items in a section with bb's heading, count, collapse, and \"N more\" list",
-        "Sit at any position among bb's own rows and sections, which use the same slots"
+        "Sit among bb's own rows and sections, which use the same slots and hooks",
+        "Show the whole Info body, bb's rows and yours, in a tab of your own"
       ],
       "experimental": true,
       "firstParty": [
@@ -635,8 +802,8 @@
       ],
       "group": "app-shell",
       "id": "thread-info",
-      "number": 16,
-      "sourceLine": 420,
+      "number": 19,
+      "sourceLine": 554,
       "summary": "Add a row to a thread's Info tab details, or a section below them. With this, a plugin can:",
       "title": "Thread Info rows and sections"
     },
@@ -645,21 +812,31 @@
         "PluginSourceCodeRendererRegistration",
         "PluginSourceCodeRendererProps",
         "PluginDiffRendererRegistration",
-        "PluginDiffRendererProps"
+        "PluginDiffRendererProps",
+        "ExperimentalTerminalRendererRegistration",
+        "ExperimentalTerminalRendererProps",
+        "ExperimentalTerminalSession",
+        "ExperimentalTerminalFile",
+        "ExperimentalTerminalAppearance",
+        "ExperimentalTerminalColor",
+        "ExperimentalTerminalConnectOptions",
+        "ExperimentalTerminalConnection",
+        "ExperimentalTerminalConnectionState"
       ],
       "bullets": [
         "Restyle file previews, timeline diffs, and plugin pages in one place",
-        "Replace code and diffs independently",
+        "Replace code, diffs and terminals independently",
+        "Draw a terminal and leave its tabs, shell and connection to bb",
         "Hand any render back to bb, which also takes over if the plugin crashes"
       ],
       "experimental": true,
       "firstParty": [],
       "group": "app-shell",
       "id": "code-renderers",
-      "number": 17,
-      "sourceLine": 448,
-      "summary": "Replace bb's code or diff viewer everywhere it appears. With this, a plugin can:",
-      "title": "Code & diff renderers"
+      "number": 20,
+      "sourceLine": 595,
+      "summary": "Replace bb's code viewer, diff viewer or terminal everywhere it appears. With this, a plugin can:",
+      "title": "Code, diff & terminal renderers"
     },
     {
       "apiSymbols": [
@@ -679,8 +856,8 @@
       ],
       "group": "app-shell",
       "id": "browser-toolbar",
-      "number": 18,
-      "sourceLine": 466,
+      "number": 21,
+      "sourceLine": 623,
       "summary": "Add a control to the toolbar of each Browser tab. With this, a plugin can:",
       "title": "Browser toolbar controls"
     },
@@ -693,6 +870,11 @@
         "experimental_useTabVisible",
         "ExperimentalTabRegistration",
         "ExperimentalTabRegistration.tooltip",
+        "ExperimentalTabPresentation",
+        "ExperimentalTabLauncher",
+        "ExperimentalPanelTabProps",
+        "ExperimentalPanelSurface",
+        "ExperimentalPanelLocation",
         "ExperimentalTabReference",
         "ExperimentalTabContext",
         "ExperimentalPanelController",
@@ -705,10 +887,7 @@
         "ExperimentalThreadActionTabProps",
         "ExperimentalThreadTabProps",
         "ExperimentalThreadTabActionContext",
-        "PluginCommandContext.experimental_panel",
-        "PluginMessageActionContext.experimental_panel",
-        "PluginThreadActionItemInput.experimental_panel",
-        "PluginNewThreadPanelActionContext.experimental_panel"
+        "ExperimentalPluginActionContext.panel"
       ],
       "bullets": [
         "Show closable or pinned plugin tabs alongside the conversation",
@@ -727,16 +906,16 @@
       ],
       "group": "app-shell",
       "id": "thread-panel",
-      "number": 19,
+      "number": 22,
       "reference": [
-        "Register tabs with app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context, availability, useVisible?, component }). context is { kind: 'thread' } or { kind: 'nav-panel', panelId }. Thread tabs and their useVisible receive threadId and environment ({ id } | null, taken from the thread and null only without one) and read anything else about the environment themselves; navigation-page tabs receive subPath. Core Info and the Git plugin's Diff use thread + fixed registrations. tooltip defaults to title; layout is padded (default) or flush.",
-        "availability: 'fixed' creates one pinned, non-closable destination per owner and tab id. availability: 'action' adds a launcher for closable instances; only actions accept run, default params and persisted instance params. Identical params focus the existing instance; different params open siblings. useVisible controls the fixed tab or launcher, never existing action instances. Hooks and components run in plugin scope with crash isolation.",
-        "Open, toggle and close through the surface's panel controller: experimental_useAppPanel() in components, or ctx.experimental_panel in commands, thread actions, message actions, New-thread panel actions and action tabs' run. openTab({ tab: { id, context, availability }, target?, params?, title? }) takes a session-only target for fixed tabs (validated by the tab's experimental_target and read with experimental_useFixedTabTarget, on thread and navigation-page fixed tabs) and persisted params plus a title for action tabs. toggleTab closes the side panel when that tab is showing, otherwise opens it; close() closes the side panel. Unknown, hidden or wrong-context destinations return false. bb's panel toggle, Info and tab-strip controls and the Git plugin's Mod+D command use the same controller.",
-        "List every open tab, bb's and other plugins', with experimental_usePanelTabs(): { open, selectedKey, tabs } in the tab strip's order, each { key, title, status, closable, detail } where detail is info, file, browser, terminal, new-tab, plugin (with its tab reference and params) or plugin-details. getTabs() on the panel controller reads the same list once for commands and other non-component code; selectTab(key) and closeTab(key) run the strip's own select and close; experimental_PanelTabIcon draws a tab's icon. The strip, the phone pager and these calls share one list on the thread view, plugin pages, the New thread screen and the Plugins browse page.",
+        "Register tabs with app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context, availability, useVisible?, component }). context is { kind: 'thread' }, { kind: 'nav-panel', panelId } or { kind: 'panel' }, an action tab offered in every side panel, whose members receive surface (which panel it is in and the location new work should run). Thread tabs and their useVisible receive threadId and environment ({ id } | null, taken from the thread and null only without one) and read anything else about the environment themselves; navigation-page tabs receive subPath. Core Info and the Git plugin's Diff use thread + fixed registrations. tooltip defaults to title; layout is padded (default) or flush.",
+        "availability: 'fixed' creates one pinned, non-closable destination per owner and tab id. availability: 'action' adds a launcher for closable instances; only actions accept run, default params and persisted instance params. Identical params focus the existing instance; different params open siblings. openTab's key identifies the instance instead of its params, so the same key updates the open tab. usePresentation gives an open instance a live title, status and icon; onClose runs after an instance is closed, and bb puts the tab back when it fails. launcher adds a command's shortcut and a trailing component to the tab's row in the New tab page. useVisible controls the fixed tab or launcher, never existing action instances. Hooks and components run in plugin scope with crash isolation.",
+        "Open, toggle and close through the surface's panel controller: experimental_useAppPanel() in components, or ctx.panel in commands, thread actions, message actions, New-thread panel actions and action tabs' run. openTab({ tab: { id, context, availability }, target?, params?, title? }) takes a session-only target for fixed tabs (validated by the tab's experimental_target and read with experimental_useFixedTabTarget, on thread and navigation-page fixed tabs) and persisted params plus a title for action tabs. toggleTab closes the side panel when that tab is showing, otherwise opens it; close() closes the side panel. Unknown, hidden or wrong-context destinations return false. bb's panel toggle, Info and tab-strip controls and the Git plugin's Mod+D command use the same controller.",
+        "List every open tab, bb's and other plugins', with experimental_usePanelTabs(): { open, selectedKey, tabs } in the tab strip's order, each { key, title, status, closable, detail } where detail is info, file (with its live file target), browser, terminal, new-tab, plugin (with its tab reference and params) or plugin-details. getTabs() on the panel controller reads the same list once for commands and other non-component code; selectTab(key) and closeTab(key) run the strip's own select and close; experimental_PanelTabIcon draws a tab's icon. The strip, the phone pager and these calls share one list on the thread view, plugin pages, the New thread screen and the Plugins browse page.",
         "experimental_useTabVisible() is true while the tab is selected and the side panel is open, and false while the panel is closed, suppressed or showing another tab. A closed panel keeps its tab mounted, so pause reads that only feed the tab while it is false.",
         "Identity and order survive hiding, disabling and reload. Thread fixed tabs persist as { id, kind: 'plugin-fixed', pluginId, tabId }; navigation-page fixed tabs and action instances keep their existing storage identities. SDK threads.tabs.get/update and CLI bb thread tabs show/set support thread tab entries with revision checks. Selection stays client-local. See the authoring skill's Tab API migration section for upgrading source registrations."
       ],
-      "sourceLine": 485,
+      "sourceLine": 642,
       "summary": "Add a tab to the side panel next to a thread. With this, a plugin can:",
       "title": "Thread side-panel tabs"
     },
@@ -744,11 +923,13 @@
       "apiSymbols": [
         "PluginFileOpenerRegistration",
         "PluginFileOpenerProps",
-        "PluginFileOpenerSource"
+        "PluginFileOpenerSource",
+        "experimental_matchFileName"
       ],
       "bullets": [
         "Open files such as `.csv` or `.excalidraw` in your own view",
         "Use lowercase alphanumeric extension names with single `_` or `-` separators between segments",
+        "Claim files by whole name or `*` pattern, such as `Dockerfile` or `.env.*`",
         "Jump to the linked lines when someone opens a file reference",
         "Hand individual files back to bb's built-in preview"
       ],
@@ -760,8 +941,8 @@
       ],
       "group": "app-shell",
       "id": "file-opener",
-      "number": 20,
-      "sourceLine": 538,
+      "number": 23,
+      "sourceLine": 697,
       "summary": "Add a viewer or editor for the file types you choose. With this, a plugin can:",
       "title": "File viewers & editors"
     },
@@ -782,8 +963,8 @@
       ],
       "group": "app-shell",
       "id": "app-overlay",
-      "number": 21,
-      "sourceLine": 556,
+      "number": 24,
+      "sourceLine": 717,
       "summary": "Add a floating widget that stays on screen across bb. With this, a plugin can:",
       "title": "App-wide overlays"
     },
@@ -803,8 +984,8 @@
       ],
       "group": "app-shell",
       "id": "content-scripts",
-      "number": 22,
-      "sourceLine": 573,
+      "number": 25,
+      "sourceLine": 734,
       "summary": "Run code in every bb window, without a UI of its own. With this, a plugin can:",
       "title": "App-wide scripts"
     },
@@ -814,22 +995,28 @@
         "PluginAppCommands",
         "PluginCommandRegistration",
         "PluginCommandContext",
-        "PluginCommandShortcut"
+        "ExperimentalPluginActionContext",
+        "PluginCommandShortcut",
+        "experimental_useCommandShortcut",
+        "ExperimentalShortcutPresentation",
+        "experimental_matchesShortcutKey",
+        "ExperimentalShortcutKeyEvent"
       ],
       "bullets": [
-        "Run plugin actions from the palette or a keyboard shortcut",
-        "Suggest a default shortcut that people can rebind",
+        "Run actions from the palette or a shortcut, and label the plugin's buttons with it",
+        "Suggest a rebindable default shortcut, even a single key that works only on the plugin's page",
         "Show a command only when the current thread or project fits",
-        "Open a plugin panel for the focused thread or New thread screen"
+        "Open a plugin panel, call bb's SDK, or navigate from the focused screen"
       ],
       "experimental": false,
       "firstParty": [
-        "File Editor"
+        "File Editor",
+        "Tasks"
       ],
       "group": "command-palette",
       "id": "command-palette-actions",
       "number": 1,
-      "sourceLine": 598,
+      "sourceLine": 759,
       "summary": "Add commands to bb's command palette. With this, a plugin can:",
       "title": "Command palette actions"
     },
@@ -858,12 +1045,19 @@
         "experimental_readPromptMentionClipboard",
         "experimental_PromptMentionIcon",
         "experimental_VoiceInputButton",
-        "experimental_VoiceRecordingBar"
+        "experimental_VoiceRecordingBar",
+        "experimental_FailedVoiceRecordings",
+        "experimental_ShortcutHint",
+        "experimental_PluginIcon",
+        "experimental_ThreadTitleText",
+        "experimental_useThreadTitleDisplayText",
+        "experimental_threadDisplayTitle",
+        "ExperimentalThreadDisplayTitleInput"
       ],
       "bullets": [
         "Bring its own editor, from a plain textarea to a code editor",
         "Search bb's @-mentions and commands, and keep bb's pills, attachments, history and voice input",
-        "Place bb's model, mode and handoff controls where it wants them",
+        "Place bb's model and mode controls, and show where a handoff or reply sends",
         "Keep other plugins' actions, popups and menu entries working inside it"
       ],
       "experimental": true,
@@ -873,7 +1067,7 @@
       "group": "composer",
       "id": "composer-replacement",
       "number": 1,
-      "sourceLine": 627,
+      "sourceLine": 793,
       "summary": "Replace the prompt box with one your plugin draws, everywhere bb shows a composer. With this, a plugin can:",
       "title": "The composer box"
     },
@@ -885,6 +1079,7 @@
         "experimental_THREAD_CONTEXT_SEGMENT_GROUPS",
         "ExperimentalThreadContextSegmentRegistration",
         "ExperimentalThreadContextSegmentProps",
+        "experimental_useThread",
         "ExperimentalThreadContextSegmentInput",
         "ExperimentalThreadContextSegmentReference",
         "ExperimentalThreadEnvironment",
@@ -908,7 +1103,7 @@
       "group": "composer",
       "id": "composer-banners",
       "number": 2,
-      "sourceLine": 667,
+      "sourceLine": 840,
       "summary": "Add a banner above the prompt box. With this, a plugin can:",
       "title": "Banners"
     },
@@ -916,6 +1111,8 @@
       "apiSymbols": [
         "useComposer",
         "useComposers",
+        "experimental_useActiveComposer",
+        "ExperimentalPluginActionContext.composer",
         "PluginComposerApi",
         "ComposerDraft",
         "ComposerDraftReplacement",
@@ -928,8 +1125,8 @@
       "bullets": [
         "Read the draft's text, @-mentions, and attachments",
         "Insert or rewrite text, @-mentions, and thread pills in one step",
-        "Lock the prompt box while the plugin works, then release it",
-        "Write into any prompt box on screen from a panel or page"
+        "Lock the prompt box while the plugin works, then release it, from a composer slot",
+        "Write into any prompt box on screen, or the one the person is using, from a command, panel or page"
       ],
       "experimental": false,
       "firstParty": [
@@ -941,7 +1138,7 @@
       "group": "composer",
       "id": "composer-state",
       "number": 3,
-      "sourceLine": 698,
+      "sourceLine": 872,
       "summary": "Use the draft prompt from plugin code. With this, a plugin can:",
       "title": "Draft prompt state & locking"
     },
@@ -966,7 +1163,7 @@
       "group": "composer",
       "id": "mention-provider",
       "number": 4,
-      "sourceLine": 723,
+      "sourceLine": 899,
       "summary": "Add items to the menu that opens when someone types @ or another trigger. With this, a plugin can:",
       "title": "Mentions"
     },
@@ -985,7 +1182,7 @@
       "group": "composer",
       "id": "composer-rich-text",
       "number": 5,
-      "sourceLine": 740,
+      "sourceLine": 916,
       "summary": "Add highlighting to text as someone types a prompt. With this, a plugin can:",
       "title": "Draft prompt highlighting"
     },
@@ -993,6 +1190,7 @@
       "apiSymbols": [
         "ComposerPlusMenuItem",
         "ComposerSendMenuItem",
+        "ExperimentalComposerActionContext",
         "ComposerSubmitOptions"
       ],
       "bullets": [
@@ -1010,7 +1208,7 @@
       "group": "composer",
       "id": "composer-plus-menu",
       "number": 6,
-      "sourceLine": 755,
+      "sourceLine": 931,
       "summary": "Add rows to the + menu or the menu beside the send button. With this, a plugin can:",
       "title": "The + and send menus"
     },
@@ -1035,6 +1233,7 @@
         "ExperimentalPluginProviderEnvHealth",
         "experimental_spawnPortableProcess",
         "experimental_killPortableProcess",
+        "experimental_serializeJsonRpcLine",
         "PluginProviders"
       ],
       "bullets": [
@@ -1053,7 +1252,7 @@
       "group": "composer",
       "id": "provider-picker",
       "number": 7,
-      "sourceLine": 772,
+      "sourceLine": 949,
       "summary": "Provide an agent people can pick in bb's model picker. With this, a plugin can:",
       "title": "Agent providers"
     },
@@ -1069,6 +1268,9 @@
         "PluginComposerApi.experimental_closePopup",
         "PluginAppComposer.experimental_registerCommand",
         "ExperimentalComposerCommandRegistration",
+        "ExperimentalComposerCommandRegistration.scopes",
+        "ExperimentalComposerCommandRegistration.isAvailable",
+        "ExperimentalComposerActionContext",
         "PluginComposerApi.setSelection",
         "PluginComposerApi.selection",
         "ComposerSelection"
@@ -1083,7 +1285,7 @@
       "group": "composer",
       "id": "composer-actions",
       "number": 8,
-      "sourceLine": 813,
+      "sourceLine": 991,
       "summary": "Add a button inside the prompt box, beside voice and send. With this, a plugin can:",
       "title": "Inline actions"
     },
@@ -1101,12 +1303,13 @@
       "group": "home",
       "id": "homepage-section",
       "number": 1,
-      "sourceLine": 848,
+      "sourceLine": 1029,
       "summary": "Add a section to bb's home page. With this, a plugin can:",
       "title": "Home-screen sections"
     },
     {
       "apiSymbols": [
+        "PluginAppSlots.experimental_newThreadPanelAction",
         "PluginNewThreadPanelActionRegistration",
         "PluginNewThreadPanelProps"
       ],
@@ -1119,7 +1322,7 @@
       "group": "home",
       "id": "new-thread-panel",
       "number": 2,
-      "sourceLine": 861,
+      "sourceLine": 1042,
       "summary": "Add a side-panel tab to the new-thread screen. With this, a plugin can:",
       "title": "New-thread side panel"
     },
@@ -1155,19 +1358,24 @@
       "group": "settings",
       "id": "declarative-settings",
       "number": 1,
-      "sourceLine": 885,
+      "sourceLine": 1067,
       "summary": "Add settings fields to the plugin's settings page without writing UI. With this, a plugin can:",
       "title": "Settings fields"
     },
     {
       "apiSymbols": [
+        "BbNavigate.experimental_toSettings",
+        "BbNavigate.experimental_settingsHref",
+        "ExperimentalSettingsTarget",
+        "ExperimentalSettingsSection",
         "PluginSettingsSectionRegistration.experimental_page",
         "PluginSettingsSectionRegistration",
         "PluginSettingsSectionProps"
       ],
       "bullets": [
         "Show anything that isn't a form field, such as a connect-account button",
-        "Sit below the [generated fields](declarative-settings) under a heading bb renders"
+        "Sit below the [generated fields](declarative-settings) under a heading bb renders",
+        "Open this page, or a bb settings section, from a command or a link"
       ],
       "experimental": false,
       "firstParty": [
@@ -1184,7 +1392,7 @@
       "group": "settings",
       "id": "settings-section",
       "number": 2,
-      "sourceLine": 918,
+      "sourceLine": 1100,
       "summary": "Add your own section to the plugin's settings page. With this, a plugin can:",
       "title": "Custom settings section"
     },
@@ -1193,8 +1401,8 @@
         "PluginStatusApi"
       ],
       "bullets": [
-        "Tell people what's missing instead of failing silently",
-        "Send them to Settings, then reload after they save"
+        "Tell people what's missing in bb plugin list, and on this page when there are no settings",
+        "Send them to Settings; saving a changed value loads the plugin again"
       ],
       "experimental": false,
       "firstParty": [
@@ -1206,9 +1414,26 @@
       "group": "extensions",
       "id": "plugin-status",
       "number": 1,
-      "sourceLine": 953,
+      "sourceLine": 1140,
       "summary": "Add a needs-configuration warning to the plugin's page. With this, a plugin can:",
       "title": "Configuration status"
+    },
+    {
+      "apiSymbols": [
+        "BbNavigate.experimental_toPluginManagement"
+      ],
+      "bullets": [
+        "Open the selected installation from a catalog entry or command",
+        "Let people inspect its status and manage it with the same controls as the installed list"
+      ],
+      "experimental": true,
+      "firstParty": [],
+      "group": "extensions",
+      "id": "plugin-management",
+      "number": 2,
+      "sourceLine": 1157,
+      "summary": "Use bb's management page for an installed plugin. With this, a plugin can:",
+      "title": "Installed plugin management"
     },
     {
       "apiSymbols": [
@@ -1220,7 +1445,8 @@
         "PluginCliSpec",
         "PluginCliCommand",
         "PluginCliOption",
-        "PluginCliContext"
+        "PluginCliContext",
+        "PLUGIN_CLI_OUTPUT_MAX_BYTES"
       ],
       "bullets": [
         "Run the same command from a terminal, a script, or an agent mid-task",
@@ -1252,7 +1478,7 @@
       "group": "headless",
       "id": "cli",
       "number": null,
-      "sourceLine": 1013,
+      "sourceLine": 1219,
       "summary": "Add a `bb <name>` command for people and agents. With this, a plugin can:",
       "tagline": "Your own `bb <name>` command",
       "title": "bb CLI commands"
@@ -1300,7 +1526,7 @@
       "group": "headless",
       "id": "agent-tools",
       "number": null,
-      "sourceLine": 1057,
+      "sourceLine": 1264,
       "summary": "Add tools, skills, and instructions to every agent session. With this, a plugin can:",
       "tagline": "Native tools, skills, and instructions in every session",
       "title": "Agent tools & skills"
@@ -1308,7 +1534,15 @@
     {
       "apiSymbols": [
         "PluginBackground",
-        "BbPluginApi.onInstall"
+        "BbPluginApi.onInstall",
+        "background",
+        "Background",
+        "Background.service",
+        "Background.schedule",
+        "BackgroundRun",
+        "BackgroundRun.signal",
+        "BackgroundRun.effect",
+        "BackgroundRun.sleep"
       ],
       "bullets": [
         "Keep services running, with automatic restarts after a failure",
@@ -1335,7 +1569,12 @@
       "group": "headless",
       "id": "background",
       "number": null,
-      "sourceLine": 1102,
+      "reference": [
+        "SDK 0.6.318+: ctx.on(\"plugin/install\", handler) takes no payload. Use it for fresh user installs, not updates, reloads or bundled plugins.",
+        "In the server Context preview (SDK 0.6.274+), inject background and register ctx.background.service(name, start) or ctx.background.schedule(name, cron, work) during apply.",
+        "Each worker attempt or scheduled invocation has its own run.signal, run.effect and run.sleep(ms). A cancelled sleep resolves. Return promptly on abort. The runner awaits cleanup in reverse order before retrying."
+      ],
+      "sourceLine": 1309,
       "summary": "Run code on the bb server when no window is open. With this, a plugin can:",
       "tagline": "Supervised services and cron schedules",
       "title": "Background work"
@@ -1347,8 +1586,10 @@
         "ExperimentalPluginRpcHandlersWithContext",
         "ExperimentalPluginRpcHandlerContext",
         "ExperimentalPluginRpcCaller",
+        "ExperimentalPluginRpcUser",
         "PluginBbSdk.plugins.experimental_discoverRpc",
         "PluginHttp",
+        "PluginHttpRouteOptions",
         "PluginRealtime",
         "useRpc",
         "experimental_useRpcQuery",
@@ -1422,6 +1663,7 @@
       "id": "wire",
       "number": null,
       "reference": [
+        "RPC accepts Standard Schema v1, including Valibot and Zod 4. For discovery use exportable schemas; bb converts supported synchronous Valibot schemas on the server from SDK 0.6.270.",
         "All live hooks take { contract, method, ... } and infer their types: plain reads add input, keyed reads add keys and optional select, and mutations add optional optimistic",
         "Data retains successful values and shared predictions during refresh errors. Plain reads start undefined; keyed reads expose loaded rows, initially an empty record, through select",
         "isLoading means an enabled read is fetching never-loaded data, including missing requested keys. isFetching includes background attempts; keyed views share their method's activity",
@@ -1430,9 +1672,11 @@
         "Invalidations refresh immediately. Network/abort failures retry twice at 250 ms, HTTP failures never retry, and writes never retry automatically. Tags are plain strings: reads declare them with tags or keyTags, and the server marks them stale with bb.rpc.experimental_invalidate where the data changes, so writes from the app, the CLI, agent tools and background work each refresh matching reads once",
         "mutate, isPending and pendingInputs settle at write acknowledgement; matched reads refresh in the background. Shared predictions stay until confirmed reads arrive, or roll back on write failure",
         "Optimistic updaters must be pure and replayable; generate IDs and timestamps before mutate",
-        "RPC error codes may grow: switch on error.code with a fallback. Newer server codes become unknown_error with the original serverCode; transport_error and invalid_response cover client failures. CLI output preserves unknown codes"
+        "RPC error codes may grow: switch on error.code with a fallback. Newer server codes become unknown_error with the original serverCode; transport_error and invalid_response cover client failures. CLI output preserves unknown codes",
+        "Before a handler runs, the route fails with plugin_not_found (404), plugin_not_running (503), invalid_caller (403), forbidden_origin (403) or unsupported_media_type (415)",
+        "An HTTP route with auth \"local\" and experimental_oauthScope also admits OAuth clients a gate let in with that scope; a client without it gets 403 before the handler runs"
       ],
-      "sourceLine": 1131,
+      "sourceLine": 1354,
       "summary": "Use RPC, HTTP, WebSocket, and realtime messages to connect the plugin. With this, a plugin can:",
       "tagline": "Typed RPC, HTTP & WebSocket routes, realtime push",
       "title": "HTTP, WebSocket, RPC & realtime"
@@ -1441,6 +1685,7 @@
       "apiSymbols": [
         "PluginEvents",
         "PluginThreadEventPayloads",
+        "PluginThreadSettledEvent",
         "PluginTurnFailedEvent"
       ],
       "bullets": [
@@ -1465,7 +1710,7 @@
       "group": "headless",
       "id": "thread-events",
       "number": null,
-      "sourceLine": 1225,
+      "sourceLine": 1453,
       "summary": "Run server code when threads change state or environments are removed. With this, a plugin can:",
       "tagline": "React when threads and environments change",
       "title": "Lifecycle events"
@@ -1492,10 +1737,40 @@
       "group": "headless",
       "id": "dispatch-hook",
       "number": null,
-      "sourceLine": 1255,
+      "reference": [
+        "Server Context SDK 0.6.322+: grant \"message/beforeDispatch\" in inject. During apply register ctx.on(\"message/beforeDispatch\", handler). Read submission on the dispatch context. Return proceed, wait with a reason, or reject with a message. When a wait condition changes, also inject threads and await ctx.threads.queue.recheck() to schedule another pass."
+      ],
+      "sourceLine": 1484,
       "summary": "Run a check before each message reaches an agent. With this, a plugin can:",
       "tagline": "Decide whether a message may go",
       "title": "Dispatch hook"
+    },
+    {
+      "apiSymbols": [
+        "PluginHooks",
+        "PluginHookSignatures",
+        "ThreadDeleteFinalizeHookContext",
+        "ThreadDeleteFinalizeHookDecision"
+      ],
+      "bullets": [
+        "Export the thread to its own storage while it can no longer change",
+        "Hold the removal until the copy is written",
+        "Bring the thread back later by importing the copy"
+      ],
+      "experimental": true,
+      "firstParty": [
+        "Storage & retention [Experimental]"
+      ],
+      "group": "headless",
+      "id": "delete-finalize-hook",
+      "number": null,
+      "reference": [
+        "Server Context SDK 0.6.322+: grant \"thread/beforePurge\" in inject. Register ctx.on(\"thread/beforePurge\", handler) during apply. Return proceed or wait. The purge pass retries automatically; do not request a recheck."
+      ],
+      "sourceLine": 1509,
+      "summary": "Run a check before bb removes a deleted thread's history from its database. With this, a plugin can:",
+      "tagline": "Keep a copy before a thread is removed",
+      "title": "Delete finalize hook"
     },
     {
       "apiSymbols": [
@@ -1525,25 +1800,33 @@
         "PluginEnvironmentProviderCreateResult",
         "PluginEnvironmentProviderProgress",
         "PluginEnvironmentProviderRemoveContext",
-        "PluginEnvironmentProviderRemoveResult"
+        "PluginEnvironmentProviderRemoveResult",
+        "PluginEnvironmentProviderEnvironment",
+        "PluginEnvironmentProviderSteps",
+        "PluginEnvironmentProviderLocation",
+        "PluginEnvironmentProviderLocateContext",
+        "PluginBbSdk.environments.experimental_create"
       ],
       "bullets": [
-        "Create a workspace for each thread, such as a worktree or a cloud checkout",
+        "Create a folder for each thread, such as a worktree or a cloud checkout",
         "Ask for inputs, such as a branch, on the new-thread screen",
         "Stream setup progress, and clean up when the thread is done",
-        "Restore a thread's workspace after it was removed"
+        "Restore a folder, or keep ready ones to hand to new threads"
       ],
       "experimental": true,
       "firstParty": [
         "Modal Sandbox [Experimental]",
-        "Personal workspace",
+        "Personal folder",
         "Project checkout",
         "Worktree"
       ],
       "group": "headless",
       "id": "environment-providers",
       "number": null,
-      "sourceLine": 1277,
+      "reference": [
+        "Keep prebuilt environments by creating them with bb.sdk.environments.experimental_create({ projectId, hostId, provider: { id }, hold: 'plugin' }). Core runs your create and setup without a thread, and threads cannot join them. Your create also runs for these, with heldBy set to your plugin; for any other environment, list yours with sdk.environments.list({ heldBy: 'plugin:<id>' }), call ctx.adopt(environmentId, resource) on a ready one, and return created with its path and resource. The thread takes the environment as it is, setup and additionalPaths included; returning additionalPaths replaces them. A rejected adopt changes nothing. restore builds a new environment, so return the folders it built (previous.environment.additionalPaths lists the ones it had), or adopt a warm one."
+      ],
+      "sourceLine": 1532,
       "summary": "Provide new places a thread can run, picked like any environment. With this, a plugin can:",
       "tagline": "Provision where a thread runs",
       "title": "Environment providers"
@@ -1593,7 +1876,7 @@
       "group": "headless",
       "id": "machine-providers",
       "number": null,
-      "sourceLine": 1326,
+      "sourceLine": 1589,
       "summary": "Provide machines that bb creates and manages, such as cloud sandboxes. With this, a plugin can:",
       "tagline": "Create and own execution machines",
       "title": "Machine providers"
@@ -1601,7 +1884,9 @@
     {
       "apiSymbols": [
         "PluginServerAccess",
+        "PluginServerApi.experimental_tunnelMarker",
         "ServerAccessProviderDeclaration",
+        "ServerAccessRouteKind",
         "ServerAccessGrant",
         "PluginHosts.declareSharedPorts",
         "PluginHosts.ensureSharedPortTunnel",
@@ -1609,7 +1894,9 @@
       ],
       "bullets": [
         "Give new machines what they need to enroll, such as a tunnel URL",
-        "Appear as a choice in Machines settings and manual setup"
+        "Add a route, ranked by its kind, that machines switch to when it answers",
+        "Appear as a route in Settings → Machines and `bb server access`",
+        "Run a gate in front of bb and tell the server who it let in"
       ],
       "experimental": true,
       "firstParty": [
@@ -1618,8 +1905,8 @@
       "group": "headless",
       "id": "server-access",
       "number": null,
-      "sourceLine": 1372,
-      "summary": "Provide the connection machines use to reach their bb server. With this, a plugin can:",
+      "sourceLine": 1635,
+      "summary": "Provide a route machines and apps use to reach their bb server. With this, a plugin can:",
       "tagline": "Connect machines to their server",
       "title": "Machine server access"
     },
@@ -1635,6 +1922,16 @@
         "experimental_runVcsProcess",
         "ExperimentalVcsProcessOptions",
         "ExperimentalVcsProcessPriority",
+        "definePlugin",
+        "HostContext",
+        "paths",
+        "HostContext.effect",
+        "legacy",
+        "HostCall",
+        "HostCall.retainWorker",
+        "HostHandlers",
+        "HostWorkerLease",
+        "Remote.host",
         "experimental_defineHostEntry",
         "ExperimentalHostEntry",
         "ExperimentalHostClient",
@@ -1649,7 +1946,8 @@
       "bullets": [
         "Watch files, hold a wake lock, or run local commands on that machine",
         "Call the worker from server code over typed RPC",
-        "Stop leftover processes before a workspace is deleted",
+        "Inject paths for the worker or legacy for individual calls, keeping request state out of worker setup",
+        "Stop leftover processes before a thread's folder is deleted",
         "Queue git and gh with priority, cancellation, and reserved foreground capacity"
       ],
       "experimental": true,
@@ -1661,7 +1959,7 @@
         "Concurrency limit",
         "GitHub PR Status",
         "Keep Awake",
-        "Personal workspace",
+        "Personal folder",
         "Pi provider",
         "Project checkout",
         "Worktree"
@@ -1669,7 +1967,7 @@
       "group": "headless",
       "id": "host-workers",
       "number": null,
-      "sourceLine": 1393,
+      "sourceLine": 1660,
       "summary": "Run plugin code on enrolled machines, not only on the server. With this, a plugin can:",
       "tagline": "Run code on enrolled machines",
       "title": "Host workers"
@@ -1691,27 +1989,84 @@
         "threadDeltaSchema",
         "BridgeCapabilities",
         "experimental_BridgeRecoveryError",
+        "experimental_buildBridgeToolCallContent",
         "experimental_toolPresentation",
+        "experimental_presentationTitle",
+        "experimental_presentationDetail",
+        "experimental_withTitle",
+        "experimental_presentationFileName",
+        "experimental_COMPACTION_PRESENTATION",
+        "experimental_REASONING_PRESENTATION",
+        "experimental_fileReadPresentation",
+        "experimental_searchPresentation",
+        "experimental_webSearchPresentation",
+        "experimental_webFetchPresentation",
+        "experimental_planStepsPresentation",
+        "experimental_unansweredInteractionWarning",
+        "experimental_unansweredInteractionErrorMessage",
+        "experimental_normalizeMcpElicitation",
+        "experimental_buildMcpElicitationResult",
+        "experimental_mcpElicitationSchema",
+        "experimental_mcpElicitationResponseSchema",
+        "McpElicitationRequest",
+        "McpElicitationResult",
+        "UnansweredInteractionCause",
+        "UnansweredInteractionAnswer",
+        "UnansweredInteractionWarningArgs",
+        "experimental_readBoundedLines",
+        "experimental_buildProviderCliEnv",
         "experimental_resolveExecutablePath",
+        "experimental_readCliVersion",
+        "experimental_commandOutput",
+        "experimental_versionFrom",
+        "experimental_compareVersions",
+        "experimental_formatCommand",
+        "experimental_npmCommand",
+        "experimental_npmGlobalInstallCommand",
+        "experimental_npmLatestVersion",
+        "experimental_probeNpmGlobalPackage",
+        "experimental_npmGlobalInstallSource",
+        "experimental_installationVerification",
+        "experimental_downloadedInstallerCommand",
+        "experimental_clampPercent",
         "experimental_hostToolchain",
         "experimental_spawnHostProcess",
         "experimental_forkHostProcess",
         "experimental_execHostFile",
         "experimental_execHostFileCallback",
         "experimental_recordProviderChildIo",
+        "experimental_isProviderBridgeRecording",
         "experimental_acpProviderBridge",
         "AcpLaunchSpec",
         "experimental_acpLaunchSpecSchema",
         "experimental_probeAcpAgent",
+        "experimental_acpAgentProbeSchema",
         "experimental_registerAcpDialect",
         "AcpDialect",
         "experimental_nativeRootsHostContract",
+        "experimental_nativeRootsResolveInputSchema",
+        "experimental_nativeRootsResolveOutputSchema",
         "experimental_filterResolvedNativeRoots",
         "experimental_resolveClaudePluginRoots",
         "experimental_resolveVendorPluginRoots",
-        "experimental_createBridgeJsonRpcTestHarness",
         "experimental_runBridgeConformance",
-        "experimental_replayRecording"
+        "experimental_formatConformanceReport",
+        "experimental_checkRecordedCellReplay",
+        "experimental_createDeltaAssembler",
+        "experimental_createBridgeDeltaEventCollector",
+        "experimental_assembleCapturedThreadEvents",
+        "experimental_createBridgeJsonRpcTestHarness",
+        "experimental_captureBridgeJsonRpcOutput",
+        "experimental_normalizeCalibrationEvents",
+        "experimental_describeCalibrationEvents",
+        "experimental_readBridgeRecording",
+        "experimental_listRecordedCells",
+        "experimental_assembleRecordedEvents",
+        "experimental_replayRecording",
+        "experimental_compareParity",
+        "experimental_resolveProviderBridgeLaunch",
+        "experimental_rerecordCurrentBridgeLane",
+        "experimental_withCurrentBridgeLane"
       ],
       "bullets": [
         "Translate an agent CLI or SDK into bb's timeline, tool calls, approvals, and usage",
@@ -1730,9 +2085,10 @@
       "id": "provider-bridges",
       "number": null,
       "reference": [
+        "Forward an MCP server's elicitation with experimental_normalizeMcpElicitation, which builds the form, link, or unsupported-request payload the registry's mcp-elicitation-form renders, then turn the user's answer into the MCP result with experimental_buildMcpElicitationResult. It rejects answers that break the form's rules.",
         "Use @get-bb/plugin-sdk/process for hostToolchain executable and environment discovery, or spawnHostProcess, forkHostProcess and execHostFile (all experimental_ exports). Core uses these same launch paths; ENOENT or exit 127 starts a background discovery refresh without replaying side effects, and launches never wait for discovery. Explicit cwd and env are preserved, Windows shims are quoted, and workers recover a replaced Node runtime only when its native-module ABI matches. Node launches that carry --use-env-proxy keep it only when the child's HTTP(S)_PROXY values are http(s) URLs, and then bypass the proxy for loopback."
       ],
-      "sourceLine": 1442,
+      "sourceLine": 1720,
       "summary": "Run an agent's sessions through a bridge your plugin ships to each machine. With this, a plugin can:",
       "tagline": "Bring any agent's runtime into bb",
       "title": "Provider bridges"
@@ -1744,6 +2100,7 @@
       "bullets": [
         "Keep small values such as flags and cursors in a key-value store",
         "Get its own SQLite database with migrations",
+        "Keep its own files in a directory bb snapshots on update and deletes on uninstall",
         "Keep internal credentials out of settings"
       ],
       "experimental": false,
@@ -1771,10 +2128,36 @@
       "group": "headless",
       "id": "storage",
       "number": null,
-      "sourceLine": 1503,
+      "sourceLine": 1839,
       "summary": "Use storage on the bb server that only your plugin can see. With this, a plugin can:",
       "tagline": "Namespaced KV plus your own SQLite",
       "title": "Storage"
+    },
+    {
+      "apiSymbols": [
+        "PluginBbSdk.system.uiPreferences"
+      ],
+      "bullets": [
+        "Read and write picks through the synced UI preferences that Settings and the CLI use",
+        "Pin itself on install, and leave a pick the user made alone",
+        "Count on the same rule that bb's own bundled views follow"
+      ],
+      "experimental": true,
+      "firstParty": [],
+      "group": "headless",
+      "id": "exclusive-slots",
+      "number": null,
+      "reference": [
+        "Exclusive slots. The composer, thread list, sidebar navigation, terminal, diff renderer, source code renderer and thread header title and thread outline each show one plugin. File openers (per extension or file name), code fence renderers (per language) and message directives (per name) show one plugin per key. Which one wins is a user setting, stored as a synced UI preference whose value is <pluginId>/<registrationId>, __automatic__ or __builtin__: composer.provider, sidebar.threadListProvider, sidebar.navigationProvider, diff.provider, sourceCode.provider, terminal.provider, threadHeader.titleProvider, threadRail.outlineProvider, and the maps fileOpener.byExtension, fileOpener.byFilename, codeFence.byLanguage and messageDirective.byName, where a missing key means Automatic",
+        "The user's pick wins while that plugin is installed and enabled. Otherwise Automatic picks the first plugin the user installed (by plugin id), then bb's own (bundled or from bb's official marketplace), then bb's built-in view. bb's own plugins go through the same rule. While plugins are still loading, a surface whose picked plugin has not arrived yet waits for it instead of drawing another one",
+        "A message directive claimed by more than one plugin has no automatic winner. It shows a plugin picker in the message, with the directive text, until the user picks",
+        "Users change picks in Settings → Appearance (its Markdown section for code blocks and directives), Settings → Files → File openers, or with bb settings ui set <key> <value>. Your plugin may write a pick through sdk.system.uiPreferences.set, for example on install or when the user turns your view on. The user can change it back at any time. Do not overwrite a pick the user made",
+        "Write only when the current value is __automatic__ (or the key is missing from a map) or the user asked for it. Pass expectedRevision. Treat a key missing from list() as unavailable rather than reading .revision off it"
+      ],
+      "sourceLine": 1874,
+      "summary": "Use the user's pick for the surfaces that show one plugin at a time. With this, a plugin can:",
+      "tagline": "Which plugin draws a one-plugin surface",
+      "title": "Exclusive slots"
     },
     {
       "apiSymbols": [
@@ -1788,6 +2171,11 @@
         "experimental_getHostPathBasename",
         "experimental_getRelativeHostPath",
         "experimental_getHostPathComparisonKey",
+        "experimental_sliceUtf16Head",
+        "experimental_sliceUtf16Tail",
+        "experimental_searchPickerOptions",
+        "ExperimentalSearchPickerOptionsArgs",
+        "experimental_BbHttpError",
         "PluginBbSdk.hosts.get",
         "PluginBbSdk.hosts.experimental_discoverRepos",
         "PluginBbSdk.experimental_promptHistory.list",
@@ -1797,16 +2185,20 @@
         "PluginBbSdk.plugins.experimental_pruneCache",
         "PluginBbSdk.plugins.experimental_startUpdate",
         "PluginBbSdk.plugins.experimental_updateJobs",
+        "PluginBbSdk.hosts.experimental_startProviderCliInstall",
+        "PluginBbSdk.hosts.experimental_providerCliInstallJobs",
         "PluginBbSdk.threads.queuedMessages.experimental_holdForEdit",
         "PluginBbSdk.threads.queuedMessages.experimental_releaseEditHold",
         "PluginBbSdk.threads.experimental_listDescendants",
         "PluginBbSdk.threads.experimental_listCascade",
-        "PluginBbSdk.threads.experimental_regenerateTitle"
+        "PluginBbSdk.threads.experimental_regenerateTitle",
+        "PluginBbSdk.threads.experimental_headState"
       ],
       "bullets": [
         "Create threads attributed to the plugin, send messages, and manage projects and machines",
-        "Start plugin updates in the background and follow their progress or rollback",
-        "Retry failed environment cleanup with recover: true after inspecting processes using the workspace"
+        "Run plugin updates and provider CLI installs in the background and follow them to the end",
+        "Find plugin releases outside the saved version range and change the range to take one",
+        "Retry failed environment cleanup with recover: true after inspecting processes using the folder"
       ],
       "experimental": false,
       "firstParty": [
@@ -1845,9 +2237,13 @@
         "Normalize and resolve host paths with experimental_normalizeHostPath(path) and experimental_resolveHostPath({ rootPath, path }) from @get-bb/plugin-sdk; invalid paths return null",
         "Recognize drive roots (including C:) and UNC paths with either Windows separator, regardless of the server OS; reject rootless backslashes and drive-relative paths such as C:foo during resolution",
         "Join relative paths, obtain dirname/basename, derive a slash-separated relative path within a root, and create case-insensitive Windows comparison keys with the experimental host-path helpers; invalid absolute inputs return null",
-        "Check lexical containment separately with experimental_isHostPathWithin({ rootPath, candidatePath }): resolution allows .. escapes, and neither helper resolves symlinks"
+        "Check lexical containment separately with experimental_isHostPathWithin({ rootPath, candidatePath }): resolution allows .. escapes, and neither helper resolves symlinks",
+        "Cap text with experimental_sliceUtf16Head(value, maxChars) from @get-bb/plugin-sdk, @get-bb/plugin-sdk/app or @get-bb/plugin-sdk/host (and experimental_sliceUtf16Tail from @get-bb/plugin-sdk/host) so a cut never leaves half an emoji, which strict agent providers such as Codex reject",
+        "Filter and rank picker options with bb's own fuzzy search, experimental_searchPickerOptions({ options, query, getLabel, getAliases }) from @get-bb/plugin-sdk/app",
+        "Read a removed machine's name with sdk.hosts.get({ hostId, includeRemoved: true }), which returns it disconnected instead of failing with 404",
+        "Narrow a rejected bb.sdk call with error instanceof experimental_BbHttpError from @get-bb/plugin-sdk, then read status, code (the server's error code or null) and body; it matches errors thrown by the host's copy of the SDK"
       ],
-      "sourceLine": 1537,
+      "sourceLine": 1895,
       "summary": "Use bb's own API from plugin server code. With this, a plugin can:",
       "tagline": "Create threads and projects from plugin code",
       "title": "The bb SDK"
@@ -1873,7 +2269,7 @@
       "group": "headless",
       "id": "thread-plugin-metadata",
       "number": null,
-      "sourceLine": 1610,
+      "sourceLine": 1981,
       "summary": "Use a private JSON record on each thread. With this, a plugin can:",
       "tagline": "Keep plugin data with a thread",
       "title": "Thread plugin metadata"
@@ -1900,7 +2296,7 @@
       "group": "headless",
       "id": "desktop-browsers",
       "number": null,
-      "sourceLine": 1630,
+      "sourceLine": 2001,
       "summary": "Use bb's desktop browser tabs from plugin code. With this, a plugin can:",
       "tagline": "Use your automation tool on BB-owned tabs",
       "title": "Desktop browser control"
@@ -1924,7 +2320,7 @@
       "group": "headless",
       "id": "ai-services",
       "number": null,
-      "sourceLine": 1653,
+      "sourceLine": 2024,
       "summary": "Provide the models that write bb's titles, commit messages, and transcripts. With this, a plugin can:",
       "tagline": "Write bb's titles, commit messages, and transcripts",
       "title": "AI services"
@@ -1934,6 +2330,8 @@
         "experimental_getApplicationLinkApprovals",
         "experimental_revokeApplicationLinkApproval",
         "experimental_Icon",
+        "experimental_machineIconName",
+        "ExperimentalMachineIconInput",
         "experimental_ProviderIcon",
         "ExperimentalProviderIconProps",
         "ExperimentalIconProps",
@@ -1943,7 +2341,13 @@
         "ThreadChat",
         "Markdown",
         "MarkdownProps.experimental_document",
+        "ExperimentalLiveFileTarget.hostId",
+        "MarkdownProps.experimental_message",
         "experimental_NewThreadComposer",
+        "NewThreadRequest.pluginSubmission",
+        "experimental_FollowUpComposer",
+        "FollowUpComposerProps",
+        "FollowUpRequest",
         "experimental_VoiceInputTextarea",
         "ExperimentalVoiceInputTextareaProps",
         "experimental_ProviderModelPicker",
@@ -1955,12 +2359,15 @@
         "experimental_FilePreview",
         "ExperimentalFilePreviewProps",
         "ExperimentalFilePreviewFile",
+        "experimental_ImageLightbox",
+        "ExperimentalImageLightboxProps",
         "experimental_Diff",
         "DiffProps",
         "experimental_useCodeTheme",
         "PluginCodeThemeState",
         "experimental_copyToClipboard",
         "ExperimentalClipboardContent",
+        "experimental_showErrorToast",
         "experimental_saveFile",
         "ExperimentalSaveFileRequest",
         "ExperimentalSaveFileOutcome",
@@ -1979,8 +2386,8 @@
         "experimental_useCanOpenFileExternally"
       ],
       "bullets": [
-        "Embed a thread, a new-thread prompt box, or a textarea with editable voice input",
-        "Render Markdown, code, diffs, and file links, and copy text and save files, the way bb does",
+        "Embed a thread, a prompt box for new or existing threads, or a voice textarea",
+        "Render Markdown with images from a skill folder, or show code, diffs, and file links",
         "Open app links with device approval, remember allowed apps, and revoke approvals in Settings",
         "Add or override app icons while matching bb's styling"
       ],
@@ -2002,10 +2409,41 @@
       "group": "headless",
       "id": "host-components",
       "number": null,
-      "sourceLine": 1672,
+      "sourceLine": 2043,
       "summary": "Use bb's own chat, prompt box, and pickers inside plugin pages. With this, a plugin can:",
       "tagline": "Embed bb's chat and prompt box",
       "title": "Host components"
+    },
+    {
+      "apiSymbols": [
+        "experimental_lazy",
+        "ExperimentalLazyComponent"
+      ],
+      "bullets": [
+        "Register settings sections, panels, tabs and dialogs whose code downloads after startup",
+        "Open them later in their first frame, because bb loads lazy chunks once startup settles",
+        "Stack lazy Info rows, context card rows and rail items in order as their code arrives",
+        "Keep a failed chunk to its own slot, which crashes like any render error"
+      ],
+      "experimental": true,
+      "firstParty": [
+        "Account Pooler [Experimental]",
+        "Automations",
+        "bb connect",
+        "Git"
+      ],
+      "group": "headless",
+      "id": "lazy-components",
+      "number": null,
+      "reference": [
+        "experimental_lazy(() => import('./Panel.js')) returns a component to pass straight to a slot's component field. load resolves to { default: Component }, as for React.lazy; call it once at module scope.",
+        "Every dynamic import() becomes a chunk in dist/chunks/, served under the bundle's content hash. A bundle with chunks has artifactFormatVersion 2, which older bb versions refuse.",
+        "Hosts that stack entries reveal one only after the entries above it are ready, holding the rest for at most 3 seconds behind a slow entry, which then appears in its place when it loads; a page waits for the lazy parts of the plugin that owns it. bb's own core contributions use the same helper."
+      ],
+      "sourceLine": 2129,
+      "summary": "Use separate chunks for surfaces that are not on screen at startup. With this, a plugin can:",
+      "tagline": "Keep surfaces out of startup",
+      "title": "Lazy components"
     },
     {
       "apiSymbols": [
@@ -2015,9 +2453,24 @@
         "createFakeSdk",
         "experimental_createHostEntryHarness",
         "loadPluginApp",
+        "CapturedPluginApp.commands",
+        "CapturedPluginApp.composerCommands",
         "mountPluginContentScripts",
         "installTestPluginRuntime",
-        "experimental_scanPublicSdkOnly"
+        "experimental_scanPublicSdkOnly",
+        "experimental_trackChildProcesses",
+        "experimental_createProcessLifeline",
+        "experimental_createDescendantPipe",
+        "experimental_sandboxTempDir",
+        "experimental_makePanelController",
+        "experimental_makeActionContext",
+        "PluginContextStaleError",
+        "makeThreadResponse",
+        "makeHostResponse",
+        "makeQueueEntry",
+        "makeTurnFailedEvent",
+        "makeMessageDispatchHookContext",
+        "makePluginAgentConfigurationContext"
       ],
       "bullets": [
         "Test server code against an in-process fake bb server",
@@ -2049,7 +2502,7 @@
         "Memory",
         "Modal Sandbox [Experimental]",
         "PDF preview",
-        "Personal workspace",
+        "Personal folder",
         "Pi provider",
         "Project checkout",
         "Provider retry",
@@ -2067,10 +2520,162 @@
       "group": "headless",
       "id": "testing",
       "number": null,
-      "sourceLine": 1747,
+      "sourceLine": 2155,
       "summary": "Use test harnesses that run without bb. With this, a plugin can:",
       "tagline": "Unit-test every surface without a running bb",
       "title": "Testing harnesses"
+    },
+    {
+      "apiSymbols": [
+        "definePlugin",
+        "ServerContext",
+        "ServerPlugin",
+        "SettingDescriptor",
+        "SettingValues",
+        "Agents",
+        "Background",
+        "Cli",
+        "Environments",
+        "Files",
+        "Hosts",
+        "Http",
+        "Interactions",
+        "Mentions",
+        "Preferences",
+        "Projects",
+        "Providers",
+        "Server",
+        "Storage",
+        "System",
+        "Terminals",
+        "Threads",
+        "Workspace",
+        "Refusal",
+        "HttpError"
+      ],
+      "bullets": [
+        "Read and send to threads, projects, environments, machines and files",
+        "Declare its settings next to the code and read them typed from ctx.settings",
+        "Wait for a plugin it needs, and start again when that plugin is updated",
+        "Clean up by itself: what it registered goes away when it stops",
+        "Run only while an experiment is on"
+      ],
+      "experimental": false,
+      "firstParty": [
+        "Provider retry",
+        "Automations",
+        "Push notifications",
+        "Provider usage",
+        "Git",
+        "Keep Awake"
+      ],
+      "group": "headless",
+      "id": "server-entry",
+      "number": null,
+      "package": "@get-bb/plugin",
+      "reference": [
+        "Import definePlugin from @get-bb/plugin/server and the services from @get-bb/plugin. Services that may still change come from @get-bb/plugin/experimental.",
+        "inject: [Threads, Storage] gives ctx.threads and ctx.storage. Pass the thread ID first: ctx.threads.get(id), ctx.threads.send(id, text).",
+        "Listen with ctx.on(\"threads/idle\", handler). The name is the service and its event.",
+        "Return a cleanup from ctx.effect(() => cleanup) for anything you start yourself.",
+        "optional: [Other] starts the plugin without the service; ctx.inject([Other], (child) => { … }) runs a part of it only while the service is there.",
+        "settings: { token: { type: \"string\", label: \"Token\", secret: true, required: true } } keeps the plugin from starting until the user fills it in."
+      ],
+      "sourceLine": 2232,
+      "summary": "A plugin on the new API starts with definePlugin. List what it uses in inject, and bb passes each one on ctx. With this, a plugin can:",
+      "tagline": "Start a plugin and ask for the parts of bb it uses",
+      "title": "Server entry"
+    },
+    {
+      "apiSymbols": [
+        "defineService",
+        "method",
+        "state",
+        "event",
+        "hook",
+        "slot",
+        "local",
+        "Service",
+        "Client",
+        "Provided",
+        "Implementation",
+        "Live"
+      ],
+      "bullets": [
+        "Offer calls, live values, events and questions to its own app and to other plugins",
+        "Use another plugin's service by importing its contract",
+        "Provide a contract that another plugin named, so the user can choose between the two",
+        "Run a service on each connected machine"
+      ],
+      "experimental": false,
+      "firstParty": [
+        "Tasks",
+        "Git",
+        "Workflows",
+        "Provider retry"
+      ],
+      "group": "headless",
+      "id": "shared-services",
+      "number": null,
+      "package": "@get-bb/plugin",
+      "reference": [
+        "export const Notes = defineService(\"notes\", { list: state({ output: … }), write: method({ id: …, input: … }), written: event(…), beforeWrite: hook({ input: …, output: … }) }).",
+        "The provider lists it in provides and calls ctx.provide(Notes, { … }). The result has emit, ask and refresh.",
+        "A consumer lists it in inject and calls ctx.notes.write(id, input).",
+        "bb plugin services lists every service, who provides it and what you can call. bb plugin call notes list calls one. bb plugin use notes <plugin-id> chooses the provider.",
+        "Pass { on: \"host\" } for a worker on each machine, and { on: \"app\" } for UI slots."
+      ],
+      "sourceLine": 2290,
+      "summary": "A service is a typed contract that one plugin provides and others use. With this, a plugin can:",
+      "tagline": "Give other plugins an API of your own",
+      "title": "Services"
+    },
+    {
+      "apiSymbols": [
+        "definePlugin",
+        "AppContext",
+        "Shell",
+        "ThreadsView",
+        "Composer",
+        "Navigate",
+        "useService",
+        "useObserve",
+        "useObserveKeys",
+        "useMutation",
+        "useEvent",
+        "useRefresh",
+        "Outlet",
+        "SlotProps"
+      ],
+      "bullets": [
+        "Add pages, panels, settings, commands and thread UI from one ctx",
+        "Follow a value from any service, and draw again when it changes",
+        "Change a value and show the new one before the server answers",
+        "Open slots in its own UI that other plugins add to"
+      ],
+      "experimental": false,
+      "firstParty": [
+        "Git",
+        "GitHub PR Status",
+        "Keep Awake",
+        "Tasks"
+      ],
+      "group": "headless",
+      "id": "app-entry",
+      "number": null,
+      "package": "@get-bb/plugin",
+      "reference": [
+        "Import definePlugin and the hooks from @get-bb/plugin/app, and components from @get-bb/plugin/ui.",
+        "inject: [Shell], then ctx.shell.navPanel.add({ id: \"notes\", title: \"Notes\", icon: \"Note\", path: \"notes\", component: NotesPage }).",
+        "In a component: const notes = useObserve(useService(Notes).list()). useObserveKeys follows many keys of one state.",
+        "useMutation(notes.write, { predict }) shows the change at once. useRefresh reads again on request. useEvent(Notes, \"written\", handler) listens.",
+        "<Outlet of={Notes} slot=\"actions\" props={{ … }} /> draws what other plugins added to your slot.",
+        "slot({ replaceable: { title: \"Card\" } }) lets another plugin draw that part. Its component gets Original, and the user picks one in Settings."
+      ],
+      "sourceLine": 2326,
+      "summary": "The app entry adds UI to bb and reads your services in it. With this, a plugin can:",
+      "tagline": "Add UI and read live data in it",
+      "title": "App entry"
     }
   ]
 }

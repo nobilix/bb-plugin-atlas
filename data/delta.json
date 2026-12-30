@@ -1,70 +1,76 @@
 {
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
     "compare": {
       "branch": "main",
-      "commit": "1320c88e8abdd3f145bc9a5c305eace269fb2f28"
+      "commit": "5e65d275f5d2528dc4eae4d23125692ec4908a36"
     },
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "summary": {
-    "surfacesChanged": 8,
-    "surfacesOnlyInMain": 2,
+    "surfacesChanged": 10,
+    "surfacesOnlyInMain": 0,
     "surfacesOnlyInPin": 0,
-    "symbolsOnlyInMain": 73,
-    "symbolsOnlyInPin": 0
+    "symbolsOnlyInMain": 4,
+    "symbolsOnlyInPin": 18
   },
   "surfaces": [
     {
-      "apiSymbolsAdded": [
-        "PluginBbSdk.hosts.experimental_startProviderCliInstall",
-        "PluginBbSdk.hosts.experimental_providerCliInstallJobs",
-        "PluginBbSdk.threads.experimental_headState"
-      ],
+      "apiSymbolsAdded": [],
       "apiSymbolsRemoved": [],
       "changedFields": [
-        "bullets",
+        "reference"
+      ],
+      "id": "app-entry",
+      "status": "changed"
+    },
+    {
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [
+        "background",
+        "Background",
+        "Background.service",
+        "Background.schedule",
+        "BackgroundRun",
+        "BackgroundRun.signal",
+        "BackgroundRun.effect",
+        "BackgroundRun.sleep"
+      ],
+      "changedFields": [
+        "reference",
         "apiSymbols"
       ],
-      "id": "bb-sdk",
+      "id": "background",
+      "status": "changed"
+    },
+    {
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [],
+      "changedFields": [
+        "reference"
+      ],
+      "id": "delete-finalize-hook",
+      "status": "changed"
+    },
+    {
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [],
+      "changedFields": [
+        "reference"
+      ],
+      "id": "dispatch-hook",
       "status": "changed"
     },
     {
       "apiSymbolsAdded": [
-        "PLUGIN_CLI_OUTPUT_MAX_BYTES"
-      ],
-      "apiSymbolsRemoved": [],
-      "changedFields": [
-        "apiSymbols"
-      ],
-      "id": "cli",
-      "status": "changed"
-    },
-    {
-      "apiSymbolsAdded": [
-        "experimental_FailedVoiceRecordings",
-        "experimental_ShortcutHint",
-        "experimental_PluginIcon",
-        "experimental_ThreadTitleText",
-        "experimental_useThreadTitleDisplayText"
-      ],
-      "apiSymbolsRemoved": [],
-      "changedFields": [
-        "apiSymbols"
-      ],
-      "id": "composer-replacement",
-      "status": "changed"
-    },
-    {
-      "apiSymbolsAdded": [
-        "experimental_ImageLightbox",
-        "ExperimentalImageLightboxProps"
+        "experimental_useProviderIconLabel",
+        "ExperimentalProviderIconLabelInput"
       ],
       "apiSymbolsRemoved": [],
       "changedFields": [
@@ -74,637 +80,115 @@
       "status": "changed"
     },
     {
-      "apiSymbolsAdded": [
-        "PluginNavPanelRegistration.experimental_headerTitle",
-        "PluginNavPanelRegistration.experimental_hideFromNavigation"
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [
+        "definePlugin",
+        "HostContext",
+        "paths",
+        "HostContext.effect",
+        "legacy",
+        "HostCall",
+        "HostCall.retainWorker",
+        "HostHandlers",
+        "HostWorkerLease",
+        "Remote.host"
       ],
-      "apiSymbolsRemoved": [],
       "changedFields": [
         "bullets",
         "apiSymbols"
       ],
-      "id": "nav-panel",
+      "id": "host-workers",
       "status": "changed"
     },
     {
       "apiSymbolsAdded": [
-        "PluginAppSlots.experimental_newThreadPanelAction"
+        "PluginServerApi.experimental_tunnelAccounts"
       ],
       "apiSymbolsRemoved": [],
       "changedFields": [
         "apiSymbols"
       ],
-      "id": "new-thread-panel",
+      "id": "server-access",
+      "status": "changed"
+    },
+    {
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [],
+      "changedFields": [
+        "reference"
+      ],
+      "id": "server-entry",
+      "status": "changed"
+    },
+    {
+      "apiSymbolsAdded": [],
+      "apiSymbolsRemoved": [],
+      "changedFields": [
+        "reference"
+      ],
+      "id": "shared-services",
       "status": "changed"
     },
     {
       "apiSymbolsAdded": [
-        "experimental_buildBridgeToolCallContent",
-        "experimental_presentationTitle",
-        "experimental_presentationDetail",
-        "experimental_withTitle",
-        "experimental_presentationFileName",
-        "experimental_COMPACTION_PRESENTATION",
-        "experimental_REASONING_PRESENTATION",
-        "experimental_fileReadPresentation",
-        "experimental_searchPresentation",
-        "experimental_webSearchPresentation",
-        "experimental_webFetchPresentation",
-        "experimental_planStepsPresentation",
-        "experimental_readBoundedLines",
-        "experimental_readCliVersion",
-        "experimental_commandOutput",
-        "experimental_versionFrom",
-        "experimental_compareVersions",
-        "experimental_formatCommand",
-        "experimental_npmCommand",
-        "experimental_npmGlobalInstallCommand",
-        "experimental_npmLatestVersion",
-        "experimental_probeNpmGlobalPackage",
-        "experimental_npmGlobalInstallSource",
-        "experimental_installationVerification",
-        "experimental_downloadedInstallerCommand",
-        "experimental_clampPercent",
-        "experimental_isProviderBridgeRecording",
-        "experimental_acpAgentProbeSchema",
-        "experimental_nativeRootsResolveInputSchema",
-        "experimental_nativeRootsResolveOutputSchema",
-        "experimental_formatConformanceReport",
-        "experimental_checkRecordedCellReplay",
-        "experimental_createDeltaAssembler",
-        "experimental_createBridgeDeltaEventCollector",
-        "experimental_assembleCapturedThreadEvents",
-        "experimental_captureBridgeJsonRpcOutput",
-        "experimental_normalizeCalibrationEvents",
-        "experimental_describeCalibrationEvents",
-        "experimental_readBridgeRecording",
-        "experimental_listRecordedCells",
-        "experimental_assembleRecordedEvents",
-        "experimental_compareParity",
-        "experimental_resolveProviderBridgeLaunch",
-        "experimental_rerecordCurrentBridgeLane",
-        "experimental_withCurrentBridgeLane"
+        "PluginSidebarThread.experimental_model"
       ],
       "apiSymbolsRemoved": [],
       "changedFields": [
         "apiSymbols"
       ],
-      "id": "provider-bridges",
+      "id": "thread-list",
       "status": "changed"
-    },
-    {
-      "apiSymbolsAdded": [
-        "experimental_makePanelController",
-        "PluginContextStaleError",
-        "makeThreadResponse",
-        "makeHostResponse",
-        "makeQueueEntry",
-        "makeTurnFailedEvent",
-        "makeMessageDispatchHookContext",
-        "makePluginAgentConfigurationContext"
-      ],
-      "apiSymbolsRemoved": [],
-      "changedFields": [
-        "apiSymbols"
-      ],
-      "id": "testing",
-      "status": "changed"
-    },
-    {
-      "apiSymbolsAdded": [
-        "PluginAppSlots.experimental_threadHeaderRow",
-        "ExperimentalThreadHeaderRowRegistration",
-        "ExperimentalThreadHeaderRowProps"
-      ],
-      "apiSymbolsRemoved": [],
-      "changedFields": [],
-      "id": "thread-header-row",
-      "status": "only-in-main"
-    },
-    {
-      "apiSymbolsAdded": [
-        "PluginAppSlots.experimental_threadHeaderTitle",
-        "ExperimentalThreadHeaderTitleRegistration",
-        "ExperimentalThreadHeaderTitleProps"
-      ],
-      "apiSymbolsRemoved": [],
-      "changedFields": [],
-      "id": "thread-header-title",
-      "status": "only-in-main"
     }
   ],
   "symbolsOnlyInMain": [
     {
       "kind": "interface",
-      "line": 3478,
-      "name": "ExperimentalImageLightboxProps",
+      "line": 5444,
+      "name": "ExperimentalProviderIconLabelInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "interface",
-      "line": 2143,
-      "name": "ExperimentalThreadHeaderRowProps",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "interface",
-      "line": 2161,
-      "name": "ExperimentalThreadHeaderRowRegistration",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "type",
-      "line": 2173,
-      "name": "ExperimentalThreadHeaderTitleProps",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "interface",
-      "line": 2187,
-      "name": "ExperimentalThreadHeaderTitleRegistration",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 1054,
-      "name": "PLUGIN_CLI_OUTPUT_MAX_BYTES",
+      "kind": "method",
+      "line": 2425,
+      "name": "PluginServerApi.experimental_tunnelAccounts",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "method",
-      "line": 3961,
-      "name": "PluginAppSlots.experimental_newThreadPanelAction",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "method",
-      "line": 4020,
-      "name": "PluginAppSlots.experimental_threadHeaderRow",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "method",
-      "line": 4028,
-      "name": "PluginAppSlots.experimental_threadHeaderTitle",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
       "kind": "property",
-      "line": 178,
-      "name": "PluginBbSdk.hosts.experimental_providerCliInstallJobs",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 175,
-      "name": "PluginBbSdk.hosts.experimental_startProviderCliInstall",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 750,
-      "name": "PluginBbSdk.threads.experimental_headState",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "const",
-      "line": 160,
-      "name": "PluginContextStaleError",
-      "path": "packages/plugin-sdk/src/testing/fake-plugin-host.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "property",
-      "line": 1098,
-      "name": "PluginNavPanelRegistration.experimental_headerTitle",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "property",
-      "line": 1106,
-      "name": "PluginNavPanelRegistration.experimental_hideFromNavigation",
+      "line": 1711,
+      "name": "PluginSidebarThread.experimental_model",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 174,
-      "name": "experimental_COMPACTION_PRESENTATION",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 244,
-      "name": "experimental_FailedVoiceRecordings",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 250,
-      "name": "experimental_ImageLightbox",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 265,
-      "name": "experimental_PluginIcon",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 175,
-      "name": "experimental_REASONING_PRESENTATION",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 247,
-      "name": "experimental_ShortcutHint",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 268,
-      "name": "experimental_ThreadTitleText",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 19,
-      "name": "experimental_acpAgentProbeSchema",
-      "path": "packages/plugin-sdk/src/provider-bridge-acp-next.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 58,
-      "name": "experimental_assembleCapturedThreadEvents",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 87,
-      "name": "experimental_assembleRecordedEvents",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 184,
-      "name": "experimental_buildBridgeToolCallContent",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 59,
-      "name": "experimental_captureBridgeJsonRpcOutput",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 78,
-      "name": "experimental_checkRecordedCellReplay",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 180,
-      "name": "experimental_clampPercent",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 181,
-      "name": "experimental_commandOutput",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 88,
-      "name": "experimental_compareParity",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 182,
-      "name": "experimental_compareVersions",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 60,
-      "name": "experimental_createBridgeDeltaEventCollector",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 47,
-      "name": "experimental_createDeltaAssembler",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 62,
-      "name": "experimental_describeCalibrationEvents",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 192,
-      "name": "experimental_downloadedInstallerCommand",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 197,
-      "name": "experimental_fileReadPresentation",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 198,
-      "name": "experimental_formatCommand",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 34,
-      "name": "experimental_formatConformanceReport",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 202,
-      "name": "experimental_installationVerification",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 194,
-      "name": "experimental_isProviderBridgeRecording",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 91,
-      "name": "experimental_listRecordedCells",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 45,
-      "name": "experimental_makePanelController",
-      "path": "packages/plugin-sdk/src/testing/index.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 36,
-      "name": "experimental_nativeRootsResolveInputSchema",
-      "path": "packages/plugin-sdk/src/native-roots-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 54,
-      "name": "experimental_nativeRootsResolveOutputSchema",
-      "path": "packages/plugin-sdk/src/native-roots-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 63,
-      "name": "experimental_normalizeCalibrationEvents",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 207,
-      "name": "experimental_npmCommand",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 208,
-      "name": "experimental_npmGlobalInstallCommand",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 209,
-      "name": "experimental_npmGlobalInstallSource",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 210,
-      "name": "experimental_npmLatestVersion",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 211,
-      "name": "experimental_planStepsPresentation",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 212,
-      "name": "experimental_presentationDetail",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 213,
-      "name": "experimental_presentationFileName",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 214,
-      "name": "experimental_presentationTitle",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 215,
-      "name": "experimental_probeNpmGlobalPackage",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 216,
-      "name": "experimental_readBoundedLines",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 93,
-      "name": "experimental_readBridgeRecording",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 217,
-      "name": "experimental_readCliVersion",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 95,
-      "name": "experimental_rerecordCurrentBridgeLane",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 96,
-      "name": "experimental_resolveProviderBridgeLaunch",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 221,
-      "name": "experimental_searchPresentation",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 223,
-      "name": "experimental_useThreadTitleDisplayText",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 230,
-      "name": "experimental_versionFrom",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 231,
-      "name": "experimental_webFetchPresentation",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 232,
-      "name": "experimental_webSearchPresentation",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 97,
-      "name": "experimental_withCurrentBridgeLane",
-      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 233,
-      "name": "experimental_withTitle",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 64,
-      "name": "makeHostResponse",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 193,
-      "name": "makeMessageDispatchHookContext",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 137,
-      "name": "makePluginAgentConfigurationContext",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 312,
-      "name": "makeQueueEntry",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 95,
-      "name": "makeThreadResponse",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
       "line": 352,
-      "name": "makeTurnFailedEvent",
-      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "name": "experimental_useProviderIconLabel",
+      "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     }
   ],
-  "symbolsOnlyInPin": []
+  "symbolsOnlyInPin": [
+    "Background",
+    "Background.schedule",
+    "Background.service",
+    "BackgroundRun",
+    "BackgroundRun.effect",
+    "BackgroundRun.signal",
+    "BackgroundRun.sleep",
+    "HostCall",
+    "HostCall.retainWorker",
+    "HostContext",
+    "HostContext.effect",
+    "HostHandlers",
+    "HostWorkerLease",
+    "Remote.host",
+    "background",
+    "definePlugin",
+    "legacy",
+    "paths"
+  ]
 }

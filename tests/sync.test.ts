@@ -13,7 +13,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   DATA_FILE_SCHEMAS,
   type DataFileName,
+  type Surface,
+  type SymbolRecord,
 } from "../packages/atlas-core/src/schema.ts";
+import { symbolKey } from "../packages/atlas-core/src/symbol-key.ts";
 import { build as buildSurfaces, EXPECTED_SURFACE_COUNT } from "../sync/surfaces.mjs";
 import { build as buildSymbols } from "../sync/symbols.mjs";
 import { build as buildSlots } from "../sync/slots.mjs";
@@ -39,9 +42,12 @@ const FROZEN_SURFACE_IDS = [
   "thread-row-metadata",
   "thread-list",
   "sidebar-footer",
+  "thread-header-title",
   "thread-header",
   "thread-actions",
+  "thread-header-row",
   "thread-context-card",
+  "thread-rail",
   "timeline-renderers",
   "message-directives",
   "code-fence-renderers",
@@ -69,24 +75,31 @@ const FROZEN_SURFACE_IDS = [
   "declarative-settings",
   "settings-section",
   "plugin-status",
+  "plugin-management",
   "cli",
   "agent-tools",
   "background",
   "wire",
   "thread-events",
   "dispatch-hook",
+  "delete-finalize-hook",
   "environment-providers",
   "machine-providers",
   "server-access",
   "host-workers",
   "provider-bridges",
   "storage",
+  "exclusive-slots",
   "bb-sdk",
   "thread-plugin-metadata",
   "desktop-browsers",
   "ai-services",
   "host-components",
+  "lazy-components",
   "testing",
+  "server-entry",
+  "shared-services",
+  "app-entry",
 ] as const;
 
 const FROZEN_GROUP_IDS = [
@@ -119,17 +132,17 @@ beforeAll(async () => {
 
 describe("the pin", () => {
   it("is the shipped release, not a branch head", () => {
-    expect(pin.upstream.tag).toBe("desktop-v0.49.0");
+    expect(pin.upstream.tag).toBe("desktop-v0.52.1");
     expect(pin.upstream.commit).toMatch(/^[0-9a-f]{40}$/);
     expect(pin.permalinkBase).toContain(pin.upstream.commit);
   });
 });
 
 describe("surfaces", () => {
-  it("has exactly 54 surfaces in 7 groups", () => {
+  it("has exactly 64 surfaces in 7 groups", () => {
     const file = built["surfaces.json"] as { groups: unknown[]; surfaces: unknown[] };
     expect(file.surfaces).toHaveLength(EXPECTED_SURFACE_COUNT);
-    expect(file.surfaces).toHaveLength(54);
+    expect(file.surfaces).toHaveLength(64);
     expect(file.groups).toHaveLength(7);
   });
 
@@ -174,12 +187,15 @@ describe("surfaces", () => {
 
 describe("symbols", () => {
   it("resolves every referenced symbol — zero unresolved", () => {
-    const surfaces = built["surfaces.json"] as { surfaces: { apiSymbols: string[] }[] };
-    const symbols = built["symbols.json"] as { symbols: { name: string }[] };
-    const resolved = new Set(symbols.symbols.map((symbol) => symbol.name));
+    const surfaces = built["surfaces.json"] as { surfaces: Surface[] };
+    const symbols = built["symbols.json"] as { symbols: SymbolRecord[] };
+    const resolved = new Set(symbols.symbols.map(symbolKey));
     const missing = new Set<string>();
     for (const surface of surfaces.surfaces) {
-      for (const name of surface.apiSymbols) if (!resolved.has(name)) missing.add(name);
+      for (const name of surface.apiSymbols) {
+        const key = symbolKey({ name, package: surface.package });
+        if (!resolved.has(key)) missing.add(key);
+      }
     }
     expect([...missing]).toEqual([]);
   });
@@ -208,9 +224,9 @@ describe("slots and namespaces", () => {
     for (const slot of file.slots) expect(slot.registrationType, slot.name).not.toBeNull();
   });
 
-  it("reads the 25 `BbPluginApi` members", () => {
+  it("reads the 29 `BbPluginApi` members", () => {
     const file = built["namespaces.json"] as { namespaces: { name: string; member: string }[] };
-    expect(file.namespaces).toHaveLength(25);
+    expect(file.namespaces).toHaveLength(29);
     expect(file.namespaces[0].name).toBe("bb.internal_DO_NOT_USE_recordPluginUse");
     expect(file.namespaces.at(-1)?.member).toBe("onInstall");
   });
@@ -233,7 +249,7 @@ describe("plugins and releases", () => {
     const pinned = file.releases.filter((release) => release.pinned);
     expect(pinned).toHaveLength(1);
     expect(pinned[0].version).toBe(pin.upstream.bbVersion);
-    expect(pinned[0].date).toBe("November 6, 2026");
+    expect(pinned[0].date).toBe("December 28, 2026");
   });
 });
 

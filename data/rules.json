@@ -1,12 +1,12 @@
 {
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "rules": [
@@ -28,7 +28,7 @@
     },
     {
       "id": "ai-signal-timeout",
-      "text": "bb stops waiting after 5 s for titles and commit messages and 10 s for voice: pass `options.signal` to `fetch` so an abandoned call stops."
+      "text": "bb stops waiting after 8 s for titles and commit messages and 70 s for voice: pass `options.signal` to `fetch` so an abandoned call stops."
     },
     {
       "id": "backend-full-trust",
@@ -68,7 +68,7 @@
     },
     {
       "id": "code-fence-claims",
-      "text": "A fence language is claimed once per plugin, and when two plugins claim the same language neither wins: bb's code block renders and a warning names both. Only assistant (and nested agent) Markdown is affected; fence `code` is agent output, so parse it defensively."
+      "text": "A fence language is claimed once per plugin. When several plugins claim the same language, the user's pick in Settings → Appearance renders it, and without a pick bb takes the first plugin the user installed, then its own. Only assistant (and nested agent) Markdown is affected; fence `code` is agent output, so parse it defensively."
     },
     {
       "id": "command-isavailable",
@@ -96,7 +96,7 @@
     },
     {
       "id": "composer-scopes",
-      "text": "Declare `scopes` deliberately: `thread`, `queued-message` and `new-thread` behave differently, and the queued-message editor has no submit pipeline — `submit` and `setSelection` reject there."
+      "text": "Declare `scopes` deliberately: `thread`, `queued-message`, `new-thread` and `threads` (one message to several threads) behave differently. The editors for queued and sent messages have no submit pipeline: `submit` rejects in both, and `setSelection` rejects in the queued-message editor."
     },
     {
       "id": "composer-submit-pipeline",
@@ -144,7 +144,7 @@
     },
     {
       "id": "env-hooks-owned-by-core",
-      "text": "Core runs `.bb-env-setup.sh` after a create that returns `ownsPath: true` and `.bb-env-teardown.sh` before remove. Providers must not call these hooks themselves."
+      "text": "Core runs `.bb-env-setup.sh` after a create that returns `ownsPath: true`, or earlier when create calls `setup(path)`, and `.bb-env-teardown.sh` before remove. Providers must not run these scripts themselves."
     },
     {
       "id": "env-inputs-public",
@@ -160,7 +160,7 @@
     },
     {
       "id": "exclusive-slot",
-      "text": "Only one plugin can own this at a time; the user picks the winner in Settings → Appearance. Do not assume yours is active."
+      "text": "Only one plugin can own this at a time; the user picks the winner in Settings → Appearance. Without a pick, bb takes the first plugin the user installed, then its own. Do not assume yours is active."
     },
     {
       "id": "experimental-churn",
@@ -188,11 +188,11 @@
     },
     {
       "id": "header-geometry",
-      "text": "A header action is a button bb draws with your `label` after the workspace's Open button: return null from `item` whenever it does not apply, and do not return `choices` — header buttons leave them out. On phones and in narrow split panes it folds into the thread menu."
+      "text": "A header action is a button bb draws with your `label` after the folder's Open button: return null from `item` whenever it does not apply, and do not return `choices` — header buttons leave them out. On phones and in narrow split panes it folds into the thread menu."
     },
     {
       "id": "hook-fail-closed",
-      "text": "The dispatch hook is fail-closed: a handler that throws or exceeds the 10 s decision box fails the attempt with your plugin named. Decide in milliseconds."
+      "text": "The `message.dispatch` hook is fail-closed: a handler that throws or exceeds the 10 s decision box fails the attempt with your plugin named. Decide in milliseconds."
     },
     {
       "id": "hook-idempotent",
@@ -340,7 +340,7 @@
     },
     {
       "id": "provider-needs-host",
-      "text": "Registering a provider without a `bb.host` entry fails the plugin load: the bridge ships in the host artifact."
+      "text": "Registering a provider without a `bb.host` entry fails the plugin load, because the bridge ships in the host artifact. The exception is a provider with `experimental_placement: \"server\"`, which passes its bridge as `experimental_serverBridge`."
     },
     {
       "id": "realtime-broadcast",
@@ -360,11 +360,11 @@
     },
     {
       "id": "schedule-only-while-loaded",
-      "text": "A cron schedule fires only while the plugin is loaded, so anything that must survive a disable needs its own startup reconciliation."
+      "text": "A cron schedule fires only while the plugin is loaded. Due times missed while bb was down, the plugin was unloaded or a run was still going get one catch-up run, not one each."
     },
     {
       "id": "sdk-attribution",
-      "text": "`threads.spawn` / `threads.fork` default `origin` to `\"plugin\"` and `originPluginId` to your id; seeding `pluginMetadata` always attributes the new thread to you."
+      "text": "`threads.spawn` / `threads.fork` default `origin` to `\"plugin\"`, and for that origin `originPluginId` is always your id; seeding `pluginMetadata` always attributes the new thread to you."
     },
     {
       "id": "sdk-bind-gated",
@@ -376,11 +376,11 @@
     },
     {
       "id": "secrets-agent-reach",
-      "text": "An agent shell running as the same user on the same machine can read your plugin's data and secrets, and the local API is unauthenticated. If a capability must not be triggered by the agent alone, split it: the agent proposes, a human confirms through `bb.ui.requestInput`."
+      "text": "An agent shell running as the same user on the same machine can read your plugin's data and secrets. By default the local API accepts any caller that can reach it, and with Require sign-in on the `bb` CLI on the server machine still signs in with a local token. If a capability must not be triggered by the agent alone, split it: the agent proposes, a human confirms through `bb.ui.requestInput`."
     },
     {
       "id": "send-now-bypass",
-      "text": "A user's explicit Send-now bypasses the pass by design, as do compaction and an edited message's re-send."
+      "text": "A user's explicit Send-now bypasses the pass by design, as do compaction and an edited message's re-send. A send that asks to compact first is still decided, before the compaction runs."
     },
     {
       "id": "service-abort-sleep",
@@ -424,7 +424,7 @@
     },
     {
       "id": "timeline-kind-ownership",
-      "text": "You may only render your own extension kinds (`\"<pluginId>/<name>\"`) and `\"tool\"` rows of providers your plugin registered. Core kinds always use core renderers."
+      "text": "You may only render your own extension kinds (`\"<pluginId>/<name>\"`), `\"tool\"` rows of providers your plugin registered, and, with `ownsTool`, the rows of your plugin's own agent tools in any thread. Core kinds always use core renderers."
     },
     {
       "id": "tool-name-global",

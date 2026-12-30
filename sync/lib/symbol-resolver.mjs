@@ -17,40 +17,49 @@
 import { buildDeclarationIndex } from "./declaration-index.mjs";
 import { listTree, show, materialize } from "./upstream.mjs";
 
-/** Packages whose `src` holds the names a surface can reference. */
+/**
+ * Packages whose `src` holds the names a surface can reference, by the published
+ * package the surface is about. The first of a list is the published one: its
+ * declarations win over same-named ones in the rest.
+ */
 const SDK_PACKAGES = ["plugin-sdk", "sdk", "server-contract", "domain", "config"];
-
-const IN_SDK = "packages/plugin-sdk/src/";
+const SOURCES = {
+  "@get-bb/plugin-sdk": SDK_PACKAGES,
+  "@get-bb/plugin": ["plugin", ...SDK_PACKAGES],
+};
 
 /**
  * A permalink should land on the declaration itself, so a real declaration
- * always beats a re-export clause; among declarations, the SDK's own copy of a
- * name beats a same-named declaration elsewhere. A re-export is the anchor only
+ * always beats a re-export clause; among declarations, the published package's
+ * own copy of a name beats a same-named declaration elsewhere. A re-export is the anchor only
  * for names the SDK renames on the way out (`experimental_*` aliases over
  * `@bb/process-utils`), whose declaration lives outside the indexed packages.
  */
-function rankSymbol(path, origin) {
-  const inSdk = path.startsWith(IN_SDK) ? 0 : 1;
-  return { declaration: 0, reexport: 2, local: 4 }[origin] + inSdk;
+function rankSymbol(home, path, origin) {
+  return { declaration: 0, reexport: 2, local: 4 }[origin] + rank(home, path);
 }
 
-function rank(path) {
-  return path.startsWith(IN_SDK) ? 0 : 1;
+/** The published package's public modules, then its `internal/` ones, then other packages. */
+function rank(home, path) {
+  if (!path.startsWith(home)) return 1;
+  return path.startsWith(`${home}internal/`) ? 0.5 : 0;
 }
 
 function isSource(path) {
   return /\.tsx?$/.test(path) && !/(__tests__|\.test\.|\.spec\.|\.d\.ts$)/.test(path);
 }
 
-export function loadSdkSources(commit) {
+function loadSources(commit, packages, home) {
   const files = new Map();
-  for (const pkg of SDK_PACKAGES) {
+  for (const pkg of packages) {
     for (const path of listTree(commit, `packages/${pkg}/src`)) {
       if (isSource(path)) files.set(path, show(commit, path));
     }
   }
-  // plugin-sdk first, so its declarations win ties.
-  return new Map([...files].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0])));
+  // The published package first, so its declarations win ties.
+  return new Map(
+    [...files].sort((a, b) => rank(home, a[0]) - rank(home, b[0]) || a[0].localeCompare(b[0])),
+  );
 }
 
 export class SymbolResolver {
@@ -60,10 +69,12 @@ export class SymbolResolver {
   #project = null;
   #checkerUsed = false;
 
-  constructor(commit) {
+  constructor(commit, packageName = "@get-bb/plugin-sdk") {
+    const packages = SOURCES[packageName];
+    const home = `packages/${packages[0]}/src/`;
     this.#commit = commit;
-    this.#files = loadSdkSources(commit);
-    this.#index = buildDeclarationIndex(this.#files, rankSymbol);
+    this.#files = loadSources(commit, packages, home);
+    this.#index = buildDeclarationIndex(this.#files, (path, origin) => rankSymbol(home, path, origin));
   }
 
   get lineCounts() {

@@ -1,12 +1,12 @@
 {
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "plugins": [
@@ -70,6 +70,17 @@
       "official": true
     },
     {
+      "description": "Picks which AI service writes thread titles and commit messages and transcribes voice input",
+      "dir": "plugins/ai-services",
+      "entries": [
+        "server"
+      ],
+      "example": false,
+      "id": "bb--ai-services",
+      "name": "AI services",
+      "official": true
+    },
+    {
       "description": "bb's composer: the prompt box with rich text, @-mentions, slash commands, voice and attachments.",
       "dir": "plugins/composer",
       "entries": [
@@ -79,18 +90,6 @@
       "example": false,
       "id": "bb--composer",
       "name": "Composer",
-      "official": true
-    },
-    {
-      "description": "Beta: also reach this bb at https://<label>.next.<your bb account's domain> through bb's Fly gate, next to bb connect.",
-      "dir": "plugins/connect-next",
-      "entries": [
-        "app",
-        "server"
-      ],
-      "example": false,
-      "id": "bb--connect-next",
-      "name": "bb connect next (beta)",
       "official": true
     },
     {
@@ -132,6 +131,30 @@
       "official": true
     },
     {
+      "description": "A harness tuned for bb, based on pi-durable: an agent that runs inside the bb server, with no machine of its own.",
+      "dir": "plugins/bb-harness",
+      "entries": [
+        "app",
+        "server",
+        "host"
+      ],
+      "example": false,
+      "id": "bb--harness",
+      "name": "bb harness",
+      "official": true
+    },
+    {
+      "description": "Lets devices on your own network reach this bb, once you add Local network in Settings → Machines",
+      "dir": "plugins/local-network",
+      "entries": [
+        "server"
+      ],
+      "example": false,
+      "id": "bb--local-network",
+      "name": "Local network",
+      "official": true
+    },
+    {
       "description": "Control bb from ChatGPT, Claude and other MCP clients.",
       "dir": "plugins/mcp",
       "entries": [
@@ -140,6 +163,30 @@
       "example": false,
       "id": "bb--mcp",
       "name": "MCP server",
+      "official": true
+    },
+    {
+      "description": "Connect MCP servers to bb once and use them from every agent.",
+      "dir": "plugins/mcp-gateway",
+      "entries": [
+        "app",
+        "server",
+        "host"
+      ],
+      "example": false,
+      "id": "bb--mcp-gateway",
+      "name": "MCP connections [Early access]",
+      "official": true
+    },
+    {
+      "description": "Remembers what you sent, so the up arrow in the composer brings it back.",
+      "dir": "plugins/prompt-history",
+      "entries": [
+        "server"
+      ],
+      "example": false,
+      "id": "bb--prompt-history",
+      "name": "Prompt history",
       "official": true
     },
     {
@@ -167,7 +214,43 @@
       "official": true
     },
     {
-      "description": "Inspect machine storage and automatically archive or delete old threads.",
+      "description": "Switch servers, add one, or sign in to bb Connect from the sidebar footer in bb Desktop and the mobile app.",
+      "dir": "plugins/server-switcher",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--server-switcher",
+      "name": "Server switcher",
+      "official": true
+    },
+    {
+      "description": "Give your agents skills, and see and manage them in bb.",
+      "dir": "plugins/skills",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--skills",
+      "name": "Skills",
+      "official": true
+    },
+    {
+      "description": "Find agent skills on skills.sh, on the Skills page and with bb skill search.",
+      "dir": "plugins/skills-marketplace",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--skills-marketplace",
+      "name": "Skills marketplace",
+      "official": true
+    },
+    {
+      "description": "Inspect machine storage and automatically archive, move to cold storage, or delete old threads.",
       "dir": "plugins/storage-retention",
       "entries": [
         "app",
@@ -177,6 +260,42 @@
       "example": false,
       "id": "bb--storage-retention",
       "name": "Storage & retention [Experimental]",
+      "official": true
+    },
+    {
+      "description": "Reach this bb privately at https://<machine>.<tailnet>.ts.net through Tailscale Serve, set up in one click.",
+      "dir": "plugins/tailscale",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--tailscale",
+      "name": "Tailscale",
+      "official": true
+    },
+    {
+      "description": "Say which tasks block which, and see it in Tasks",
+      "dir": "plugins/task-dependencies",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--task-dependencies",
+      "name": "Task dependencies",
+      "official": true
+    },
+    {
+      "description": "bb's terminals: the list of them, and how one looks and works.",
+      "dir": "plugins/terminals",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bb--terminals",
+      "name": "Terminals",
       "official": true
     },
     {
@@ -228,6 +347,18 @@
       "official": true
     },
     {
+      "description": "Reply to several selected threads at once from the sidebar.",
+      "dir": "plugins/bulk-reply",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "bulk-reply",
+      "name": "Bulk reply",
+      "official": true
+    },
+    {
       "description": "Reference implementation for every composer customization region.",
       "dir": "examples/plugins/composer-customization",
       "entries": [
@@ -251,6 +382,18 @@
       "id": "concurrency-limit",
       "name": "Concurrency limit",
       "official": true
+    },
+    {
+      "description": "A sidebar of projects and workspaces: one row per environment, with its branch, pull request, and line changes.",
+      "dir": "plugins/conductor",
+      "entries": [
+        "app",
+        "server"
+      ],
+      "example": false,
+      "id": "conductor",
+      "name": "Conductor layout",
+      "official": false
     },
     {
       "description": "Remote access via getbb.app — this bb becomes reachable at https://<handle>.getbb.app. Disable to cut off all remote access.",
@@ -337,7 +480,7 @@
       "official": true
     },
     {
-      "description": "Give every thread without a project its own personal workspace on the machine",
+      "description": "Give every thread without a project its own personal folder on the machine",
       "dir": "plugins/environment-personal-workspace",
       "entries": [
         "server",
@@ -345,7 +488,7 @@
       ],
       "example": false,
       "id": "environment-personal-workspace",
-      "name": "Personal workspace",
+      "name": "Personal folder",
       "official": true
     },
     {
@@ -471,7 +614,7 @@
       "official": true
     },
     {
-      "description": "Run bb threads with ACP agents (supports Cursor, opencode, omp and more).",
+      "description": "Run bb threads with ACP agents (supports Grok Build, opencode, omp and more).",
       "dir": "plugins/provider-acp",
       "entries": [
         "app",
@@ -487,6 +630,7 @@
       "description": "Run bb threads with Claude Code.",
       "dir": "plugins/provider-claude-code",
       "entries": [
+        "app",
         "server",
         "host"
       ],

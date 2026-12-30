@@ -1,15 +1,747 @@
 {
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "releases": [
+    {
+      "date": "December 28, 2026",
+      "headline": "Desktop security fix, a reasoning slider, and steadier reading",
+      "lede": [
+        {
+          "kind": "paragraph",
+          "text": "This release fixes a security problem in the bb desktop app. If you use it, please update. It also adds a reasoning slider, keeps threads and diffs still while you read, and fixes many bugs across the composer, sidebar, Git and mobile."
+        }
+      ],
+      "pinned": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Links can't take over the desktop window:** a crafted link in a thread, such as one inside a Mermaid diagram, could open a website in bb's own window, and that website could then run commands on your computer. This affects the desktop app in 0.52.0 and earlier. Links to other sites now open in your browser, and only pages from your bb server can use the desktop app's features. Thank you to [Adam Palmer](https://github.com/adam-palmer1) of [CWA Security](https://cwasec.com) for reporting it.",
+                "**Safer MCP connections (experiment):** bb checks the address of every request to an MCP server, not only the ones used to sign in, and connects to the exact address it checked."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Security"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Reasoning slider:** set how hard a model thinks by dragging a slider in the model picker. Click the level's name for the full list. Codex's **Persistent** level is there too, and the timeline shows when Codex is sleeping.",
+                "**Less movement while you read:** replies stay in place when you reopen a thread with screenshots, links and buttons no longer move away as you click them, and highlighted code stays still while a reply streams.",
+                "**Parts of bb are now plugins:** Terminals, Local network, Prompt history and the Skills marketplace are bundled plugins you can turn off in Settings → Plugins. They are on by default and work as before."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Highlights"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Threads and search:** results keep the words you searched for in view, a search with a mistyped word ends sooner, and picking a thread with Cmd+K starts loading it right away. The Info tab and context card also list child threads from other projects.",
+                "**Composer:** Ctrl+Enter or Cmd+Enter sends when no other action is set for it, attachments keep the order you added them in, and \"Turn failed\" shows above every other banner.",
+                "**Sidebar and menus:** select a whole environment group with Shift-click, and start a new thread in an environment from its row on desktop. Long menus scroll instead of running past the edge of the window.",
+                "**Agents:** Pi is now 1.12.0, which fixes threads that got stuck when compaction failed at high thinking levels. Provider usage shows Codex member spending limits.",
+                "**Desktop:** the loading window shows right away, even when your login shell is slow.",
+                "**Names in any language:** branch names bb creates keep letters from every script instead of dropping them."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Improvements"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Server:** fix a crash loop caused by a bug in Node's HTTP client, and pauses while bb cleans up many environments or a plugin reads a lot of stored data.",
+                "**Git:** fix changes not refreshing when a thread runs in a subfolder of a repository, wrong totals for files with brackets in their names, errors reading files that aren't committed yet, and Git Changes jumping to another file as the list changes.",
+                "**Composer and queue:** fix attachments being left out when you switch projects during an upload, a second click on the queue deleting your message, and New thread forgetting your Worktree choice.",
+                "**Messages:** fix single-line code blocks running together and videos in Markdown showing as broken images.",
+                "**Mobile:** fix swipes that stop working after you fold or unfold an Android phone, and panels closing when you swipe across a wide diff.",
+                "**Machines:** fix Tailscale status on macOS, connections that timed out behind a proxy, and plugins that couldn't be built on added machines.",
+                "**Keyboard:** fix Option shortcuts on macOS with a Russian layout.",
+                "**Plugins:** plugins that failed to load while you were offline load when you're back online."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Fixes"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "These are on for early adopters. Everyone else can turn them on in Settings → Experiments."
+            },
+            {
+              "items": [
+                "**Faster timelines (new):** bb keeps a thread's timeline ready instead of rebuilding it each time you open the thread.",
+                "**MCP connections:** connect servers that run as a local command, after you approve the exact command. Threads can show a server's own interactive views (MCP Apps), agents can use a server's skills, and you can sign in through your company or with machine credentials.",
+                "**bb harness:** new models show up without a bb update, the picker says which provider each model comes from, and you can clear a thread's context. The timeline shows the pictures the agent looks at, and edits made at the same time no longer overwrite each other."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Experiments"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Your plugins keep working:** plugins built with `@get-bb/plugin-sdk` need no changes and no rebuild.",
+                "**New plugin API preview.**",
+                "**Better development on Linux:** `bb plugin dev` now notices every save.",
+                "`@get-bb/plugin-sdk` goes from 0.6.255 to 0.6.343."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Plugins"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Thank you to [@Danielalnajjar](https://github.com/Danielalnajjar), [@OXI-717](https://github.com/OXI-717), [@cleanunicorn](https://github.com/cleanunicorn), [@frenme](https://github.com/frenme), [@humanbeeng](https://github.com/humanbeeng), [@idrevnii](https://github.com/idrevnii), [@lanjak](https://github.com/lanjak), [@nazzysar](https://github.com/nazzysar), and [@salemsayed](https://github.com/salemsayed) for contributions to this release."
+            }
+          ],
+          "title": "Thanks"
+        }
+      ],
+      "version": "0.52.1"
+    },
+    {
+      "date": "December 10, 2026",
+      "headline": "Lower CPU, faster startup, and steadier turns — plus bb harness, MCP connections, device sign-in, and bulk reply",
+      "lede": [
+        {
+          "kind": "paragraph",
+          "text": "A faster, steadier bb with six new early-adopter experiments. On performance and stability: spinners and shimmer animations no longer burn a fifth of a CPU core while agents work, the app boots with a smaller payload and starts thread reads before React mounts, long-lived windows stay fast across days of uptime, failed turns offer one-click Resend or Continue, and ACP notices no longer kill running commands. For early adopters, this release adds **bb harness**, **MCP connections**, **Multiple server routes and device sign-in**, **Reply to several threads (Bulk reply)**, **Sidebar pagination**, and **remote inline-vis assets**."
+        }
+      ],
+      "pinned": false,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "New for early adopters (off by default; enable in Settings → Experiments or turn on **Become an early adopter**):"
+            },
+            {
+              "items": [
+                "**bb harness:** a built-in agent that runs inside the bb server and reaches your machines through JavaScript `codemode` scripts and tools, so a thread needs no project and no machine to start. Supports background scripts (shown above the composer, kept across restarts and stoppable), saved and grep-able cut script outputs (`script_output`), image reading, web search, compaction, creating or attaching worktrees and machines (shown in the Diff tab, Terminals, Info tab, sidebar PR badges, Tasks and GitHub PR tab), multiple sign-in accounts per provider, Google AI Ultra sign-in, and routing through Account Pooler's Claude and ChatGPT accounts.",
+                "**MCP connections:** connect an HTTP or OAuth MCP server to bb once in Settings → MCP connections (or import servers from Claude Code, Codex, OpenCode and Gemini) and make its tools available across Claude Code, Codex, ACP agents (including stdio-only ones through a local proxy) and bb harness. Control access per project, thread and tool, sign in with OAuth right from the thread when needed, and let agents propose adding, importing, changing or removing connections behind your approval card.",
+                "**Multiple server routes and device sign-in:** expands `serverRoutes` with **Settings → Devices**, where you sign in other browsers, phones and computers and can enable **Require sign-in** (required for the Local network route). Outdated mobile apps get an update prompt while device sign-in is available.",
+                "**Reply to several threads (Bulk reply):** multi-select threads in the sidebar and choose **Reply to N threads** to send one follow-up to all of them from a single composer.",
+                "**Sidebar pagination:** loads the Custom thread list in pages (default 50 roots) on desktop and mobile when using default sorting and grouping, with pinned threads always shown.",
+                "**Show images in remote inline visualizations:** embeds sibling images, stylesheets, scripts and media (up to 16 MiB and 256 files) into `inline-vis` HTML previews so they render when viewing bb through bb connect."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Experiments"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Far less CPU while agents work:** spinners, pulses, shimmer and indeterminate progress bars now animate on HTML wrappers with compositor-only transforms, pause when scrolled off screen or when the window is hidden, and respect `prefers-reduced-motion`. A visible window with running agents used to spend about 17% of a CPU core restyling SVGs every frame.",
+                "**Lighter boot and faster thread opens:** `index.html` ships a lean plugin summary instead of the full plugin list (20 KB down to 8 KB gzipped on a 63-plugin install), and the command palette, status overlays, compact mobile drawer, page-only data code and rarely rendered plugin SDK components load after first paint. Opening a thread starts its detail and timeline fetches on click or at boot before React mounts, and tab or phone wake signals coalesce into one probe per socket and one catch-up per wake.",
+                "**Capped file-change diffs:** large `fileChange` diffs are capped at store time (32 KiB per file, 256 KiB per event, with the original kept for 7 days and full line counts preserved), stopping threads with large generated files from blocking timeline loads (one 449 MB thread used to take 44 seconds).",
+                "**Faster timelines and streaming:** unchanged timeline rows keep their object identity across streamed deltas, pagination budgets measure inline previews instead of full accumulated child output, outline previews stop scanning at the 200-character cutoff, detached scrolls skip duplicate layout passes, and remaining timeline and prompt-history SQLite readers use cached prepared statements.",
+                "**Faster `@` mentions and pickers:** plugin mention search streams each provider's group as it answers instead of waiting for the slowest provider, cached GitHub issue and PR mentions resolve without spawning `gh`, and large command groups in the composer picker are windowed instead of mounting hundreds of buttons at once.",
+                "**Faster git refreshes and disk scans:** dirty git status refreshes reuse cached branch totals and re-diff only edited files (370 ms down to 70 ms on a 300-commit branch), marketplace search batches its database reads, host RPC and timeline row validation dispatch directly by type/kind, and skill listing, plugin hashing, installs and process checks run per-file disk work 16 at a time.",
+                "**Faster mobile Home:** mobile Recent threads render incrementally (30 rows initially, extending by 40 as you scroll) instead of mounting every thread at once (on 1,277 threads in iOS Safari, longest frame dropped from 812 ms to 74 ms)."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Performance"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Resend or Continue a failed turn:** when a turn fails, a bar above the composer offers **Not delivered · Resend** (sending your message again verbatim when the provider never accepted it) or **Turn failed · Continue** (sending a continuation when it was accepted), and stays hidden while a retry is already queued. `bb thread show` reports the failed turn and its retry command, and `POST /threads/:id/retry` refuses threads whose environment setup failed instead of retrying an older turn.",
+                "**ACP notices no longer kill running commands:** on ACP agents without in-place steering (such as Antigravity), steers wait for an open tool call to finish before cancelling, and bb's own notices (such as a child thread finishing) and `bb thread tell` use a non-interrupting mode so they run after the current prompt instead of stopping a shell command in progress.",
+                "**No duplicate turns on flaky connections:** if a browser or phone re-sends a Send request after losing the response on a dropped connection, bb answers with the first send's result instead of queuing a second copy.",
+                "**Long-lived windows stay fast:** the renderer bounds unsubscribed keyed plugin RPC caches (256 keys) and trims timeline rows that accumulate far above the latest window (past 200 extra rows), so leaving bb open for days no longer slows every live update down.",
+                "**Zero-byte attachment downloads fixed:** the host daemon keeps the HTTP response alive while opening the destination file, preventing Node's garbage collector from cancelling the unread body and staging 0-byte images.",
+                "**Skills no longer break thread starts:** bb raises the skill file limit to 10,000, skips oversized skills and skills with file names the daemon refuses to stage (such as backslashes or Windows drive prefixes), and re-reads stale or corrupt cached skill trees instead of failing every thread start.",
+                "**SQLite WAL locks survive plugin reloads:** detaching a database in the checkpoint worker no longer closes a raw `-shm` descriptor and releases POSIX locks held by other open connections, preventing outside readers from truncating `-shm`.",
+                "**Stuck queues and forks fixed:** queued messages parked while a machine was offline are re-offered on periodic sweeps if the reconnect wake missed them; messages sent while an empty fork or side chat starts now dispatch instead of waiting on \"Waiting for environment\"; idle forks wait in the queue during a hold or offline host instead of failing with HTTP 500; and automatic queue dispatch skips archived threads.",
+                "**Environment cleanup and stop recovery:** environments whose machine has already been removed finish cleanup cleanly instead of getting stuck in \"Needs recovery.\" Pressing Stop while an environment is setting up keeps the startup intent so your next message provisions a fresh environment instead of stalling on \"Preparing environment.\"",
+                "**Plugin RPC reads don't freeze until reload:** tagged plugin RPC reads (such as Git status and PR status) time out after 75 seconds so a lost response after sleep or resume no longer leaves the Diff panel and commit menu stale until reload.",
+                "**Stalled machine-auth proxy TLS handshakes retry:** on machines enrolled through bb connect, the host daemon retries an upstream request on a new connection when a TLS handshake stalls silently instead of hanging until the caller times out.",
+                "**Slow login shells still finish loading:** when a busy machine's interactive login shell probe misses its 3-second startup wait, it keeps running in the background for up to 30 seconds and applies its PATH once ready. When `$SHELL` is unset (such as under macOS `launchd`), terminals, PATH probes and Ghostty fall back to the account's login shell instead of `/bin/zsh` or `/bin/sh`.",
+                "**Push notifications:** Expo push batches split across different Expo projects (such as stable and nightly mobile apps) instead of failing the whole batch with `PUSH_TOO_MANY_EXPERIENCE_IDS`, and device tokens reported as unregistered in Expo delivery receipts are removed automatically.",
+                "**Workflows:** a workflow job that grows the QuickJS WASM heap keeps its run result instead of aborting on disposal.",
+                "**Desktop:** Electron is upgraded to 45. Startup times out and shows \"Could not reach this bb server\" when a server accepts a connection and stops responding instead of hanging on \"Opening bb,\" and a closed `stderr` pipe no longer opens an uncaught `EPIPE` error dialog.",
+                "**Windows and macOS:** on Windows, the host watcher names the native backend explicitly so `@parcel/watcher` never flashes a stray `cmd.exe` watchman window at startup, and closing a terminal releases `conhost.exe` processes through ConPTY. On macOS, local Browser Automation sessions shut Chrome down gracefully so Chrome 156+ stops leaving behind APFS app-bundle clones."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Reliability"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Machine icons and quieter offline warnings:** bb detects each machine's kind (laptop, desktop, server or cloud) and OS (macOS, Windows and 21 Linux distributions) and draws both in its icon. You can override the type and toggle **Warn when offline** per machine in Settings → Machines → a machine (and via CLI/SDK); offline warnings default to off for laptops so closing your lid no longer triggers sidebar attention badges.",
+                "**Cleaner Settings and Updates:** every Settings page shares a consistent header breadcrumb and action layout with no duplicate page headings, and the Updates page and sidebar update card have cleaner typography, alignment and mobile wrapping. Loading states show one matching placeholder per surface instead of stepping through generic skeletons.",
+                "**Clearer terminology:** UI, CLI output and docs now call an agent's directory a **folder**, its lifecycle an **environment**, and a git working copy a **checkout**, instead of overloading \"workspace\" (persisted settings, paths, CLI flags and API identifiers are unchanged).",
+                "**Account Pooler selection modes and Ultra plans:** Settings → Account Pooler and `bb pool account list` now mark the **Active** account, label Claude Max 20x subscriptions as **Ultra**, and add account selection strategies (**Stay on current**, **Back to first**, **Spread load** and **Expiring quota first**).",
+                "**Richer reasoning and live status:** expanded reasoning panels render Markdown, and the live status line extracts the model's current thinking heading or line instead of showing a static `Thinking…` (without flickering back to `Working...` in rolled-up turns).",
+                "**Wider inline visualizations:** `inline-vis` frames can now grow past the text column to the same width as wide Markdown tables.",
+                "**More flexible file opening:** Search files and `bb thread open` can open files outside the thread's folder on the host; file openers can claim files by exact name or `*` pattern (so `.env`, `.env.local`, `Dockerfile` and `Dockerfile.dev` open in File Editor instead of read-only preview); and explicit host files open in Monaco Editor (with a working file tree) and PDF preview. Clicking file links in threads with no environment opens them on the server's machine with a machine picker.",
+                "**Docs and Tasks editors:** both editors move to TipTap 3 and preserve plain URLs, lone tildes, literal HTML entities and intentional Shift+Enter hard breaks when saving Markdown.",
+                "**Interactive POSIX terminals start as login shells:** **Open Terminal** on macOS and Linux launches with `-l` so `~/.zprofile` and `~/.bash_profile` load, matching Terminal.app and VS Code.",
+                "**Marketplace screenshots and thumbnails:** git and local-directory marketplaces now display their declared screenshots, and catalog thumbnails open in the shared image viewer.",
+                "**Search and pickers:** plugin catalog search and picker filtering match query words independently across fields.",
+                "**CLI:** `bb automation create` resolves omitted `--provider` and `--model` through bb's new-thread defaults; `bb machine create --provider manual --no-wait --json` includes the enrollment command directly in JSON output; and `bb thread count` accepts `--include-archived` and `--include-hidden`.",
+                "**Rex terminal:** Rex appears in the macOS **Open in** list.",
+                "**Mobile:** on iOS, composer dictation records natively so background music resumes afterward; message, code-block, diff, queue and banner icon actions have 40–44 px touch targets while keeping compact row spacing; the expanded queue drawer fits above the open keyboard; the mobile thread `…` menu collapses **Open folder in…** apps into a submenu; and project names shorten cleanly before wrapping the composer footer."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Usability"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**ACP in-prompt steering:** agents that advertise `_meta.steering` (OpenCode 2.2.7+, omp 18.13+, `claude-agent-acp` and `codex-acp`) take steers directly inside the running prompt instead of cancelling and resending, and steers no longer restart the agent process if environment variables change mid-turn.",
+                "**ACP token usage and approvals:** the ACP bridge now emits token usage from prompt results and `/compact`, and `accept-edits` approves in-workspace `file_change` requests for every ACP agent (Antigravity, omp, fx and generic ACP), not only Grok Build.",
+                "**Antigravity (`agy`):** lists bb plugin tools behind `bb_search_tools` and `bb_call_tool` so Antigravity's global MCP tool size cap no longer silently drops tools such as `AskUserQuestion`; reports Antigravity quota in Provider usage and `bb settings usage`; and offers Fork when `agy` advertises `session/fork` (`agy` 1.5.25+).",
+                "**Grok Build:** reads sign-in status from `~/.grok/auth.json` or `XAI_API_KEY` on stable 1.0.x CLIs that lack `grok whoami`.",
+                "**OpenCode and ACP reliability:** model discovery waits for OpenCode's late `config_option_update` provider list, fork capability probing runs only when an agent's thread runs instead of polling every 5 seconds on all hosts, worktree `.git` metadata roots stay out of `additionalDirectories` so agents don't load stale `AGENTS.md` from the base checkout, failed reasoning probes retry instead of caching `unknown` forever, clean idle exits no longer emit false warnings, agent-initiated turns stay open while waiting on dynamic tool results, and full stderr is shown when an ACP agent exits early.",
+                "**Claude Code:** waits for SDK initialization before accepting a thread start or input (preventing bogus sessions when the launcher exits early), reads its update channel from settings instead of running `claude doctor`, sends its Account Pooler token in `ANTHROPIC_CUSTOM_HEADERS` so remote machine-auth proxies don't overwrite it, reports API-key/Bedrock/Vertex logins without plan usage as an error rather than signed out, and treats `session_title_changed` and `dev_intent` system events as noise.",
+                "**Codex:** drops file write roots (`packed-refs`) on Linux so worktree bubblewrap sandboxes start cleanly instead of exiting 101; Account Pooler returns `usage_limit_reached` when Codex quota is exhausted so Provider Retry schedules a retry instead of holding a concurrency slot; `codex.ai.status` reports expired ChatGPT credentials as not ready; and active foreground turns stay out of the 5-minute start timeout when a helper turn finishes without a parent link.",
+                "**Pi:** upgraded to Pi 1.9.0; failed catalog readiness probes kill their child process cleanly; non-display session events are treated as noise; and whitespace-only assistant blocks (`\"\\n\\n\"`) no longer split a running turn into dozens of separate steps.",
+                "**Account Pooler and usage:** multi-account usage checks serialize per provider with 30-second to 5-minute backoff and keep current cached quota windows visible during rate limits, clear stale Claude 5-hour windows and refresh usage while an account is busy, and label consumed quota clearly in the sidebar card.",
+                "**Model picker:** reopening the model picker while it shows a sign-in error refreshes immediately instead of holding the cached failure, and provider startup timeouts carry typed error codes so Provider Retry can retry them."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Agents"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "Fix single tildes (`~`) in chat Markdown and the queued-message drawer being parsed as strikethrough; double tildes (`~~`) are now required.",
+                "Fix chat Markdown resource references (`@thr_…`, `@proj_…` and message anchors) inside code spans and HTML-enabled replies.",
+                "Fix Vue, Svelte and Astro diffs leaving `<style lang=\"scss\">`, Pug and other lazy embedded language blocks unhighlighted.",
+                "Fix Diff tab and changed-files links doubling subfolder prefixes or missing sibling files when an environment is a git subfolder, and show the changed-files composer segment when changes exist only in extra repositories.",
+                "Fix the thread timeline and context card shifting layout while rows mount, replies stream, or the pinned context card fills on slow connections.",
+                "Fix assistant context written before a question or form card folding into the `Worked for` summary row.",
+                "Fix bare-key shortcuts (such as Tasks' `c` or custom single-letter bindings) firing instead of typing into Quick palette search.",
+                "Fix keyboard shortcut hints sticking after a modifier key is released, and browser focus dropping on sandboxed iframe pointer presses.",
+                "Fix line breaks being lost in tool result text blocks, and inherited Mermaid flowchart labels losing contrast.",
+                "Fix repeated \"Preparing\" lines in a new thread's setup log, and label an unstarted thread's empty queued row \"Start thread.\"",
+                "Fix ACP tool announcements mis-binding unrelated tool calls when an agent announces a bb tool in a wrapper shape.",
+                "Fix provider maintenance probes failing update discovery when `npm` prints warnings to stderr.",
+                "Fix automation inline script updates stacking UUID suffixes onto file names until hitting `ENAMETOOLONG`, and `concurrency-limit` probing hosts that are removing or suspending.",
+                "Fix composer reuse lookups leaking across projects, project-default automation pickers using the wrong machine's permission ceiling, and new provider machines inheriting the primary host's permission ceiling.",
+                "Fix `bb access logout` failing on revoked or non-JSON 401 token renewals, and Browser Automation CLI session-loss and timeout errors missing recovery hints.",
+                "Fix native mobile settings showing desktop browser pairing controls, and hosted OAuth CIMD validation rejecting clients such as ChatGPT that advertise `token_endpoint_auth_methods_supported: [\"none\", ...]`."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Bug fixes"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Server-placed providers and MCP server contributions:** providers can declare `experimental_placement: \"server\"` with `experimental_serverBridge` (including per-model `sessionOptions`) and `experimental_activeTurnDisplay: \"rollup\"`; plugins can add HTTP MCP servers to host agent sessions with `experimental_contributeMcpServers` and inspect verified callers with `bb.http.experimental_caller(context)` and `experimental_oauthScope`.",
+                "**New UI and backend surfaces:** `experimental_FollowUpComposer` (with `\"threads\"` composer scope and `destination`), `experimental_WideBlock`, `experimental_machineIconName` and `host.experimental_icon`, `experimental_filenames` and `experimental_matchFileName` on `fileOpener`, `experimental_experiment(key)` on backend, `experimental_alwaysListed` on agent tools, `experimental_workEnvironmentIds` on threads, `experimental_page` on sidebar hooks, `experimental_search` on panel props, and `project` target (with `mixed` state) on provider/model pickers.",
+                "**For plugin authors upgrading:** `provider.env-resolved` events omit environment values by default (pass `recordValue: true` on non-secret plugin env entries to keep recording them). `acpPermissionCliSchema` removes the unused `readonly` key (strict configs with `readonly` now fail validation). `threads.spawn` and `threads.fork` always attribute `origin: \"plugin\"` to the calling plugin's own `originPluginId`. Composer voice and recording bar switch from `stream` to `levels` (`ExperimentalVoiceLevels`; built plugins still receive `stream`). `ExperimentalComposerInput.handoff` is superseded by `destination` (older built plugins still receive `handoff`). `AcpDialect` removes `asksBeforeWorkspaceEdits` and adds `deferBridgeTools`.",
+                "`@get-bb/plugin-sdk` goes from 0.6.216 to 0.6.255."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Plugins"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Environment secrets stay out of thread logs:** `provider.env-resolved` timeline events now omit environment variable values by default unless a plugin explicitly opts a non-secret value in with `recordValue: true`, preventing Account Pooler and plugin tokens from being written into event logs and `bb thread log --json`.",
+                "**Verified thread callers and API audit log:** agent `bb` calls now carry an HMAC-signed `BB_THREAD_TOKEN` (withdrawn when a thread is archived or deleted) so a process cannot spoof another thread's `x-bb-caller-thread`, verified agents and plugins can no longer attribute spawns or sends to another thread or plugin, and mutating API requests log their verified caller.",
+                "**Plugin panel routes stay inside the plugin:** `.` and `..` segments (including `%2F`-encoded traversal in split panes) are stripped from plugin panel `subPath` routes so a plugin cannot navigate outside its own panel.",
+                "**Claude Code sandbox preserved:** turning off bb's workspace sandbox or switching to Full Access now restarts Claude instead of sending `sandbox: { enabled: false }`, which previously overrode a user's own `.claude/settings.json` sandbox.",
+                "**Dependency security updates:** upgraded `cross-spawn` (7.1.2), `ws` (8.23.1 / 7.5.14), `dompurify` (3.5.1), `node-forge` (1.4.4), `terser` (5.51.4), `glob`, `minimatch`, and moved `@bb/server-archive` to `tar` 8.1.3 for PAX/header parsing advisories.",
+                "**MCP gateway and device sign-in hardening (experiments):** MCP gateway tokens are bound to the machine they were minted for and revoked when their thread ends, and bb connect stamps a per-start tunnel marker so LAN peers cannot forge `x-bb-gate-*` headers."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Security"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Thank you to [@Danielalnajjar](https://github.com/Danielalnajjar), [@KyleTryon](https://github.com/KyleTryon), [@Willhong](https://github.com/Willhong), [@afn](https://github.com/afn), [@andyshinn](https://github.com/andyshinn), [@corbt](https://github.com/corbt), [@dante01yoon](https://github.com/dante01yoon), [@lanjak](https://github.com/lanjak), [@matthewdias](https://github.com/matthewdias), [@matthiasvongrundherr](https://github.com/matthiasvongrundherr), [@salemsayed](https://github.com/salemsayed), [@smsunarto](https://github.com/smsunarto), [@steveafrost](https://github.com/steveafrost), [@tomdale](https://github.com/tomdale), and [@upokusaev](https://github.com/upokusaev) for contributions to this release."
+            }
+          ],
+          "title": "Thanks"
+        }
+      ],
+      "version": "0.52.0"
+    },
+    {
+      "date": "December 2, 2026",
+      "headline": "Warm worktrees, multi-folder projects, and new agents",
+      "lede": [
+        {
+          "kind": "paragraph",
+          "text": "A release about starting work faster and keeping it running. Worktree threads can start on a worktree that's already set up, projects can span more than one folder or repository, and archived threads can move out of the database into cold storage. Google Antigravity and Vercel Labs' fx join the built-in agents, Grok Build replaces Cursor, and an expired MCP login now asks you to sign in again instead of losing the server's tools. Remote machines need fewer round trips and stay connected through busy databases and noisy terminals, the server writes to disk far less often, and several server crashes and stalls are fixed. This release includes everything from 0.50.1, which shipped without notes."
+        }
+      ],
+      "pinned": false,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Fewer server crashes:** a client that resets its connection during a WebSocket upgrade, such as a machine dropping mid-connect, no longer crashes the server with `read ECONNRESET` or `write EPIPE` (about 1,000 reset upgrades used to be enough), and neither does a malformed request path. Stopping a thread during a plugin tool call no longer exits the server on Node 26.4.0 to 26.6.0, and work a plugin started that fails without a stack trace, such as an aborted `fetch`, is logged against that plugin instead of exiting the server.",
+                "**The server starts after a crash during thread creation:** each thread left in \"starting\" by a crash held up startup for 30 seconds, so three of them made startup miss the launcher's 60-second health check every time. A machine still being set up, such as one waiting for Manual enrollment, also held the server past that check, and a plugin whose files never finish reading, such as a cloud-synced file evicted to an online-only placeholder, stalled startup. bb now resumes those threads in the background, doesn't wait on machines being set up (startup took over 60 seconds, now about 1.4), and fails a stuck plugin load after a deadline.",
+                "**No more server stalls from long histories:** looking up a thread's sent messages no longer reads every request in the thread (one lookup stalled a server with a 6.8 GB database for 28.6 seconds), and thread search reads only the page it returns (a search for `the` went from 207 ms to 37 ms, and took 2 seconds in production). Nine more history lookups, the startup check for interrupted forks and environment path lookups read only what they return.",
+                "**Machines stay connected:** the server answers daemon heartbeats without a database write, so a slow or locked write (up to 748 ms) no longer closes a machine's connection. A terminal's output only crosses to the server while a client has it open, and is always paced. Before, a terminal printing fast over a slow link filled the daemon's send queue, and every request, terminal and turn on that machine failed in a reconnect loop every 0.6 seconds. A machine catching up after a long disconnect uploads its backlog 500 events at a time (one 150,000-event upload blocked the server for 5.7 seconds and lost every event when it failed), and a batch the server rejects as too large is split instead of resent.",
+                "**A failed send keeps your message:** if sending fails after you've started typing the next message, the failed message comes back into the composer above what you typed, with its attachments. A queued or sent message that disappears while you edit it also goes back into the composer instead of being dropped.",
+                "**Approvals survive a message from another thread:** a `bb thread tell` from another thread, or a child thread's outcome notice, that joins your turn no longer turns off that turn's approvals. Before, Codex restarted the turn with approvals off and dropped the step that needed approval, and Pi and ACP agents had later approval requests declined without asking.",
+                "**Automations no longer get stuck:** an automation run, workflow call or delegated task closes when its thread ends in any way, including a deleted queued message or an archived or deleted run thread. Before, one stuck run made every later run of that automation join it. Workflows no longer cancel a worker while it returns its structured result, `bb workflows status` and `history` show the provider's error (for example a 429 rate limit) instead of `Workflow worker failed`, and a workflow no longer retries failures provider retry has already given up on.",
+                "**Cleanup that needs recovery says so:** workspaces and worktrees with read-only folders, such as a Go module cache, are removed instead of ending up in \"Needs recovery\" (with storage retention on, this failed about 120 times a day), and worktrees that once had a rebase conflict can be removed. On Linux, recovery works on machines with normal login sessions instead of refusing because of `systemd --user` and `gpg-agent`. A machine whose removal keeps failing retries after 1, 2, 4 and 8 minutes, then hourly, and shows `Needs recovery:` with the error, instead of retrying every minute forever. Sending to a thread whose old environment needs recovery shows the recovery error instead of waiting forever.",
+                "**CLI commands report failures:** `bb machine remove`, `bb machine retry-cleanup`, `bb environment cleanup --recover`, `bb environment delete` and `bb thread stop` exit non-zero when the operation failed, including with `--json`, instead of printing success. `bb-app start` stops restarting a server that won't start instead of retrying every second.",
+                "**`bb` works on machines enrolled through bb connect:** `bb` commands no longer get HTTP 401 in plain shells, terminals and automation scripts on those machines. The `bb` command a machine puts on your PATH runs the version of bb the machine currently runs, also from ssh, cron and systemd after a server move, and Settings → General → Command line can replace it.",
+                "**Linux memory pressure:** one agent killed for memory no longer stops every thread. The machine daemon adds `OOMPolicy=continue` and `ManagedOOMPreference=avoid` to its systemd unit when it starts, which units installed before November 4, 2026 lacked.",
+                "Starting a thread that needs a disabled environment plugin (Project checkout, Worktree or Personal workspace) fails right away and says which plugin to enable, instead of staying in `starting`.",
+                "A plugin @-mention provider that hangs, such as File Manager waiting on a macOS iCloud prompt, no longer piles up one stuck search per keystroke.",
+                "A nested bb that routes through its parent's Account Pooler keeps using the pool through a slow availability check, instead of dropping off it for 30 seconds and failing Claude Code turns with `Not logged in`.",
+                "With machine Git credentials on, bb's GitHub credential helper applies only to github.com, so your own helpers for GitLab, Bitbucket and other hosts keep working.",
+                "Git requests that are cancelled or time out after 30 seconds stop their `git` processes instead of leaving them holding the machine's git queue.",
+                "bb's git reads ignore your git display settings and language, so `color.ui=always`, `diff.noprefix` and similar settings, or a translated git, no longer break the Diff panel.",
+                "Text bb shortens before sending it to an agent is no longer cut in the middle of an emoji, which made Codex drop the message.",
+                "The timeline shows every row where its content starts: notices from a turn no longer show after its reply, and two turns running at once no longer show one whole before the other.",
+                "A message queued for a thread just as it's archived or deleted is rejected with `thread_not_writable` instead of being stored.",
+                "bb trims the previous run's `server-stdio.1.log` and `host-daemon-stdio.1.log` to their last 10 MB at each start. Leftover files had grown to 594 MB and 887 MB.",
+                "**Desktop:** a window whose renderer crashes reloads itself instead of staying blank.",
+                "**Running from source:** `pnpm start` no longer gets stuck with every bb process stopped when the login shell probe times out, and a fresh clone starts after `pnpm install`."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Reliability"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Far fewer disk writes:** bb copies its write-ahead log into the database once 1,000 pages are waiting, instead of every 100 ms. With 34 databases on Linux, a minute of activity went from about 2,300 fsyncs and 125 MB written to about 30 fsyncs and 15 MB.",
+                "**Faster remote machines:** connections to a machine on another computer are compressed (terminal text shrinks to about a third), small messages such as keystroke echo no longer wait behind downloads or terminal output, and downloads stream as binary. On a 45 ms relay link, downloads went from 2.1 to 3.3 MB/s and the first byte arrives in 130 ms instead of 520 ms.",
+                "**Fewer round trips to remote machines:** on a machine 200 ms away, creating a worktree thread responds in 240 ms instead of 470 ms, refreshing branches takes 270 ms instead of 531 ms, opening a skill 219 ms instead of 584 ms, and image previews 206 ms instead of 411 ms. Each turn no longer copies every project skill's full text from the machine (73 KB down to 3 KB per turn on the bb repo).",
+                "**Faster `@` mentions:** on a 100,000-file project each keystroke took 237–1,451 ms and now takes 36–99 ms. GitHub issue and pull request suggestions take under 0.1 ms per keystroke with 40 repositories, down from 34 ms.",
+                "**Faster plugin and marketplace installs from git:** refreshing a git marketplace whose ref hasn't moved no longer clones it (87.7 s down to 0.75 s on one monorepo), adding one fetches only its catalog (87 s down to 3.5 s), and installing one plugin from a monorepo checks out only that plugin (86 s down to 10 s). Plugin installs and updates download only the commit they need, so large repositories no longer hit the 5-minute install timeout. Catalogs download compressed (1.84 MB down to 586 KB for bb-community).",
+                "**A quieter Diff panel:** while an agent works, the Diff panel checks the machine once per change instead of twice a second and reloads only what changed (122 reloads a minute down to 22 in one test). Gitignored build and test output folders such as `dist/` and `coverage/` no longer trigger a git status check every second.",
+                "**GitHub PR Status uses less of your GitHub quota:** a branch lookup costs 1 GraphQL point instead of 3, and 25 lookups in one request cost 1 point instead of 75, so many environments no longer use up the hourly allowance every `gh` call on the machine shares.",
+                "**Faster CLI:** `bb thread wait` waits with one long-poll instead of asking every 250 ms, `bb status` and `bb thread show` send their reads together (733 ms down to 439 ms against a server 100 ms away), and plugin commands such as `bb git` start about 50 ms sooner.",
+                "**Less to load up front:** plugins can load their UI in parts as screens need them, bundled plugins do, and reloading a thread with the Diff tab open on a slow connection starts the diff viewer 8 seconds sooner. Boot JavaScript is 9.8 KB smaller, and switching back to a thread reuses its parsed Markdown (21 ms down to 10 ms per switch).",
+                "A machine reconnecting no longer makes every open app refetch its thread lists, the conversation outline no longer re-reads the whole thread after every turn, and timelines with many turns and questions no longer slow down faster than they grow.",
+                "The server reuses prepared database statements for thread state, queues, timeline reads and event writes, checks each thread event against the right schema the first time (2 to 11 times faster per event), and views a 100-call workflow run in 4 ms instead of 312 ms.",
+                "bb no longer keeps duplicate copies of command output and file-change diffs once an item finishes. Existing threads are cleaned up in the background after you update.",
+                "bb connect no longer compresses responses the server already compressed (an 8 MB response took 258 ms of CPU, now 37 ms), and opening a terminal with a long scrollback no longer blocks the daemon and server for about 30 ms."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Performance"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Warm worktrees:** the Worktree plugin can keep up to 4 worktrees per project set up ahead of time and hand one to each new worktree thread, so the agent starts without waiting for `git fetch`, `git worktree add` and your setup script (24–33 seconds on the bb repo). A warm worktree behind the remote is fast-forwarded and set up again at handoff, so a thread never starts on older code. Turn it on per project in Settings → Warm worktrees or with `bb worktree pool set`, and the branch picker shows how many are ready, for example \"2 warm\".",
+                "**Projects with more than one folder:** a project can list folders outside its checkout, such as sibling repositories, in Settings → Projects → a project → Folders, or with `bb project folder add`. The agent can read and write them, its instructions name them, and @-mentions search them. A worktree thread can also branch those repositories (**Also branch:** in the branch picker), each with its own worktree and setup script, and the Changes panel groups changes by repository.",
+                "**Cold storage for archived threads:** Storage & retention can move archived threads out of `bb.db` into compressed files and bring them back. Archived threads made up 99% of the events in one 10.9 GB database. Turn on **Move archived threads to cold storage**, or run `bb storage retention --cold-store-after <days>`, and restore or delete them from the Cold storage row. `bb thread export` and `bb thread import` move one thread as a file.",
+                "**Start worktree setup sooner:** a new thread's worktree setup no longer waits for its title, and several Local threads started on one checkout share one environment instead of failing with \"Workspace is being prepared by another thread.\" `bb environment create` creates an environment without a thread.",
+                "**Stop one background command:** the background-command banner lists each running command with **Stop**, so you can stop one without stopping the turn, and Codex commands that outlive their turn appear there too. From the CLI, use `bb thread background-tasks list` and `stop <task-id>`.",
+                "**Edit a message while the agent is working:** editing a sent message during a turn stops the turn and runs the edited message. Before, the edit was discarded.",
+                "**No more jumps while a thread loads:** Markdown images reserve their last size, so reopening a thread with images no longer pushes the reply off screen (1,050 px in one test), and a code block a plugin draws, such as an inline chart, keeps its size while the plugin loads.",
+                "**Tailscale plugin:** install the official Tailscale plugin from Plugins → Browse plugins and set up Tailscale Serve for bb in one click from Settings → Tailscale, or with `bb tailscale setup`. Choosing Tailscale as the machine connection method enrolls new machines over `https://<machine>.<tailnet>.ts.net`. bb never replaces another Serve mapping, and teardown removes only its own.",
+                "**Ask before quitting:** quitting the desktop app while agents are running asks first. Turn it off in Settings → General → Ask before quitting.",
+                "**Notify the device you're using first:** turn this on in Settings → Push notifications, and the device you used in the last two minutes is notified right away, while your other devices hear 90 seconds later only if the thread is still unread.",
+                "**Commands wait for their argument:** picking a command like `/goal`, `/loop` or `/batch` from the slash menu inserts it so you can type an argument, instead of sending it empty. Only bb's `/clear`, `/compact` and `/handoff` send on pick, and your own project and personal skills rank above an agent's bundled commands.",
+                "**Keyboard shortcuts on any layout:** shortcuts work on Cyrillic, Greek, Hebrew, Arabic and other non-Latin layouts, and digit shortcuts work where the number row types symbols. Enter and Escape no longer submit or close fields while you confirm Chinese, Japanese or Korean input. F-keys, Ctrl+letter and Alt chords work in a focused terminal, while keys a shell reads, such as Ctrl+C, still go to it.",
+                "**Pick which plugin renders each part of bb:** Settings → Appearance gains a Thread header title row and a Markdown section for code blocks and message directives, and all these picks sync across your devices. A crashed composer or thread list falls back to bb's own with a Reload button instead of leaving the area empty.",
+                "**Update card:** **Skip** hides the sidebar update button until a different update arrives, and **Show provider CLI updates in the sidebar** in Settings → Updates keeps agent CLI updates out of it.",
+                "**Turn off marketplaces:** each marketplace in Settings → Plugin marketplaces has a switch, or run `bb marketplace disable <name>`. Plugins already installed from it keep running and updating.",
+                "**Forks:** a fork uses the model and reasoning picked in the source thread, forks from the CLI and plugins go into the source's section, and Fork works at the nesting limit.",
+                "A thread started with only a long paste or an attached text file is titled from that text instead of `Thread thr_…`.",
+                "A handoff continuation of a child thread sits next to its source instead of at the top level.",
+                "Plugin message actions, such as Side chat's **Reply in side chat**, show only on the messages they work on.",
+                "The Info tab shows Parent, Project and plugin rows for a thread with no environment, and the Info tab and thread context card list the pull request before Git.",
+                "The GitHub PR tab lists only PRs from the thread's repositories, with a **Repository** menu for others.",
+                "Tasks shows sub-tasks under their parent with a done/total count, shows full task keys, has a search field, and `c` creates a task.",
+                "Questions render their Markdown. In the Active child threads card, Cancel on a child's question ends the question; use **‹ Active child threads** to go back without answering.",
+                "Cmd/Ctrl-click a `+` in the thread list or the parent thread link to open it in a split, and a split pane becomes active when keyboard focus enters it.",
+                "Next/previous thread shortcuts no longer open a rename when pressed twice quickly.",
+                "`bb thread show` shows the thread's provider, model and reasoning level. `bb thread list` and `bb environment list` show 200 rows by default and say how to get the next page.",
+                "Settings → Skills shows a skill several agents read, such as one in `~/.agents/skills`, as Shared.",
+                "The provider usage panel shows a refresh error on the account that failed and keeps its last readings.",
+                "bb checks agent CLI status again when a machine's environment variables change, so the composer stops saying \"<Provider> not installed\" once it is.",
+                "Reload window (Cmd+R) and the new Force reload window (Cmd+Shift+R) can be rebound in Settings → Keyboard, and so can Settings' `/` search.",
+                "VSCodium is in the **Open in** list.",
+                "**Server switcher:** a bundled plugin, off by default, adds a **Servers** item to the sidebar footer on bb Desktop and the mobile apps.",
+                "**Desktop:** on Windows and Linux, Shift+Alt to switch keyboard layout no longer moves focus to the menu bar, and Ctrl+= zooms in. On macOS, **Open workspace in Terminal** and **Open workspace in iTerm2** connect to remote machines again.",
+                "**Browser automation:** a tab a page opens, such as a sign-in confirmation, stays linked to its opener, the agent can drive it, and the session continues when it closes.",
+                "**Mobile:** pinching no longer zooms the whole interface, and tapping a notification or deep link reuses the open page instead of loading a second copy of the app. Turning on notifications gives up after 20 seconds and says why instead of spinning when no push token arrives. On Android Chrome, dragging a selection handle no longer jumps the timeline."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Usability"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "New for early adopters:"
+            },
+            {
+              "items": [
+                "**Reach machines over several routes:** machines learn every route to the server (bb connect, Tailscale, the local network or your own address) and connect over the first one in your order that answers, moving to the next when it stops working. Settings → Machines lists the routes and which one each machine uses, and `bb server access` manages them. In one test, a machine moved to the local network 1.5 seconds after its relay went down."
+              ],
+              "kind": "list"
+            },
+            {
+              "kind": "paragraph",
+              "text": "The **thread context card** folds each section under its title, remembers which you opened, and no longer makes the transcript jump as the pane resizes."
+            }
+          ],
+          "title": "Experiments"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "These early-adopter experiments now ship to everyone: **Skip notifications for the thread you're viewing**, the **Thread context card** (not on phones), **Background database checkpoints**, **Faster styles inside plugins**, **Lower agent CPU priority**, and **Keep machines connected through network drops**."
+            }
+          ],
+          "title": "Now on for everyone"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Antigravity and fx:** Google Antigravity's `agy` CLI (1.5 and later) and Vercel Labs' `fx` are built-in agents, shown when installed. Both support model and reasoning selection, resume, steering and bb approvals. Antigravity also supports compaction, and fx has a fast tier.",
+                "**Cursor is now Grok Build:** the Cursor agent is replaced by Grok Build (the `grok` CLI; `cursor-agent update --channel grok` converts an existing Cursor CLI). It lists every Grok Build model, including Grok, Claude, GPT, Gemini and Composer, shows questions in bb's question card, and reports usage and updates. In Accept edits, bb approves its edits inside the workspace. Grok Build can't fork threads, and existing Cursor threads show their provider as unavailable.",
+                "**MCP sign-in and forms:** when an MCP server's login has expired, Codex and Claude Code threads show \"MCP server \"<name>\" needs you to sign in again\" with the command to run, instead of the server's tools disappearing. In Claude Code, MCP server forms such as Gmail's or Supabase's confirmations show in a card instead of being declined automatically.",
+                "**Questions and approvals:** an agent is no longer told you declined a question or approval that bb stopped waiting on for another reason, and an approval card the agent withdraws, for example when a Claude Code hook answers it, closes instead of holding every later message in the queue.",
+                "**Claude Code:** the context breakdown and context ring stay visible during a turn, a notice that blocks a turn shows as an error, and the plan badge shows Pro after a downgrade. On Windows, bb's skills load without Developer Mode. A forked session no longer runs the source thread's scheduled tasks again, and reading an image shows the image preview.",
+                "**Codex:** installing or updating a plugin that adds skills no longer restarts Codex and stops its background commands. Forking no longer times out on replies with U+2028 or U+2029, switching to or from account pool routing keeps history, and plugin environment variables and `BB_THREAD_ID` reach `codex app-server` and its MCP servers and hooks.",
+                "**ACP agents:** servers in the workspace's `.mcp.json` start for ACP agents. Calls to bb's own tools such as `check_ui` no longer ask for approval in Accept edits and Auto, compaction shows as a \"Compacting context\" row, and an agent that loses its session starts a new one on the next message. OpenCode's model list no longer drops plugin-backed models such as z.ai's GLM, and after a steer the reply starts a new message.",
+                "**Account Pooler and usage:** when a provider is unreachable, Account Pooler backs off for that provider instead of retrying every account at once, a Codex account at its spending cap still serves what its plan includes, and Codex shows the pool's model list. The usage panel no longer shows old percentages for limits that have reset, and says when Anthropic or OpenAI is rate-limiting usage checks.",
+                "When a child thread's turn fails, its parent gets the reason, for example a provider policy refusal, instead of just \"failed.\"",
+                "When a plugin reloads, updates or stops while an agent's tool call to it is waiting, the agent is told the call failed instead of waiting forever.",
+                "Workflow `agent()` calls can use any model the model picker lists, and `bb provider models` lists the models under **More models**.",
+                "A new bundled `provider-usage` skill lets agents answer questions about usage and limits."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Agents"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "Fix command output showing raw terminal codes such as `?25l`, turning text red, and printing progress redraws as new lines.",
+                "Fix uploads failing with HTTP 500 for attachment names over about 240 characters.",
+                "Fix Windows file links written as `/C:/...` failing to open, preview or copy.",
+                "Fix \"Loading latest messages…\" staying on a finished thread, and a message link to a reply newer than your cached thread showing \"Message not found.\"",
+                "Fix creating a child of a scheduled thread failing with a 500, and a held scheduled message sending right away when a plugin let it through.",
+                "Fix **New thread in environment** starting in the project checkout when the environment had no threads in the sidebar.",
+                "Fix the composer and thread list disappearing when the plugin pinned for them in Settings → Appearance is disabled or removed.",
+                "Fix keyboard shortcuts not working while the text selection actions showed, and `1`–`9` picking a question choice behind an open menu.",
+                "Fix plugin commands failing with `fetch failed` when the CLI reaches the server only through `HTTP(S)_PROXY`.",
+                "Fix links in the Docs and Tasks editors doing nothing, and links into folders being removed when a note loads.",
+                "Fix **Pin** and **Move to section** appearing on hidden threads, the Prompts… row in the message editor doing nothing, and header thread actions losing their icon.",
+                "Fix thread rows growing taller with Organize → Rows → Metadata on or on hover, and parent titles truncating early.",
+                "Fix an older child thread that just finished sorting below a newer sibling.",
+                "Fix Provider usage showing a provider id instead of its name for plugin-contributed usage, and the outline showing \"Agent\" for a message from an archived thread.",
+                "Fix Workflows cleanup failing with `FOREIGN KEY constraint failed`.",
+                "Fix the built-in bb CLI skill showing as outdated on Windows.",
+                "Fix the background commands banner overlapping its Stop button in narrow composers, and the update card flying to the corner when you click **Details**.",
+                "**Desktop:** fix the browser pane covering dialogs such as Send later.",
+                "**Mobile:** fix the compact sidebar drawer on a folded iPhone Duo leaving space on its right edge."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Bug fixes"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Callbacks get `sdk` and `navigate`:** commands, message and thread actions, panel and footer actions, and composer commands receive `{ sdk, navigate, panel }` for the surface that invoked them. `experimental_panel` is renamed `panel`; the old name still works.",
+                "**Navigation:** `toThread(threadId, { split, messageSeq })` opens a thread at a message, `experimental_threadHref` builds a link, `experimental_toSettings({ section })` opens a settings page, and `toCompose` gains `split`, `experimental_replacePrompt` and an `initialPrompt` of insert parts.",
+                "**New surfaces:** `app.slots.experimental_threadContextItem` for one piece of thread context in the banner and card, `experimental_threadRailOutline` and `experimental_threadRail`, `experimental_ThreadInfo` for the Info tab with bb's own rows as ordinary registrations, `experimental_lazy(load)` to load a surface from its own chunk, `experimental_useThread(threadId)`, `experimental_useActiveComposer()`, `experimental_useCommandShortcut`, and `experimental_showErrorToast`. Plugins can run bb's own Archive and Delete flows.",
+                "**Message actions on the public slot:** `slots.messageAction` can choose the messages it shows on, and bb's own Copy, Edit, Copy link, Add to chat and Fork use it.",
+                "**Environment providers, contract v2:** providers get `branchName()`, `setup(path)` and `locate()` as calls, can keep environments ready with `experimental_create({ hold: \"plugin\" })` and `ctx.adopt`, and can add project folders with `additionalPaths`. Version 1 providers keep working.",
+                "**Plugin files and logs:** `bb.storage.experimental_directory()` returns a folder for a plugin's own files, deleted on uninstall and restored on rollback. Factory, handler, RPC, CLI and service failures appear in `bb plugin logs <id>` with their stack, and a crashed provider bridge shows in the plugin's status.",
+                "**Publish without a pull request:** `bb plugin publish --check` runs the public marketplace's checks locally and prints the steps to publish from GitHub (`bb-plugin` topic) or npm, and the `publish-a-plugin` skill walks through it.",
+                "**MCP forms:** `/provider-bridge` exports `experimental_normalizeMcpElicitation` and related helpers, and provider warnings can carry `mcpSignIn: { server }`.",
+                "Command suggestions take `submitOnSelect`, mention searches get an abort `experimental_signal`, `threads.experimental_export` / `experimental_import` read and write a thread file, `experimental_backgroundTasks` stops one background command, and a `thread.delete_finalize` hook can hold the end of a delete.",
+                "zod 4 schemas, including `zod/mini`, typecheck in `defineRpcContract`.",
+                "bb refuses the plugin ids `npm`, `cache`, `runtime` and `snapshots`.",
+                "**For plugin authors upgrading:** plugin RPC route failures carry codes such as `plugin_not_found` instead of `code: null`. A `background.schedule` run that came due while bb was down now runs once at the next check instead of being skipped. `ThreadChatProps.messageActions` is removed from the types (built plugins keep working, with a warning), `ExperimentalComposerEditorState` is only `{ layout }`, `limit` is required in the types of `threads.list` and `environments.list`, and `bb thread wait --poll-interval` and `pollIntervalMs` are removed. Built-in ACP agents lose the `primaryModels` option; custom agents keep `modelCli.primaryModels`. `experimental_THREAD_INFO_ROW_GROUPS.pullRequest` is now `2_pullRequest`.",
+                "`@get-bb/plugin-sdk` goes from 0.6.157 to 0.6.216."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Plugins"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Each thread writes only its own storage:** agents could write to every thread's storage folder. Each session now gets only its own thread's folder.",
+                "**Codex no longer forces secrets into commands:** bb copied every thread environment variable, including tokens such as `GH_TOKEN`, into Codex's `shell_environment_policy.set`, overriding a stricter policy of your own (`inherit = \"core\"` or `\"none\"`, or an `exclude`). Your policy now decides, and bb's own `BB_*` variables still reach commands.",
+                "**bb-community plugins say they aren't reviewed:** installing a bb-community plugin shows its author and exact source and asks you to confirm, as third-party marketplaces do, and the install is bound to that commit or version.",
+                "**bb can't be framed:** the bb app and getbb.app pages, including `/link` where you approve a bb sign-in, refuse to load inside another site's frame. Before, a bb connect share link could frame a signed-in bb and steer clicks into it."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Security"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Thank you to [@Kiryushin-Andrey](https://github.com/Kiryushin-Andrey), [@OXI-717](https://github.com/OXI-717), [@afn](https://github.com/afn), [@alexkli](https://github.com/alexkli), [@antonvnukov](https://github.com/antonvnukov), [@architawr](https://github.com/architawr), [@bottlebrushes](https://github.com/bottlebrushes), [@cebelerk](https://github.com/cebelerk), [@cleanunicorn](https://github.com/cleanunicorn), [@dillonzq](https://github.com/dillonzq), [@hemaaanth](https://github.com/hemaaanth), [@iamhenry](https://github.com/iamhenry), [@jshph](https://github.com/jshph), [@kongenpei](https://github.com/kongenpei), [@lanjak](https://github.com/lanjak), [@matthiasvongrundherr](https://github.com/matthiasvongrundherr), [@mistakeknot](https://github.com/mistakeknot), [@pascal-de-ladurantaye](https://github.com/pascal-de-ladurantaye), [@salemsayed](https://github.com/salemsayed), [@smsunarto](https://github.com/smsunarto), and [@vburojevic](https://github.com/vburojevic) for contributions to this release."
+            }
+          ],
+          "title": "Thanks"
+        }
+      ],
+      "version": "0.51.0"
+    },
+    {
+      "date": "November 18, 2026",
+      "headline": "Automatic updates, steadier turns, and a faster app",
+      "lede": [
+        {
+          "kind": "paragraph",
+          "text": "A speed and steadiness release. bb can now update itself once no thread is running, opens and reloads faster, long answers stream without slowing the app down, and the thread view, sidebar and composer redraw only what changed. Messages sent just as a turn ends are no longer lost or answered one message late, and a server restart or a dropped machine connection no longer fails a running turn. Deleting threads, forking long threads, and pruning no longer stall the server."
+        }
+      ],
+      "pinned": false,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Messages sent at the end of a turn arrive:** a steer or new message sent just as a turn finishes is no longer dropped or rejected as a competing turn. bb holds the turn until the message reaches the agent, keeps the newer turn when a steer misses its target, and retries Codex steers that arrive after their turn ended. In Claude Code, the turn stays open until every message pushed into it has run, so replies no longer drift one message behind. A message sent to an idle thread just as the agent starts a turn on its own, for example when a background task finishes, joins that turn.",
+                "**Turns survive restarts and dropped connections:** bb now records which messages, steers and stops are still on their way to the agent. A server restart or a dropped machine connection no longer marks a running turn failed while the agent answers it, loses the next message, leaves a stopped thread showing as working, or forgets a steer. A stop that arrives after a reconnect no longer interrupts a turn the agent started in the meantime.",
+                "A queued message on an idle thread sends right away instead of waiting up to 10 seconds, and a steered send with Enter set to queue shows once instead of twice. A queued message a plugin is holding, such as a saved draft, no longer holds up the messages behind it.",
+                "A long turn that has just finished is no longer stopped as \"a turn that never started.\"",
+                "Editing a sent message no longer warns \"The message being edited is no longer available\" after the edit succeeds.",
+                "**Automations and Workflows wait for provider retry:** when provider retry is already retrying a failed turn, an automation no longer also re-runs it in a new thread, and a workflow no longer replaces its worker. The automation records a skipped run that says which retry is in hand.",
+                "**No more server stalls from large jobs:** deleting threads, including storage retention's delete-after policy and project deletion, now runs in small background batches. Before, it blocked the server for 250 ms to 1.5 s per thread. Forking a long thread copies its history without blocking (one fork used to take 5 seconds). `bb thread show`, `bb thread commands` and `bb thread options` no longer build a timeline page on every call. On one self-hosted server, polling these on an active thread stalled the server and disconnected every device. Startup no longer spends up to 6 seconds checking interrupted commands, and several database queries that slowed down as threads got longer now use indexes.",
+                "Event pruning no longer makes open apps reload a thread's timeline, and one failing thread no longer holds up background cleanup for every other thread.",
+                "Scrolling back through a long thread no longer shows rows out of order or fails to load when an earlier steer was rejected.",
+                "**Updates survive a dropped connection:** provider CLI updates, skill installs and old server copy deletions run as server jobs. A bb connect blip, a reload or a backgrounded phone no longer reports a finished update as \"Connection lost during update,\" and the Updates row keeps tracking the job.",
+                "**Environments:** two threads created at once on the same checkout wait for each other instead of failing with \"Cannot checkout branch while another thread is using this workspace.\" A deleted environment no longer gets stuck after you unarchive its thread, cleanup keeps going while one machine is slow to remove a worktree, and bb checks a worktree for its own refs and unfinished git operations before removing it. A new branch in a project checkout starts from `origin/main` when your local `main` is behind it, as worktrees already did.",
+                "Deleting thread storage no longer floods the machine with `lsof` processes after a reconnect or project deletion.",
+                "The machine daemon starts after a Mac boots with its clock behind, which can happen after the battery runs flat.",
+                "`bb-app start` recovers when the server rejects the machine's saved key, instead of exiting and restarting in a loop.",
+                "The daemon's server connection and bb connect tunnel now go through `HTTP(S)_PROXY`.",
+                "`bb` commands inside script automations reach the server the automation runs on instead of whatever is listening on port 38886.",
+                "In-app updates of source checkouts build with the newly installed turbo.",
+                "**Desktop:** fix a main-process crash when showing a browser tab that never finished loading. On first launch, bb opens once this computer has connected, so the setup guide's first checks no longer fail."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Reliability"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Live timeline updates:** an open thread's changes now arrive over the live connection, instead of bb reloading the latest part of the timeline after each update.",
+                "**Plugin styles stay in their plugin:** each plugin's stylesheet now only matches that plugin's own UI, which makes style updates cheaper when many plugins are installed.",
+                "**Faster loading:** the page bb serves now includes the plugin list, so plugins start loading without a second request, and plugins the first screen doesn't need load after it paints. Boot JavaScript is 26 KB smaller. Reloading or closing a tab no longer unmounts every plugin first, which took up to 760 ms on a slow machine.",
+                "**Long answers stream smoothly:** each update sends only the new text instead of the whole message so far (up to about 27 KB per update), and the finished part of the message no longer re-renders. Messages with a `<` in them, as in code, now also render only their new part.",
+                "**A lighter thread view:** timeline updates no longer re-render the header, composer and every message (about 183 component renders per update before). Typing re-renders only the composer. Scrolling no longer forces layout as new rows appear, and older messages start loading three screen heights ahead, so a fast scroll up doesn't hit a blank \"Loading older messages…\" edge. Switching threads renders the new thread as part of the navigation.",
+                "**A lighter sidebar:** a change to one thread, a rename, or a split layout change redraws only the rows it affects.",
+                "**Faster pickers:** the model, project, machine, branch and permission pickers no longer restyle the whole page when they open, which took 290–530 ms with plugins installed. Opening and closing the right panel also does less work.",
+                "**No more one-frame jumps on resize:** about 30 layouts that depend on a measured size now update in the same frame as the resize, including the thread context card when the right panel opens.",
+                "**Cheaper timelines on the server:** phone and desktop views of a thread share one timeline build, live updates cost closer to the rows that changed, and expanding turn details or loading the outline no longer re-reads whole turns.",
+                "**Fewer leftover branches:** removing a worktree now also deletes the `bb/*` branch bb created for it, unless that branch has work you would lose. One repository had 3,953 leftover branches, and git reads every branch on each status check and branch listing.",
+                "Skills download in parallel when a session starts (64 skills: 65 seconds down to 11).",
+                "Very long lines of agent output no longer stall the daemon (a 32 MB line took 1 second to read, now 20 ms)."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Performance"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Update bb automatically:** turn on **Restart and update bb automatically** in Settings → Updates, or run `bb updates app auto on`, and bb checks for updates every hour and installs one once no thread is running, so an update never cuts off an agent's work. Messages you send while bb restarts wait in the queue and go out once it's back. **Skip this version** holds a version back until a newer one appears, and `bb updates app apply --when-idle` updates once when running threads finish. Automatic updates are off until you turn them on.",
+                "**Resume interrupted threads after a restart:** a new setting in Settings → General. When an update, crash or restart cuts off a running thread or stops a background command it's waiting on, bb resumes the thread a few seconds after it comes back and tells the agent what was cut off. It's off by default; turn it on from the CLI with `bb settings general resumeThreadsAfterRestart true`. If you had turned on the experiment, it stays on.",
+                "**Notifications clear once you've read the thread:** reading a thread on any device removes its notifications from your phones and open bb windows. Phones need an app version that supports it.",
+                "**Thread details under the title:** check **Metadata** in the thread list's Organize → Rows menu, and plugins such as GitHub PR Status show details like a thread's pull request on a line under its title.",
+                "**One update button:** the sidebar's separate bb, CLI and plugin update chips are now one button. Its card lists what's pending, with **Restart now** and **Update all**, and keeps failed updates listed so you can try again. On touch screens, the card opens in a drawer sized for phone text. Source checkouts list a pending bb update whenever the card is open.",
+                "**Plugin releases outside the saved range:** Settings → Updates now offers plugin releases that the range saved at install excludes, such as a new 0.x minor version. Review and take one without removing and reinstalling the plugin. Update all doesn't apply these, and a failed update rolls back to the previous release and range.",
+                "**`/handoff`** starts a handoff from the composer, and deleting the `Continue from` pill cancels it.",
+                "**Storage cleanup:** remove worktrees created outside bb by how long they've gone unused, remove all development instances or archived-thread storage at once, and clean up leftover worktrees in one step. Interrupted teardowns are recovered every hour when nothing is running in them and they have no uncommitted changes, and each kept checkout says why it was kept. Cleanup status survives reloads and connection blips. From the CLI, use `bb storage cleanup --kind externalWorktrees --unused-for <days>` and `--kind worktrees --include-uncommitted`. Recovering interrupted cleanups now works on macOS.",
+                "**Setup guide:** every new install gets the redesigned setup guide. Each agent appears as soon as it's checked, and the agent step keeps loading while slower checks finish. An agent that doesn't answer gets its own row with Retry. The repository scan waits for your answer to macOS's Desktop and Documents access prompts, and bb connect's Set up button waits until its status has loaded.",
+                "Clicking a changed file that's outside the workspace, or that has no diff to show, opens the file instead of an unrelated diff.",
+                "The Diff tab compares against `origin/main` when your local `main` is behind it, so commits already on the remote no longer show as branch changes.",
+                "Messages sent by plugins, such as scheduled wake-ups, no longer mark the thread as read.",
+                "`bb thread show` puts the archive state on its status line, for example `Status: idle (archived …)`, and `bb thread archive` says when a thread was already archived.",
+                "Opening a thread in one window or browser no longer re-expands sidebar groups you collapsed in another.",
+                "Sidebar threads show their provider's icon when that provider is only installed on another machine.",
+                "The sidebar usage panel sizes to the window instead of cutting off the last account, and usage rows show the right provider icons.",
+                "A voice recording with no speech ends quietly instead of showing \"Voice input failed.\"",
+                "Slash command names stay visible when a command has a long argument hint.",
+                "Plugin settings pages use the same width and cards as bb's own settings.",
+                "**Mobile:** sidebar and right panel swipes no longer get stuck partway, and on Android a long-press menu no longer opens after you stop a scroll. On a phone, the right panel opens straight into its final loading layout, and the sidebar button no longer floats over it while you swipe it open. The Android app uses the system's overlay scrollbars, so content no longer shifts sideways when it starts scrolling."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Usability"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "New for early adopters:"
+            },
+            {
+              "items": [
+                "**Keep machines connected through network drops:** when a machine loses its connection to the server for under 30 seconds, it picks up where it left off instead of reconnecting from scratch, so its terminals and running requests carry on.",
+                "**Faster styles inside plugins:** each plugin's styles are keyed so the browser can skip them inside other plugins' UI, such as the sidebar and composer. Applies after a reload.",
+                "**Lower agent CPU priority:** agents, setup scripts and the builds and tests they run get a lower CPU priority, and on macOS the bb server and daemon get app-level scheduling, so bb stays responsive when agents keep the CPU busy. Terminals keep normal priority. Takes effect after bb restarts.",
+                "**Background database checkpoints:** bb copies recent writes into its database files on a background thread, so heavy writing doesn't pause the server."
+              ],
+              "kind": "list"
+            },
+            {
+              "kind": "paragraph",
+              "text": "**Thread context card** is now on for early adopters."
+            }
+          ],
+          "title": "Experiments"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**Claude Code:** bb's background metadata checks no longer connect to your MCP servers, which used to see a dropped connection every turn. A Claude Code startup failure, for example after waking from sleep, no longer breaks later turns with \"No conversation found with session ID.\" A hook that answers `ask` without a reason no longer breaks the session with \"content cannot be empty.\" A skill picked mid-sentence keeps its word in the sentence. With Account Pooler, the model picker lists the pooled accounts' Claude models, including new ones.",
+                "**Codex:** Stop works when a turn hasn't started 5 seconds after Codex accepted it. Codex 0.145 and later no longer warn that `[features].multi_agent` is deprecated.",
+                "**Pi:** after pi exits, the next message continues the conversation instead of failing with \"No active Pi session.\" If pi's session file is missing or corrupt, bb starts a fresh session and says the earlier context was lost. A prompt handled by a pi extension command finishes right away instead of leaving the thread working for 2 minutes.",
+                "**ACP agents:** bb no longer switches your agent through every model to read their reasoning levels, so agents that save the selected model as your default stay on yours. Forking a thread whose session is still running works, including with Kimi Code. On Linux, bb's tools stay available to agents with large tool lists. Kimi Code titles no longer start with `<system_instructions>`, running commands show their updated input, and messages and commands that are still running are finished properly when a turn fails or compacts. An agent that exits while bb restores its session no longer breaks every later message. On Windows, a missing agent command is reported as missing. Bob, Kimi Code, Kiro, Muse Code and OpenCode 2 get their own icons.",
+                "Provider warnings now appear where they happened in the turn, not after its final answer.",
+                "Subagent details expand and load in delegated tool calls. A subagent's warnings and errors stay inside its delegation instead of showing as extra \"Worked for\" rows or out-of-order errors.",
+                "A child thread's question asked through a form, as `AskUserQuestion` does on Codex, Pi and ACP agents, now notifies its parent.",
+                "A Personal thread that moved into a folder can start Personal child threads."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Agents"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "Fix model submenus closing as soon as you open them from the keyboard or with a click, and → in a submenu changing the reasoning level.",
+                "Fix the archive confirmation leaving out the stop-work warning when a running child thread would be archived with its parent.",
+                "Fix **Move to section** on a pinned thread briefly putting it back in Pinned when the move failed.",
+                "Fix file search skipping lowercase names when the query has non-English capital letters.",
+                "Fix the Settings → Updates row crashing against an older server.",
+                "Fix a plugin update being unreviewable after an earlier failed activation, and plugins that track a branch reporting updates for changes elsewhere in their repository.",
+                "Fix a dismissed plugin warning coming back after a reload or restart, and error toasts showing raw HTTP errors.",
+                "Fix a saved plugin setting briefly showing its old value.",
+                "Fix the conversation outline showing messages from before a rewind or edit after the server restarts.",
+                "Fix `bb thread send` hiding the original error when its recovery lookup failed.",
+                "Fix the desktop find bar's clipped shadow.",
+                "**Browser automation:** fix large outputs losing their result or closing the session, runs longer than 30 seconds failing, and sessions closing when saving activity fails."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Bug fixes"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**New surfaces:** `app.slots.experimental_threadHeaderRow` and `experimental_threadHeaderTitle` for content under and in a thread's header, `headerTitle` and `hideFromNavigation` on nav panels, `threads.experimental_headState` for a thread's to-dos, commands, options and context usage without a timeline read, and `hosts.experimental_startProviderCliInstall` and `experimental_providerCliInstallJobs` for provider CLI installs.",
+                "`experimental_useRpcQuery` and `experimental_useRpcKeyedQuery` return the same result and `refetch` across renders until the data changes.",
+                "`bb.sdk.environments.pullRequest`, `markPullRequestReady`, `markPullRequestDraft` and `mergePullRequest`, removed in 0.47.0, work again through the GitHub PR Status plugin, with a build warning that names the replacement. Plugins such as genui and linear that still call them work again.",
+                "The timeline's `summaryOnly` option is removed. Use `threads.experimental_headState` instead.",
+                "A plugin's queued message keeps its owner when another plugin's dispatch hook runs first, and finished plugin calls no longer leak memory.",
+                "The published `bb-app` and `@get-bb/plugin-sdk` packages now declare their MIT license."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Plugins"
+        },
+        {
+          "blocks": [
+            {
+              "items": [
+                "**OpenCode 2 asks before running commands again:** in Accept edits, OpenCode 2 ran shell commands without asking, because it no longer reads the permission settings bb passed it. bb now sets the rules on each session, and the session fails to start rather than run unguarded if they can't be set.",
+                "**\"Allow for session\" stays in the session:** with Cursor, approving a command for the session saved it to Cursor's global allowlist, so every later thread ran it without asking. bb now keeps the approval for that thread's session only."
+              ],
+              "kind": "list"
+            }
+          ],
+          "title": "Security"
+        },
+        {
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Thank you to [@MGrin](https://github.com/MGrin), [@MarcoFlare](https://github.com/MarcoFlare), [@MateoCerquetella](https://github.com/MateoCerquetella), [@dillonzq](https://github.com/dillonzq), [@dpolishuk](https://github.com/dpolishuk), [@galligan](https://github.com/galligan), [@hemaaanth](https://github.com/hemaaanth), [@kongenpei](https://github.com/kongenpei), [@lanjak](https://github.com/lanjak), [@pascal-de-ladurantaye](https://github.com/pascal-de-ladurantaye), [@salemsayed](https://github.com/salemsayed), and [@smsunarto](https://github.com/smsunarto) for contributions to this release."
+            }
+          ],
+          "title": "Thanks"
+        }
+      ],
+      "version": "0.50.0"
+    },
     {
       "date": "November 6, 2026",
       "headline": "A more reliable bb",
@@ -19,7 +751,7 @@
           "text": "A reliability release: threads get unstuck on their own, retries and automations ride out provider outages, reconnecting machines catch up on what they missed, and the server no longer stalls on database maintenance or long threads. bb also loads pages and creates threads faster. This release includes everything from 0.48.1, which shipped without notes."
         }
       ],
-      "pinned": true,
+      "pinned": false,
       "sections": [
         {
           "blocks": [

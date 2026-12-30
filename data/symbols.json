@@ -1,228 +1,726 @@
 {
   "meta": {
-    "bbVersion": "0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/",
+    "bbVersion": "0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/",
     "repo": "get-bb/bb",
-    "sdkVersion": "0.6.132",
-    "tag": "desktop-v0.49.0",
+    "sdkVersion": "0.6.343",
+    "tag": "desktop-v0.52.1",
     "url": "https://github.com/get-bb/bb"
   },
   "symbols": [
     {
+      "kind": "const",
+      "line": 164,
+      "name": "Agents",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 84,
+      "line": 30,
+      "name": "AppContext",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 250,
+      "name": "Background",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 256,
+      "name": "Cli",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 476,
+      "name": "Client",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 126,
+      "name": "Composer",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/shell.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 141,
+      "name": "Environments",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 204,
+      "name": "Files",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 152,
+      "name": "Hosts",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 259,
+      "name": "Http",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 173,
+      "name": "HttpError",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 530,
+      "name": "Implementation",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 277,
+      "name": "Interactions",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 398,
+      "name": "Live",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 271,
+      "name": "Mentions",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 133,
+      "name": "Navigate",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/shell.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 318,
+      "name": "Outlet",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 229,
+      "name": "Preferences",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 134,
+      "name": "Projects",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 576,
+      "name": "Provided",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 180,
+      "name": "Providers",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 176,
+      "name": "Refusal",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 265,
+      "name": "Server",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 100,
+      "name": "ServerContext",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 120,
+      "name": "ServerPlugin",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 107,
+      "name": "Service",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 17,
+      "name": "SettingDescriptor",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 50,
+      "name": "SettingValues",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/server.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 39,
+      "name": "Shell",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/shell.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 311,
+      "name": "SlotProps",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 247,
+      "name": "Storage",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 218,
+      "name": "System",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 208,
+      "name": "Terminals",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 104,
+      "name": "Threads",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 95,
+      "name": "ThreadsView",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/shell.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 197,
+      "name": "Workspace",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/core.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 58,
+      "name": "definePlugin",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 258,
+      "name": "defineService",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 180,
+      "name": "event",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 191,
+      "name": "hook",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 224,
+      "name": "local",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 119,
+      "name": "method",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 208,
+      "name": "slot",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 132,
+      "name": "state",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 127,
+      "name": "useEvent",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 187,
+      "name": "useMutation",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 159,
+      "name": "useObserve",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 241,
+      "name": "useObserveKeys",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 281,
+      "name": "useRefresh",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 106,
+      "name": "useService",
+      "package": "@get-bb/plugin",
+      "path": "packages/plugin/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 96,
       "name": "AcpDialect",
       "path": "packages/plugin-sdk/src/provider-bridge-acp.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 98,
+      "line": 110,
       "name": "AcpLaunchSpec",
       "path": "packages/plugin-sdk/src/provider-bridge-acp.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 40,
+      "line": 42,
       "name": "AvailableModel",
       "path": "packages/domain/src/provider-types.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 33,
+      "line": 35,
       "name": "AvailableModel.reasoningDiscovery",
       "path": "packages/domain/src/provider-types.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 14,
+      "name": "Background",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "method",
-      "line": 5379,
+      "line": 18,
+      "name": "Background.schedule",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 16,
+      "name": "Background.service",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 6,
+      "name": "BackgroundRun",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 9,
+      "name": "BackgroundRun.effect",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 7,
+      "name": "BackgroundRun.signal",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 11,
+      "name": "BackgroundRun.sleep",
+      "path": "packages/plugin-sdk/src/background.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 6781,
+      "name": "BbContext.experimental_pluginPanel",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 6892,
       "name": "BbNavigate.experimental_openFileExternally",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5377,
+      "line": 6888,
       "name": "BbNavigate.experimental_openFilePreview",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5393,
+      "line": 6906,
       "name": "BbNavigate.experimental_openTerminal",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5375,
+      "line": 6937,
+      "name": "BbNavigate.experimental_settingsHref",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 6929,
+      "name": "BbNavigate.experimental_threadHref",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 6918,
+      "name": "BbNavigate.experimental_toPluginManagement",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 6912,
+      "name": "BbNavigate.experimental_toSettings",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 6886,
       "name": "BbNavigate.openUrl",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5360,
+      "line": 6869,
       "name": "BbNavigate.toCompose",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5345,
+      "line": 6836,
       "name": "BbNavigate.toPluginPanel",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 5336,
+      "line": 6824,
       "name": "BbNavigate.toThread",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2255,
+      "line": 2575,
       "name": "BbPluginApi",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 2340,
+      "line": 2678,
       "name": "BbPluginApi.onInstall",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4874,
+      "line": 6188,
       "name": "BranchPickerProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4910,
+      "line": 6224,
       "name": "BranchesState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 125,
+      "line": 127,
       "name": "BridgeCapabilities",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 2563,
+      "name": "CapturedPluginApp.commands",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 2565,
+      "name": "CapturedPluginApp.composerCommands",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 4922,
+      "line": 6236,
       "name": "CheckoutState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 4326,
+      "line": 5647,
       "name": "ComposerAttachment",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4215,
+      "line": 5523,
       "name": "ComposerCustomization",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 4232,
+      "line": 5553,
       "name": "ComposerCustomization.experimental_popups",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4317,
+      "line": 5638,
       "name": "ComposerDraft",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4352,
+      "line": 5673,
       "name": "ComposerDraftReplacement",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4347,
+      "line": 5668,
       "name": "ComposerDraftSnapshot",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4418,
+      "line": 5739,
       "name": "ComposerInsertOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 4405,
+      "line": 5726,
       "name": "ComposerInsertPart",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 4362,
+      "line": 5683,
       "name": "ComposerMention",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4246,
+      "line": 5567,
       "name": "ComposerPlusMenuItem",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4285,
+      "line": 5606,
       "name": "ComposerRichTextSpec",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4700,
+      "line": 6023,
       "name": "ComposerSelection",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4262,
+      "line": 5583,
       "name": "ComposerSendMenuItem",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4726,
+      "line": 6049,
       "name": "ComposerSubmitOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
@@ -250,190 +748,225 @@
     },
     {
       "kind": "interface",
-      "line": 732,
+      "line": 810,
       "name": "DiffProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4132,
+      "line": 5417,
       "name": "ExperimentalAppIcons",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 104,
+      "line": 132,
       "name": "ExperimentalAppOverlayProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 919,
+      "line": 997,
       "name": "ExperimentalAppOverlayRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 995,
+      "line": 1073,
       "name": "ExperimentalBadge",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 987,
+      "line": 1065,
       "name": "ExperimentalBadgeTone",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1613,
+      "line": 1844,
       "name": "ExperimentalClipboardContent",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 861,
+      "line": 939,
       "name": "ExperimentalCodeFenceRendererProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3461,
+      "line": 4352,
       "name": "ExperimentalCodeFenceRendererRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 849,
+      "line": 927,
       "name": "ExperimentalCodeFenceStatus",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2030,
+      "line": 2511,
       "name": "ExperimentalCollapsibleStackCardDismiss",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2043,
+      "line": 2524,
       "name": "ExperimentalCollapsibleStackCardProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3633,
-      "name": "ExperimentalComposerCommandRegistration",
+      "line": 4620,
+      "name": "ExperimentalComposerActionContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2947,
+      "line": 4821,
+      "name": "ExperimentalComposerCommandRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 4842,
+      "name": "ExperimentalComposerCommandRegistration.isAvailable",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4834,
+      "name": "ExperimentalComposerCommandRegistration.scopes",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 3792,
       "name": "ExperimentalComposerCommandSearch",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2940,
+      "line": 3785,
       "name": "ExperimentalComposerCommandSuggestionGroup",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3301,
+      "line": 4163,
       "name": "ExperimentalComposerContributions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3153,
+      "line": 4015,
       "name": "ExperimentalComposerEditor",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3137,
+      "line": 4005,
       "name": "ExperimentalComposerEditorState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3180,
+      "line": 4042,
       "name": "ExperimentalComposerEditorVoice",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3046,
+      "line": 3900,
       "name": "ExperimentalComposerInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2911,
+      "line": 3751,
       "name": "ExperimentalComposerMentionSearch",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 2878,
+      "line": 3718,
       "name": "ExperimentalComposerMentionSuggestion",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4236,
+      "line": 5557,
       "name": "ExperimentalComposerPopupRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2783,
+      "line": 3622,
       "name": "ExperimentalComposerProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2801,
+      "line": 3640,
       "name": "ExperimentalComposerRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3265,
+      "line": 4127,
       "name": "ExperimentalComposerRendererApi",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3190,
+      "line": 4052,
       "name": "ExperimentalComposerRootProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2699,
+      "name": "ExperimentalConversationOutline",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2667,
+      "name": "ExperimentalConversationOutlineItem",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
@@ -488,63 +1021,84 @@
     },
     {
       "kind": "interface",
-      "line": 2217,
+      "line": 2873,
       "name": "ExperimentalDetailRowProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 2254,
+      "name": "ExperimentalEnvironment",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 5190,
+      "line": 2284,
+      "name": "ExperimentalEnvironmentHost",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2322,
+      "name": "ExperimentalEnvironmentState",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 6626,
       "name": "ExperimentalFileLinkProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 5164,
+      "line": 6600,
       "name": "ExperimentalFileLocation",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5169,
+      "line": 6605,
       "name": "ExperimentalFileOpenOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 698,
+      "line": 776,
       "name": "ExperimentalFilePreviewFile",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5175,
+      "line": 6611,
       "name": "ExperimentalFilePreviewOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 712,
+      "line": 790,
       "name": "ExperimentalFilePreviewProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 958,
+      "line": 1036,
       "name": "ExperimentalFixedTabTargetContract",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5203,
+      "line": 6639,
       "name": "ExperimentalFixedTabTargetState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
@@ -614,259 +1168,406 @@
     },
     {
       "kind": "interface",
-      "line": 4087,
+      "line": 5372,
       "name": "ExperimentalIconProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4125,
+      "line": 5410,
       "name": "ExperimentalIconRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 4246,
+      "name": "ExperimentalImageLightboxProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 435,
+      "line": 475,
       "name": "ExperimentalIndexedSkillFile",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2230,
+      "line": 2886,
       "name": "ExperimentalInfoListProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2243,
+      "line": 2899,
       "name": "ExperimentalInfoListRowProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2202,
+      "line": 2858,
       "name": "ExperimentalInfoSectionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 5147,
+      "line": 7104,
+      "name": "ExperimentalLazyComponent",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 6583,
       "name": "ExperimentalLiveFileTarget",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 5158,
+      "line": 6594,
       "name": "ExperimentalLiveFileTarget.experimental_ref",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 6596,
+      "name": "ExperimentalLiveFileTarget.hostId",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4860,
+      "name": "ExperimentalMachineIconInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4546,
+      "name": "ExperimentalMessageAction",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4481,
+      "name": "ExperimentalMessageActionDataInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 3495,
+      "line": 4472,
+      "name": "ExperimentalMessageActionInvocation",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4493,
+      "name": "ExperimentalMessageActionItemInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 4465,
+      "name": "ExperimentalMessageActionPlacement",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4532,
+      "name": "ExperimentalMessageActionRunInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4516,
+      "name": "ExperimentalMessageActionSelectionInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 4450,
+      "name": "ExperimentalMessageActionSurface",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 4408,
       "name": "ExperimentalMessageMetadataContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 3520,
+      "line": 4439,
       "name": "ExperimentalMessageMetadataPlacement",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3509,
+      "line": 4428,
       "name": "ExperimentalMessageMetadataProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3523,
+      "line": 4442,
       "name": "ExperimentalMessageMetadataRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 5223,
+      "line": 6661,
       "name": "ExperimentalOpenTabOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 124,
+      "line": 155,
       "name": "ExperimentalPageBreadcrumb",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 119,
+      "line": 150,
       "name": "ExperimentalPageTitle",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5244,
+      "line": 6685,
       "name": "ExperimentalPanelController",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 1191,
+      "name": "ExperimentalPanelLocation",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 1196,
+      "name": "ExperimentalPanelSurface",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 5292,
+      "line": 6733,
       "name": "ExperimentalPanelTab",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 5276,
+      "line": 6717,
       "name": "ExperimentalPanelTabDetail",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5318,
+      "line": 6759,
       "name": "ExperimentalPanelTabIconProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5309,
+      "line": 1212,
+      "name": "ExperimentalPanelTabProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 6750,
       "name": "ExperimentalPanelTabs",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4932,
+      "line": 6246,
       "name": "ExperimentalPermissionModePickerProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 567,
+      "line": 4586,
+      "name": "ExperimentalPluginActionContext",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4607,
+      "name": "ExperimentalPluginActionContext.composer",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4595,
+      "name": "ExperimentalPluginActionContext.panel",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4612,
+      "name": "ExperimentalPluginActionContext.threadRequests",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 640,
       "name": "ExperimentalPluginBrowserPage",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 554,
+      "line": 627,
       "name": "ExperimentalPluginBrowserPageEvaluateOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 552,
+      "line": 625,
       "name": "ExperimentalPluginBrowserPageWorld",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 585,
+      "line": 658,
       "name": "ExperimentalPluginBrowserToolbarActionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2259,
+      "line": 2915,
       "name": "ExperimentalPluginBrowserToolbarActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1803,
+      "line": 6765,
+      "name": "ExperimentalPluginPanelPage",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2180,
       "name": "ExperimentalPluginProviderEnvContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1809,
+      "line": 2186,
       "name": "ExperimentalPluginProviderEnvEntry",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1819,
+      "line": 2202,
       "name": "ExperimentalPluginProviderEnvHealth",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1815,
+      "line": 2198,
       "name": "ExperimentalPluginProviderEnvHealthContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 283,
+      "line": 288,
       "name": "ExperimentalPluginRpcCaller",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 288,
+      "line": 304,
       "name": "ExperimentalPluginRpcHandlerContext",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 312,
+      "line": 329,
       "name": "ExperimentalPluginRpcHandlersWithContext",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 835,
+      "line": 299,
+      "name": "ExperimentalPluginRpcUser",
+      "path": "packages/plugin-sdk/src/rpc-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 967,
       "name": "ExperimentalPluginWebSocket",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 841,
+      "line": 973,
       "name": "ExperimentalPluginWebSocketContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 860,
+      "line": 992,
       "name": "ExperimentalPluginWebSocketHandler",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 847,
+      "line": 979,
       "name": "ExperimentalPluginWebSocketHandlers",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
@@ -880,490 +1581,812 @@
     },
     {
       "kind": "interface",
-      "line": 4098,
+      "line": 5383,
       "name": "ExperimentalProviderIconProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4854,
+      "line": 6161,
       "name": "ExperimentalProviderModelPickerProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 212,
+      "line": 263,
       "name": "ExperimentalQuestionFormAction",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 275,
+      "name": "ExperimentalQuestionFormHost",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 210,
+      "line": 215,
       "name": "ExperimentalRpcKeyedMethod",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5434,
+      "line": 6978,
       "name": "ExperimentalRpcKeyedQueryState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 225,
+      "line": 230,
       "name": "ExperimentalRpcKeyedValue",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5492,
+      "line": 7036,
       "name": "ExperimentalRpcMutationOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5512,
+      "line": 7056,
       "name": "ExperimentalRpcMutationState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5466,
+      "line": 7010,
       "name": "ExperimentalRpcOptimisticCache",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5447,
+      "line": 6991,
       "name": "ExperimentalRpcQueryOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5421,
+      "line": 6965,
       "name": "ExperimentalRpcQueryState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 55,
+      "line": 64,
       "name": "ExperimentalSanitizeInheritedChildProcessEnvArgs",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1633,
+      "line": 1872,
       "name": "ExperimentalSaveFileOutcome",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1623,
+      "line": 1862,
       "name": "ExperimentalSaveFileRequest",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5528,
+      "line": 2845,
+      "name": "ExperimentalSearchPickerOptionsArgs",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 7072,
       "name": "ExperimentalServer",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5541,
+      "line": 7085,
       "name": "ExperimentalServers",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 6785,
+      "name": "ExperimentalSettingsSection",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 1318,
+      "line": 6806,
+      "name": "ExperimentalSettingsTarget",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4766,
+      "name": "ExperimentalShortcutKeyEvent",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4082,
+      "name": "ExperimentalShortcutPresentation",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1519,
       "name": "ExperimentalSidebarFooter",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1274,
+      "line": 1475,
       "name": "ExperimentalSidebarFooterActionContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1289,
+      "line": 1490,
       "name": "ExperimentalSidebarFooterActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1308,
+      "line": 1509,
       "name": "ExperimentalSidebarFooterDisclosureController",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 284,
+      "line": 348,
       "name": "ExperimentalSidebarFooterDisclosureProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1297,
+      "line": 1498,
       "name": "ExperimentalSidebarFooterDisclosureRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1280,
+      "line": 1481,
       "name": "ExperimentalSidebarFooterItemBase",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1303,
+      "line": 1504,
       "name": "ExperimentalSidebarFooterItemRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 512,
+      "line": 577,
       "name": "ExperimentalSidebarHeaderProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 296,
+      "line": 360,
       "name": "ExperimentalSidebarNavigationAction",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 371,
+      "line": 436,
       "name": "ExperimentalSidebarNavigationActions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 362,
+      "line": 427,
       "name": "ExperimentalSidebarNavigationActivationOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 312,
+      "line": 376,
       "name": "ExperimentalSidebarNavigationIcon",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 477,
+      "line": 542,
       "name": "ExperimentalSidebarNavigationIconProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 317,
+      "line": 381,
       "name": "ExperimentalSidebarNavigationItem",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 486,
+      "line": 551,
       "name": "ExperimentalSidebarNavigationPlacement",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 493,
+      "line": 558,
       "name": "ExperimentalSidebarNavigationProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2694,
+      "line": 3369,
       "name": "ExperimentalSidebarNavigationRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 290,
+      "line": 354,
       "name": "ExperimentalSidebarNavigationShortcut",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 446,
+      "line": 511,
       "name": "ExperimentalSidebarNavigationSplit",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 464,
+      "line": 529,
       "name": "ExperimentalSidebarNavigationSplitOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 423,
+      "line": 488,
       "name": "ExperimentalSidebarNavigationState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 359,
+      "line": 424,
       "name": "ExperimentalSidebarNavigationTarget",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 434,
+      "line": 474,
       "name": "ExperimentalSkillScanRoot",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1083,
+      "line": 1180,
       "name": "ExperimentalTabContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1123,
+      "line": 1297,
       "name": "ExperimentalTabInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1087,
+      "line": 1217,
+      "name": "ExperimentalTabLauncher",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1242,
+      "name": "ExperimentalTabPresentation",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1224,
       "name": "ExperimentalTabReference",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1156,
+      "line": 1341,
       "name": "ExperimentalTabRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 1096,
+      "line": 1233,
       "name": "ExperimentalTabRegistration.tooltip",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "ts-morph"
     },
     {
       "kind": "type",
-      "line": 5210,
+      "line": 6646,
       "name": "ExperimentalTabTargetReference",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 152,
-      "name": "ExperimentalThreadActionTabProps",
+      "line": 3495,
+      "name": "ExperimentalTerminalAppearance",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 3470,
+      "name": "ExperimentalTerminalColor",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2103,
+      "line": 3508,
+      "name": "ExperimentalTerminalConnectOptions",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 3527,
+      "name": "ExperimentalTerminalConnection",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 3502,
+      "name": "ExperimentalTerminalConnectionState",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 3539,
+      "name": "ExperimentalTerminalFile",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 3553,
+      "name": "ExperimentalTerminalRendererProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 3602,
+      "name": "ExperimentalTerminalRendererRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 3465,
+      "name": "ExperimentalTerminalSession",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2234,
+      "name": "ExperimentalThread",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 185,
+      "name": "ExperimentalThreadActionTabProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 4733,
+      "name": "ExperimentalThreadChatMessageAction",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2749,
       "name": "ExperimentalThreadContextCardProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2177,
+      "line": 2823,
       "name": "ExperimentalThreadContextCardRowProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2134,
+      "line": 2776,
       "name": "ExperimentalThreadContextCardRowRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2155,
+      "line": 2803,
       "name": "ExperimentalThreadContextCardSectionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 2443,
+      "name": "ExperimentalThreadContextItemBanner",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 2123,
-      "name": "ExperimentalThreadContextKind",
+      "line": 2464,
+      "name": "ExperimentalThreadContextItemCard",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1972,
+      "line": 2480,
+      "name": "ExperimentalThreadContextItemRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2369,
       "name": "ExperimentalThreadContextSegmentInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1983,
+      "line": 2381,
       "name": "ExperimentalThreadContextSegmentProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1966,
+      "line": 2363,
       "name": "ExperimentalThreadContextSegmentReference",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1996,
+      "line": 2410,
       "name": "ExperimentalThreadContextSegmentRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1958,
+      "line": 1919,
+      "name": "ExperimentalThreadDisplayTitleInput",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2355,
       "name": "ExperimentalThreadEnvironment",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1942,
+      "line": 2584,
+      "name": "ExperimentalThreadHeaderRowProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2602,
+      "name": "ExperimentalThreadHeaderRowRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2723,
+      "name": "ExperimentalThreadHeaderTitleProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2739,
+      "name": "ExperimentalThreadHeaderTitleRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2203,
+      "name": "ExperimentalThreadInfoEnvironmentRowId",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2206,
+      "name": "ExperimentalThreadInfoEnvironmentRowsProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2187,
       "name": "ExperimentalThreadInfoProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2062,
+      "line": 2543,
       "name": "ExperimentalThreadInfoRowRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2084,
+      "line": 2565,
       "name": "ExperimentalThreadInfoSectionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 2643,
+      "name": "ExperimentalThreadRailOutlineProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 1890,
+      "line": 2657,
+      "name": "ExperimentalThreadRailOutlineRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2614,
+      "name": "ExperimentalThreadRailProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2631,
+      "name": "ExperimentalThreadRailRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 4575,
+      "name": "ExperimentalThreadRequests",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 2136,
       "name": "ExperimentalThreadRowMetadataDataInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1934,
+      "line": 2179,
       "name": "ExperimentalThreadRowMetadataLineProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1882,
+      "line": 2128,
       "name": "ExperimentalThreadRowMetadataProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1921,
+      "line": 2166,
       "name": "ExperimentalThreadRowMetadataRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 2243,
+      "name": "ExperimentalThreadState",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 1075,
+      "line": 2329,
+      "name": "ExperimentalThreadStorageFile",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2340,
+      "name": "ExperimentalThreadStorageFilesState",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1172,
       "name": "ExperimentalThreadTabActionContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 162,
+      "line": 195,
       "name": "ExperimentalThreadTabProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 2709,
+      "name": "ExperimentalTimelineViewport",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 59,
+      "line": 68,
       "name": "ExperimentalVcsProcessOptions",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 60,
+      "line": 69,
       "name": "ExperimentalVcsProcessPriority",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 260,
+      "line": 324,
       "name": "ExperimentalVoiceInputTextareaProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 929,
+      "line": 4288,
+      "name": "ExperimentalWideBlockProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 6486,
+      "name": "FollowUpComposerProps",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 6455,
+      "name": "FollowUpRequest",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 39,
+      "name": "HostCall",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 48,
+      "name": "HostCall.retainWorker",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "type",
+      "line": 29,
+      "name": "HostContext",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 35,
+      "name": "HostContext.effect",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "type",
+      "line": 51,
+      "name": "HostHandlers",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 26,
+      "name": "HostWorkerLease",
+      "path": "packages/plugin-sdk/src/next-host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1007,
       "name": "InternalDoNotUseSetupGuideSectionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
@@ -1398,37 +2421,107 @@
     },
     {
       "kind": "const",
-      "line": 122,
+      "line": 121,
       "name": "Markdown",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 5125,
+      "line": 6547,
       "name": "MarkdownProps.experimental_document",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 6565,
+      "name": "MarkdownProps.experimental_message",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 397,
+      "name": "McpElicitation",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 650,
+      "line": 412,
+      "name": "McpElicitationRequest",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 408,
+      "name": "McpElicitationResponse",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 421,
+      "name": "McpElicitationResult",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 68,
+      "name": "McpFormContent",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 50,
+      "name": "McpFormField",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 200,
+      "name": "McpFormValidation",
+      "path": "packages/plugin-sdk/src/internal/mcp-elicitation.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 742,
       "name": "MessageDispatchHookContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 579,
+      "line": 669,
       "name": "MessageDispatchHookDecision",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 25,
+      "line": 26,
       "name": "ModelServiceTier",
       "path": "packages/domain/src/provider-types.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 6322,
+      "name": "NewThreadRequest.pluginSubmission",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 1219,
+      "name": "PLUGIN_CLI_OUTPUT_MAX_BYTES",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -1447,301 +2540,378 @@
     },
     {
       "kind": "interface",
-      "line": 1194,
+      "line": 1379,
       "name": "PluginAgentConfigurationContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1121,
+      "line": 1286,
       "name": "PluginAgentToolContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1685,
+      "line": 2010,
       "name": "PluginAgents",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2046,
+      "line": 2430,
       "name": "PluginAiServiceDeclaration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 2029,
+      "line": 2413,
       "name": "PluginAiServiceStatus",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2077,
+      "line": 2461,
       "name": "PluginAiServices",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 4145,
+      "line": 5430,
       "name": "PluginAppBuilder.commands",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 4144,
+      "line": 5429,
       "name": "PluginAppBuilder.experimental_icons",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3648,
+      "line": 4851,
       "name": "PluginAppCommands",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4024,
+      "line": 5309,
       "name": "PluginAppComposer",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4027,
+      "line": 5312,
       "name": "PluginAppComposer.experimental_registerCommand",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4083,
+      "line": 5368,
       "name": "PluginAppContentScripts",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 3860,
+      "line": 5102,
+      "name": "PluginAppSlots.experimental_newThreadPanelAction",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 5095,
       "name": "PluginAppSlots.experimental_tab",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 3926,
+      "line": 5202,
       "name": "PluginAppSlots.experimental_threadContextCardRow",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 3934,
+      "line": 5210,
       "name": "PluginAppSlots.experimental_threadContextCardSection",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 3893,
+      "line": 5194,
+      "name": "PluginAppSlots.experimental_threadContextItem",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 5128,
       "name": "PluginAppSlots.experimental_threadContextSegment",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "interface",
-      "line": 942,
-      "name": "PluginBackground",
-      "path": "packages/plugin-sdk/src/backend-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "type",
-      "line": 2227,
-      "name": "PluginBbSdk",
-      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "kind": "method",
+      "line": 5161,
+      "name": "PluginAppSlots.experimental_threadHeaderRow",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 97,
-      "name": "PluginBbSdk.environments.experimental_cleanup",
-      "path": "packages/sdk/src/areas/environments.ts",
-      "resolvedBy": "ts-morph"
+      "line": 5169,
+      "name": "PluginAppSlots.experimental_threadHeaderTitle",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 14,
-      "name": "PluginBbSdk.experimental_promptHistory.list",
-      "path": "packages/sdk/src/areas/prompt-history.ts",
-      "resolvedBy": "ts-morph"
+      "line": 5177,
+      "name": "PluginAppSlots.experimental_threadRail",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 131,
-      "name": "PluginBbSdk.hosts.delete",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 124,
-      "name": "PluginBbSdk.hosts.experimental_create",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 136,
-      "name": "PluginBbSdk.hosts.experimental_discoverRepos",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 125,
-      "name": "PluginBbSdk.hosts.experimental_getEnrollmentCommand",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 147,
-      "name": "PluginBbSdk.hosts.experimental_listProviders",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 159,
-      "name": "PluginBbSdk.hosts.experimental_reconcile",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 155,
-      "name": "PluginBbSdk.hosts.experimental_resume",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 156,
-      "name": "PluginBbSdk.hosts.experimental_retryCleanup",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 158,
-      "name": "PluginBbSdk.hosts.experimental_suspend",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 139,
-      "name": "PluginBbSdk.hosts.get",
-      "path": "packages/sdk/src/areas/hosts.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 291,
-      "name": "PluginBbSdk.plugins.experimental_discoverRpc",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 294,
-      "name": "PluginBbSdk.plugins.experimental_getSafeMode",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 300,
-      "name": "PluginBbSdk.plugins.experimental_pruneCache",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 297,
-      "name": "PluginBbSdk.plugins.experimental_setSafeMode",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 304,
-      "name": "PluginBbSdk.plugins.experimental_startUpdate",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "property",
-      "line": 305,
-      "name": "PluginBbSdk.plugins.experimental_updateJobs",
-      "path": "packages/sdk/src/areas/plugins.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 675,
-      "name": "PluginBbSdk.threads.experimental_listCascade",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 663,
-      "name": "PluginBbSdk.threads.experimental_listDescendants",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 685,
-      "name": "PluginBbSdk.threads.experimental_regenerateTitle",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 575,
-      "name": "PluginBbSdk.threads.queuedMessages.experimental_holdForEdit",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "method",
-      "line": 578,
-      "name": "PluginBbSdk.threads.queuedMessages.experimental_releaseEditHold",
-      "path": "packages/sdk/src/areas/threads.ts",
-      "resolvedBy": "ts-morph"
-    },
-    {
-      "kind": "type",
-      "line": 1671,
-      "name": "PluginBrowserBbSdk",
+      "line": 5185,
+      "name": "PluginAppSlots.experimental_threadRailOutline",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
       "line": 1097,
+      "name": "PluginBackground",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 2540,
+      "name": "PluginBbSdk",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 167,
+      "name": "PluginBbSdk.environments.experimental_cleanup",
+      "path": "packages/sdk/src/areas/environments.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 2542,
+      "name": "PluginBbSdk.environments.experimental_create",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 22,
+      "name": "PluginBbSdk.experimental_promptHistory.list",
+      "path": "packages/sdk/src/areas/prompt-history.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 180,
+      "name": "PluginBbSdk.hosts.delete",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 2542,
+      "name": "PluginBbSdk.hosts.experimental_create",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 185,
+      "name": "PluginBbSdk.hosts.experimental_discoverRepos",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 174,
+      "name": "PluginBbSdk.hosts.experimental_getEnrollmentCommand",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 200,
+      "name": "PluginBbSdk.hosts.experimental_listProviders",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "property",
+      "line": 198,
+      "name": "PluginBbSdk.hosts.experimental_providerCliInstallJobs",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 214,
+      "name": "PluginBbSdk.hosts.experimental_reconcile",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 208,
+      "name": "PluginBbSdk.hosts.experimental_resume",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 209,
+      "name": "PluginBbSdk.hosts.experimental_retryCleanup",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 195,
+      "name": "PluginBbSdk.hosts.experimental_startProviderCliInstall",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 213,
+      "name": "PluginBbSdk.hosts.experimental_suspend",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 188,
+      "name": "PluginBbSdk.hosts.get",
+      "path": "packages/sdk/src/areas/hosts.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 330,
+      "name": "PluginBbSdk.plugins.experimental_discoverRpc",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 333,
+      "name": "PluginBbSdk.plugins.experimental_getSafeMode",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 339,
+      "name": "PluginBbSdk.plugins.experimental_pruneCache",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 336,
+      "name": "PluginBbSdk.plugins.experimental_setSafeMode",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 343,
+      "name": "PluginBbSdk.plugins.experimental_startUpdate",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "property",
+      "line": 346,
+      "name": "PluginBbSdk.plugins.experimental_updateJobs",
+      "path": "packages/sdk/src/areas/plugins.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "property",
+      "line": 206,
+      "name": "PluginBbSdk.system.uiPreferences",
+      "path": "packages/sdk/src/areas/system.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 957,
+      "name": "PluginBbSdk.threads.experimental_headState",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 856,
+      "name": "PluginBbSdk.threads.experimental_listCascade",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 844,
+      "name": "PluginBbSdk.threads.experimental_listDescendants",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 866,
+      "name": "PluginBbSdk.threads.experimental_regenerateTitle",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 691,
+      "name": "PluginBbSdk.threads.queuedMessages.experimental_holdForEdit",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "method",
+      "line": 694,
+      "name": "PluginBbSdk.threads.queuedMessages.experimental_releaseEditHold",
+      "path": "packages/sdk/src/areas/threads.ts",
+      "resolvedBy": "ts-morph"
+    },
+    {
+      "kind": "type",
+      "line": 1910,
+      "name": "PluginBrowserBbSdk",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1262,
       "name": "PluginCli",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
@@ -1755,7 +2925,7 @@
     },
     {
       "kind": "interface",
-      "line": 978,
+      "line": 1143,
       "name": "PluginCliContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
@@ -1776,7 +2946,7 @@
     },
     {
       "kind": "interface",
-      "line": 1044,
+      "line": 1209,
       "name": "PluginCliResult",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
@@ -1790,1127 +2960,1260 @@
     },
     {
       "kind": "interface",
-      "line": 1601,
+      "line": 1832,
       "name": "PluginCodeThemeState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3572,
+      "line": 4748,
       "name": "PluginCommandContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "property",
-      "line": 3585,
-      "name": "PluginCommandContext.experimental_panel",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
       "kind": "interface",
-      "line": 3605,
+      "line": 4779,
       "name": "PluginCommandRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3589,
+      "line": 4755,
       "name": "PluginCommandShortcut",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4482,
+      "line": 5803,
       "name": "PluginComposerApi",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4486,
+      "line": 5807,
       "name": "PluginComposerApi.experimental_closePopup",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4484,
+      "line": 5805,
       "name": "PluginComposerApi.experimental_openPopup",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4564,
+      "line": 5886,
       "name": "PluginComposerApi.insert",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4596,
+      "line": 5918,
       "name": "PluginComposerApi.onSubmitted",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4531,
+      "line": 5852,
       "name": "PluginComposerApi.replace",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 4517,
+      "line": 5838,
       "name": "PluginComposerApi.selection",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 4682,
+      "line": 6005,
       "name": "PluginComposerApi.setSelection",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 4201,
+      "line": 5486,
       "name": "PluginComposerScope",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4436,
+      "line": 5757,
       "name": "PluginComposerThreadRowStatus",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4033,
+      "line": 5318,
       "name": "PluginContentScriptContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4064,
+      "line": 5349,
       "name": "PluginContentScriptRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "const",
+      "line": 188,
+      "name": "PluginContextStaleError",
+      "path": "packages/plugin-sdk/src/testing/fake-plugin-host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 780,
+      "line": 858,
       "name": "PluginDiffRendererProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2768,
+      "line": 3454,
       "name": "PluginDiffRendererRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 544,
+      "line": 632,
       "name": "PluginDispatchEnvironmentIntent",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 49,
+      "line": 69,
       "name": "PluginEnvironmentProviderAvailability",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 42,
+      "line": 62,
       "name": "PluginEnvironmentProviderAvailabilityContext",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 54,
+      "line": 125,
       "name": "PluginEnvironmentProviderCreateContext",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 86,
+      "line": 152,
       "name": "PluginEnvironmentProviderCreateResult",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 432,
+      "line": 479,
       "name": "PluginEnvironmentProviderDeclaration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 121,
+      "line": 207,
       "name": "PluginEnvironmentProviderDefinition",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "interface",
+      "line": 75,
+      "name": "PluginEnvironmentProviderEnvironment",
+      "path": "packages/plugin-sdk/src/environment-provider.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 3789,
+      "line": 5024,
       "name": "PluginEnvironmentProviderInputsChange",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3770,
+      "line": 5005,
       "name": "PluginEnvironmentProviderInputsProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3802,
+      "line": 5037,
       "name": "PluginEnvironmentProviderInputsRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 11,
+      "line": 10,
       "name": "PluginEnvironmentProviderInputsSchema",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 113,
+      "line": 51,
+      "name": "PluginEnvironmentProviderLocateContext",
+      "path": "packages/plugin-sdk/src/environment-provider.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 46,
+      "name": "PluginEnvironmentProviderLocation",
+      "path": "packages/plugin-sdk/src/environment-provider.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 190,
       "name": "PluginEnvironmentProviderPolicy",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 24,
+      "line": 28,
       "name": "PluginEnvironmentProviderProgress",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 97,
+      "line": 174,
       "name": "PluginEnvironmentProviderRemoveContext",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 108,
+      "line": 185,
       "name": "PluginEnvironmentProviderRemoveResult",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 412,
+      "line": 459,
       "name": "PluginEnvironmentProviderRequirements",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 70,
+      "line": 142,
       "name": "PluginEnvironmentProviderRestoreContext",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 29,
+      "line": 82,
+      "name": "PluginEnvironmentProviderSteps",
+      "path": "packages/plugin-sdk/src/environment-provider.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 33,
       "name": "PluginEnvironmentProviderValidateContext",
       "path": "packages/plugin-sdk/src/environment-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1784,
+      "line": 2033,
       "name": "PluginEnvironmentProvidersState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 423,
+      "line": 470,
       "name": "PluginEnvironmentValidateDecision",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 443,
+      "line": 490,
       "name": "PluginEnvironments",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1921,
+      "line": 2316,
       "name": "PluginEvents",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 619,
+      "line": 697,
       "name": "PluginFileOpenerProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2725,
+      "line": 3401,
       "name": "PluginFileOpenerRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 604,
+      "line": 682,
       "name": "PluginFileOpenerSource",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 62,
+      "line": 81,
       "name": "PluginHomepageSectionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 887,
+      "line": 965,
       "name": "PluginHomepageSectionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 744,
+      "line": 842,
       "name": "PluginHookSignatures",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 759,
+      "line": 885,
       "name": "PluginHooks",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2139,
+      "line": 2481,
       "name": "PluginHosts",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 2167,
+      "line": 2509,
       "name": "PluginHosts.declareSharedPorts",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 2154,
+      "line": 2496,
       "name": "PluginHosts.ensureSharedPortTunnel",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 864,
+      "line": 1013,
       "name": "PluginHttp",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1007,
+      "line": 996,
+      "name": "PluginHttpRouteOptions",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1172,
       "name": "PluginInteractionDescription",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1020,
+      "line": 1185,
       "name": "PluginInteractionRequest",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 64,
+      "line": 70,
       "name": "PluginLogger",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 19,
+      "line": 20,
       "name": "PluginMachineProviderAvailability",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 37,
+      "line": 38,
       "name": "PluginMachineProviderCreateContext",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 46,
+      "line": 47,
       "name": "PluginMachineProviderCreateResult",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 479,
+      "line": 528,
       "name": "PluginMachineProviderDeclaration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 69,
+      "line": 70,
       "name": "PluginMachineProviderDefinition",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 3821,
+      "line": 5056,
       "name": "PluginMachineProviderInputsChange",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3814,
+      "line": 5049,
       "name": "PluginMachineProviderInputsProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3829,
+      "line": 5064,
       "name": "PluginMachineProviderInputsRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 10,
+      "line": 11,
       "name": "PluginMachineProviderInputsSchema",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 31,
+      "line": 32,
       "name": "PluginMachineProviderLifecycleContext",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 14,
+      "line": 15,
       "name": "PluginMachineProviderProgress",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 65,
+      "line": 66,
       "name": "PluginMachineProviderRemoveResult",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 8,
+      "line": 9,
       "name": "PluginMachineProviderResource",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 61,
+      "line": 62,
       "name": "PluginMachineProviderResourceResult",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 24,
+      "line": 25,
       "name": "PluginMachineProviderValidateContext",
       "path": "packages/plugin-sdk/src/machine-provider.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 475,
+      "line": 524,
       "name": "PluginMachineValidateDecision",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 527,
+      "line": 615,
       "name": "PluginMachines",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 529,
+      "line": 617,
       "name": "PluginMachines.getResource",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1841,
+      "line": 2232,
       "name": "PluginMentionItem",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1860,
+      "line": 2251,
       "name": "PluginMentionProviderRegistration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1832,
+      "line": 2215,
       "name": "PluginMentionSearchContext",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3531,
+      "line": 4629,
       "name": "PluginMessageActionContext",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 3541,
-      "name": "PluginMessageActionContext.experimental_panel",
+      "line": 4643,
+      "name": "PluginMessageActionContext.composer",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3558,
+      "line": 4676,
       "name": "PluginMessageActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 4704,
+      "name": "PluginMessageActionRegistration.experimental_group",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 4710,
+      "name": "PluginMessageActionRegistration.experimental_item",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4706,
+      "name": "PluginMessageActionRegistration.experimental_order",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4693,
+      "name": "PluginMessageActionRegistration.experimental_placement",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 4714,
+      "name": "PluginMessageActionRegistration.experimental_selectionItem",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 4687,
+      "name": "PluginMessageActionRegistration.experimental_surfaces",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "method",
+      "line": 4708,
+      "name": "PluginMessageActionRegistration.experimental_useData",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 819,
+      "line": 897,
       "name": "PluginMessageDirectiveOpenWorkspaceFile",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 825,
+      "line": 903,
       "name": "PluginMessageDirectiveProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3440,
+      "line": 4330,
       "name": "PluginMessageDirectiveRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 131,
+      "line": 162,
       "name": "PluginNavPanelProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 176,
+      "name": "PluginNavPanelProps.experimental_search",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 1017,
+      "line": 1095,
       "name": "PluginNavPanelRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 1036,
+      "line": 1153,
+      "name": "PluginNavPanelRegistration.experimental_headerTitle",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 1161,
+      "name": "PluginNavPanelRegistration.experimental_hideFromNavigation",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "property",
+      "line": 1115,
       "name": "PluginNavPanelRegistration.experimental_sidebar",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 1044,
+      "line": 1123,
       "name": "PluginNavPanelRegistration.experimental_usePageTitle",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "property",
-      "line": 1206,
-      "name": "PluginNewThreadPanelActionContext.experimental_panel",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
       "kind": "interface",
-      "line": 1210,
+      "line": 1404,
       "name": "PluginNewThreadPanelActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 174,
+      "line": 207,
       "name": "PluginNewThreadPanelProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 194,
+      "line": 234,
       "name": "PluginPendingInteractionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1228,
+      "line": 1422,
       "name": "PluginPendingInteractionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 185,
+      "line": 218,
       "name": "PluginPendingInteractionView",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1513,
+      "line": 1811,
       "name": "PluginProviderDeclaration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3667,
+      "line": 4884,
       "name": "PluginProviderIconRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1763,
+      "line": 2140,
       "name": "PluginProviders",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1553,
+      "line": 1784,
       "name": "PluginProvidersState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 928,
+      "line": 1083,
       "name": "PluginRealtime",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 4195,
+      "line": 5480,
       "name": "PluginRealtimeConnectionState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1140,
+      "line": 1315,
       "name": "PluginRowLabels",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1154,
+      "line": 1329,
       "name": "PluginRowPresentation",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 893,
+      "line": 1047,
       "name": "PluginRpc",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 903,
+      "line": 1057,
       "name": "PluginRpc.experimental_invalidate",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 905,
+      "line": 1059,
       "name": "PluginRpc.experimental_invalidateAll",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "method",
-      "line": 895,
+      "line": 1049,
       "name": "PluginRpc.experimental_whileWatched",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4170,
+      "line": 5455,
       "name": "PluginRpcClient",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 205,
+      "line": 210,
       "name": "PluginRpcContract",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 115,
+      "line": 117,
       "name": "PluginRpcError",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 29,
+      "line": 34,
       "name": "PluginRpcErrorCode",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 299,
+      "line": 316,
       "name": "PluginRpcHandlers",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 183,
+      "line": 188,
       "name": "PluginRpcMethodContract",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 517,
+      "line": 599,
       "name": "PluginServerAccess",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1936,
+      "line": 2336,
       "name": "PluginServerApi",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 2365,
+      "name": "PluginServerApi.experimental_tunnelMarker",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 75,
+      "line": 81,
       "name": "PluginSettingDescriptor",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 167,
+      "line": 173,
       "name": "PluginSettings",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 147,
+      "line": 153,
       "name": "PluginSettingsHandle",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 72,
+      "line": 95,
       "name": "PluginSettingsSectionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 894,
+      "line": 972,
       "name": "PluginSettingsSectionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 896,
+      "line": 974,
       "name": "PluginSettingsSectionRegistration.experimental_page",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4185,
+      "line": 5470,
       "name": "PluginSettingsState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 131,
+      "line": 137,
       "name": "PluginSettingsValues",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2090,
+      "line": 2474,
       "name": "PluginSharedPortTunnelIdentity",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 281,
+      "line": 345,
       "name": "PluginSidebarFooterActionProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1258,
+      "line": 1456,
       "name": "PluginSidebarFooterActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1521,
+      "line": 1745,
       "name": "PluginSidebarSection",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2589,
+      "line": 3270,
       "name": "PluginSidebarSplitLayout",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1376,
+      "line": 1577,
       "name": "PluginSidebarThread",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 1723,
+      "name": "PluginSidebarThread.experimental_statusChangedAt",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 1795,
+      "line": 2044,
       "name": "PluginSidebarThreadDraftState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1807,
+      "line": 2056,
       "name": "PluginSidebarThreadRowStatus",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1813,
+      "line": 2062,
       "name": "PluginSidebarThreadShortcut",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2614,
+      "line": 3295,
       "name": "PluginSidebarThreadSplit",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2600,
+      "line": 3281,
       "name": "PluginSidebarThreadSplitOptions",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1529,
+      "line": 1753,
       "name": "PluginSidebarThreadsState",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 1531,
+      "line": 1762,
       "name": "PluginSidebarThreadsState.experimental_archived",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "property",
-      "line": 1540,
+      "line": 1771,
       "name": "PluginSidebarThreadsState.experimental_hosts",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 1755,
+      "name": "PluginSidebarThreadsState.experimental_page",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 761,
+      "line": 839,
       "name": "PluginSourceCodeRendererProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2751,
+      "line": 3436,
       "name": "PluginSourceCodeRendererRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2206,
+      "line": 2516,
       "name": "PluginStatusApi",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 184,
+      "line": 190,
       "name": "PluginStorage",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2328,
+      "line": 3001,
       "name": "PluginThreadAction",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2382,
+      "line": 3059,
       "name": "PluginThreadActionBulkItemInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2291,
+      "line": 2964,
       "name": "PluginThreadActionChoice",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2304,
+      "line": 2977,
       "name": "PluginThreadActionChoices",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2348,
+      "line": 3021,
       "name": "PluginThreadActionDataInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 3038,
+      "name": "PluginThreadActionDataInput.experimental_threads",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 2480,
+      "line": 3156,
       "name": "PluginThreadActionEntry",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2362,
+      "line": 3047,
       "name": "PluginThreadActionItemInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "property",
-      "line": 2375,
-      "name": "PluginThreadActionItemInput.experimental_panel",
-      "path": "packages/plugin-sdk/src/app-contract.ts",
-      "resolvedBy": "syntax"
-    },
-    {
       "kind": "type",
-      "line": 2460,
+      "line": 3136,
       "name": "PluginThreadActionPlacement",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2413,
+      "line": 3086,
       "name": "PluginThreadActionRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 2272,
+      "line": 2931,
       "name": "PluginThreadActionTarget",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 282,
+      "line": 319,
       "name": "PluginThreadEventPayloads",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 531,
+      "line": 596,
       "name": "PluginThreadListProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
-      "kind": "interface",
-      "line": 2659,
-      "name": "PluginThreadListRegistration",
+      "kind": "property",
+      "line": 615,
+      "name": "PluginThreadListProps.experimental_scrollElement",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1722,
+      "line": 3336,
+      "name": "PluginThreadListRegistration",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 237,
+      "name": "PluginThreadSettledEvent",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 1971,
       "name": "PluginThreadStatus",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1749,
+      "line": 1998,
       "name": "PluginThreadStatusGlyphProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1697,
+      "line": 1946,
       "name": "PluginThreadStatusInput",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "type",
-      "line": 1685,
+      "line": 1934,
       "name": "PluginThreadStatusThread",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1676,
+      "line": 1925,
       "name": "PluginThreadTitleProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3718,
+      "line": 4941,
       "name": "PluginTimelineRendererProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3756,
+      "line": 4980,
       "name": "PluginTimelineRendererRegistration",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 221,
+      "line": 258,
       "name": "PluginTurnFailedEvent",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 1897,
+      "line": 2292,
       "name": "PluginUi",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
@@ -2938,7 +4241,7 @@
     },
     {
       "kind": "type",
-      "line": 157,
+      "line": 160,
       "name": "ProviderInstallationStatusParams",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
@@ -2951,87 +4254,150 @@
       "resolvedBy": "syntax"
     },
     {
+      "kind": "method",
+      "line": 43,
+      "name": "Remote.host",
+      "path": "packages/plugin-sdk/src/remote.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "property",
-      "line": 2572,
+      "line": 3316,
       "name": "RenderedSlotInspectionState.experimental_pageTitle",
       "path": "packages/plugin-sdk/src/testing/app.tsx",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 485,
+      "line": 534,
       "name": "ServerAccessGrant",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 491,
+      "line": 546,
       "name": "ServerAccessProviderDeclaration",
       "path": "packages/plugin-sdk/src/backend-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 540,
+      "name": "ServerAccessRouteKind",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "interface",
-      "line": 681,
+      "line": 759,
       "name": "SourceCodeProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 121,
+      "line": 120,
       "name": "ThreadChat",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 3478,
+      "line": 4369,
       "name": "ThreadChatMessageReference",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "property",
+      "line": 6118,
+      "name": "ThreadChatProps.experimental_messageActions",
+      "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "interface",
+      "line": 859,
+      "name": "ThreadDeleteFinalizeHookContext",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "type",
-      "line": 164,
+      "line": 873,
+      "name": "ThreadDeleteFinalizeHookDecision",
+      "path": "packages/plugin-sdk/src/backend-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 167,
       "name": "ThreadDelta",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 341,
+      "line": 387,
       "name": "ThreadTitle",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "type",
+      "line": 260,
+      "name": "UnansweredInteractionAnswer",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 261,
+      "name": "UnansweredInteractionCause",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "type",
+      "line": 262,
+      "name": "UnansweredInteractionWarningArgs",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "const",
-      "line": 124,
+      "line": 123,
       "name": "UrlLink",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 5139,
+      "line": 6575,
       "name": "UrlLinkProps",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4904,
+      "line": 6218,
       "name": "UseBranchesArgs",
       "path": "packages/plugin-sdk/src/app-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "interface",
-      "line": 4917,
+      "line": 6231,
       "name": "UseCheckoutStateArgs",
       "path": "packages/plugin-sdk/src/app-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 19,
+      "name": "background",
+      "path": "packages/plugin-sdk/src/injection.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3050,14 +4416,14 @@
     },
     {
       "kind": "function",
-      "line": 684,
+      "line": 743,
       "name": "createFakePluginHost",
       "path": "packages/plugin-sdk/src/testing/fake-plugin-host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "function",
-      "line": 138,
+      "line": 149,
       "name": "createFakeSdk",
       "path": "packages/plugin-sdk/src/testing/fake-sdk.ts",
       "resolvedBy": "syntax"
@@ -3071,161 +4437,231 @@
     },
     {
       "kind": "function",
-      "line": 263,
+      "line": 438,
+      "name": "definePlugin",
+      "path": "packages/plugin-sdk/src/next.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 268,
       "name": "defineRpcContract",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 137,
+      "line": 49,
+      "name": "experimental_BbHttpError",
+      "path": "packages/plugin-sdk/src/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 139,
       "name": "experimental_BranchPicker",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 179,
+      "line": 182,
       "name": "experimental_BridgeRecoveryError",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 159,
+      "line": 177,
+      "name": "experimental_COMPACTION_PRESENTATION",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 167,
       "name": "experimental_CollapsibleStackCard",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 235,
+      "line": 249,
       "name": "experimental_ComposerRoot",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 162,
+      "line": 170,
       "name": "experimental_DetailRow",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 150,
+      "line": 152,
       "name": "experimental_Diff",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 123,
+      "line": 258,
+      "name": "experimental_FailedVoiceRecordings",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 122,
       "name": "experimental_FileLink",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 151,
+      "line": 153,
       "name": "experimental_FilePreview",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 107,
+      "line": 127,
+      "name": "experimental_FollowUpComposer",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 106,
       "name": "experimental_Icon",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 165,
+      "line": 264,
+      "name": "experimental_ImageLightbox",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 173,
       "name": "experimental_InfoList",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 172,
+      "line": 180,
       "name": "experimental_InfoListRow",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 156,
+      "line": 158,
       "name": "experimental_InfoSection",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 125,
+      "line": 3,
+      "name": "experimental_MESSAGE_ACTION_GROUPS",
+      "path": "packages/plugin-sdk/src/message-action-groups.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 124,
       "name": "experimental_NewThreadComposer",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 169,
+      "line": 177,
       "name": "experimental_PanelTabIcon",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 134,
+      "line": 136,
       "name": "experimental_PermissionModePicker",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 34,
+      "line": 291,
+      "name": "experimental_PluginIcon",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 43,
       "name": "experimental_PluginRpcCallError",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 124,
+      "line": 126,
       "name": "experimental_PluginRpcRefusal",
       "path": "packages/plugin-sdk/src/rpc-contract.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 253,
+      "line": 267,
       "name": "experimental_PromptMentionIcon",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 108,
+      "line": 107,
       "name": "experimental_ProviderIcon",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 131,
+      "line": 133,
       "name": "experimental_ProviderModelPicker",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 324,
+      "line": 178,
+      "name": "experimental_REASONING_PRESENTATION",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 261,
+      "name": "experimental_ShortcutHint",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 370,
       "name": "experimental_SidebarNavigationIcon",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 147,
+      "line": 149,
       "name": "experimental_SourceCode",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
@@ -3260,58 +4696,93 @@
     },
     {
       "kind": "const",
-      "line": 294,
+      "line": 339,
       "name": "experimental_ThreadActionsContextMenu",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 291,
+      "line": 336,
       "name": "experimental_ThreadActionsMenu",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 166,
+      "line": 174,
       "name": "experimental_ThreadContextCardRow",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 346,
+      "line": 161,
+      "name": "experimental_ThreadInfo",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 164,
+      "name": "experimental_ThreadInfoEnvironmentRows",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 398,
       "name": "experimental_ThreadRowMetadata",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 342,
+      "line": 388,
       "name": "experimental_ThreadStatusGlyph",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 238,
+      "line": 297,
+      "name": "experimental_ThreadTitleText",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 252,
       "name": "experimental_VoiceInputButton",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 128,
+      "line": 130,
       "name": "experimental_VoiceInputTextarea",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 241,
+      "line": 255,
       "name": "experimental_VoiceRecordingBar",
       "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 294,
+      "name": "experimental_WideBlock",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 19,
+      "name": "experimental_acpAgentProbeSchema",
+      "path": "packages/plugin-sdk/src/provider-bridge-acp-next.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3330,9 +4801,100 @@
     },
     {
       "kind": "const",
-      "line": 365,
+      "line": 422,
+      "name": "experimental_appendQuoteToDraft",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 58,
+      "name": "experimental_assembleCapturedThreadEvents",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 87,
+      "name": "experimental_assembleRecordedEvents",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 187,
+      "name": "experimental_buildBridgeToolCallContent",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 304,
+      "name": "experimental_buildMcpElicitationResult",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 189,
+      "name": "experimental_buildProviderCliEnv",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 59,
+      "name": "experimental_captureBridgeJsonRpcOutput",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 78,
+      "name": "experimental_checkRecordedCellReplay",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 183,
+      "name": "experimental_clampPercent",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 184,
+      "name": "experimental_commandOutput",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 88,
+      "name": "experimental_compareParity",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 185,
+      "name": "experimental_compareVersions",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 417,
       "name": "experimental_copyToClipboard",
       "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 60,
+      "name": "experimental_createBridgeDeltaEventCollector",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3343,10 +4905,31 @@
       "resolvedBy": "syntax"
     },
     {
+      "kind": "const",
+      "line": 47,
+      "name": "experimental_createDeltaAssembler",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 77,
+      "name": "experimental_createDescendantPipe",
+      "path": "packages/plugin-sdk/src/testing/processes.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "function",
       "line": 98,
       "name": "experimental_createHostEntryHarness",
       "path": "packages/plugin-sdk/src/testing/host.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 59,
+      "name": "experimental_createProcessLifeline",
+      "path": "packages/plugin-sdk/src/testing/processes.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3365,9 +4948,23 @@
     },
     {
       "kind": "const",
-      "line": 256,
+      "line": 62,
+      "name": "experimental_describeCalibrationEvents",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 282,
       "name": "experimental_describePromptMention",
       "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 196,
+      "name": "experimental_downloadedInstallerCommand",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3382,6 +4979,13 @@
       "line": 9,
       "name": "experimental_execHostFileCallback",
       "path": "packages/plugin-sdk/src/process.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 201,
+      "name": "experimental_fileReadPresentation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3400,37 +5004,58 @@
     },
     {
       "kind": "const",
-      "line": 370,
+      "line": 202,
+      "name": "experimental_formatCommand",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 34,
+      "name": "experimental_formatConformanceReport",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 430,
       "name": "experimental_getApplicationLinkApprovals",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 38,
+      "line": 66,
       "name": "experimental_getHostPathBasename",
       "path": "packages/plugin-sdk/src/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 40,
+      "line": 68,
       "name": "experimental_getHostPathComparisonKey",
       "path": "packages/plugin-sdk/src/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 37,
+      "line": 65,
       "name": "experimental_getHostPathDirname",
       "path": "packages/plugin-sdk/src/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 39,
+      "line": 67,
       "name": "experimental_getRelativeHostPath",
       "path": "packages/plugin-sdk/src/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 220,
+      "name": "experimental_hasServers",
+      "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3442,21 +5067,35 @@
     },
     {
       "kind": "const",
-      "line": 35,
+      "line": 206,
+      "name": "experimental_installationVerification",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 63,
       "name": "experimental_isHostPathWithin",
       "path": "packages/plugin-sdk/src/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 36,
+      "line": 198,
+      "name": "experimental_isProviderBridgeRecording",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 64,
       "name": "experimental_joinHostPath",
       "path": "packages/plugin-sdk/src/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 276,
+      "line": 285,
       "name": "experimental_killPortableProcess",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
@@ -3470,6 +5109,69 @@
     },
     {
       "kind": "const",
+      "line": 219,
+      "name": "experimental_lazy",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 91,
+      "name": "experimental_listRecordedCells",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 10,
+      "name": "experimental_machineIconName",
+      "path": "packages/plugin-sdk/src/machine-icon-name.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 45,
+      "name": "experimental_makeActionContext",
+      "path": "packages/plugin-sdk/src/testing/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 44,
+      "name": "experimental_makePanelController",
+      "path": "packages/plugin-sdk/src/testing/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 21,
+      "name": "experimental_matchFileName",
+      "path": "packages/plugin-sdk/src/file-name-match.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 273,
+      "name": "experimental_matchesShortcutKey",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 305,
+      "name": "experimental_mcpElicitationResponseSchema",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 306,
+      "name": "experimental_mcpElicitationSchema",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
       "line": 216,
       "name": "experimental_nativeRootsHostContract",
       "path": "packages/plugin-sdk/src/native-roots-contract.ts",
@@ -3477,9 +5179,100 @@
     },
     {
       "kind": "const",
-      "line": 33,
+      "line": 36,
+      "name": "experimental_nativeRootsResolveInputSchema",
+      "path": "packages/plugin-sdk/src/native-roots-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 54,
+      "name": "experimental_nativeRootsResolveOutputSchema",
+      "path": "packages/plugin-sdk/src/native-roots-contract.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 63,
+      "name": "experimental_normalizeCalibrationEvents",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 61,
       "name": "experimental_normalizeHostPath",
       "path": "packages/plugin-sdk/src/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 307,
+      "name": "experimental_normalizeMcpElicitation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 211,
+      "name": "experimental_npmCommand",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 212,
+      "name": "experimental_npmGlobalInstallCommand",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 213,
+      "name": "experimental_npmGlobalInstallSource",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 214,
+      "name": "experimental_npmLatestVersion",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 392,
+      "name": "experimental_parseMcpElicitation",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 215,
+      "name": "experimental_planStepsPresentation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 216,
+      "name": "experimental_presentationDetail",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 217,
+      "name": "experimental_presentationFileName",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 218,
+      "name": "experimental_presentationTitle",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3491,9 +5284,37 @@
     },
     {
       "kind": "const",
-      "line": 259,
+      "line": 219,
+      "name": "experimental_probeNpmGlobalPackage",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 285,
       "name": "experimental_promptMentionClipboardAttributes",
       "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 220,
+      "name": "experimental_readBoundedLines",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 93,
+      "name": "experimental_readBridgeRecording",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 221,
+      "name": "experimental_readCliVersion",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3505,14 +5326,14 @@
     },
     {
       "kind": "const",
-      "line": 262,
+      "line": 288,
       "name": "experimental_readPromptMentionClipboard",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 195,
+      "line": 199,
       "name": "experimental_recordProviderChildIo",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
@@ -3532,6 +5353,13 @@
       "resolvedBy": "syntax"
     },
     {
+      "kind": "const",
+      "line": 95,
+      "name": "experimental_rerecordCurrentBridgeLane",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "function",
       "line": 758,
       "name": "experimental_resolveClaudePluginRoots",
@@ -3540,16 +5368,23 @@
     },
     {
       "kind": "const",
-      "line": 218,
+      "line": 222,
       "name": "experimental_resolveExecutablePath",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 34,
+      "line": 62,
       "name": "experimental_resolveHostPath",
       "path": "packages/plugin-sdk/src/index.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 96,
+      "name": "experimental_resolveProviderBridgeLaunch",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3568,7 +5403,7 @@
     },
     {
       "kind": "const",
-      "line": 373,
+      "line": 433,
       "name": "experimental_revokeApplicationLinkApproval",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
@@ -3582,44 +5417,93 @@
     },
     {
       "kind": "const",
-      "line": 57,
+      "line": 66,
       "name": "experimental_runVcsProcess",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "function",
+      "line": 63,
+      "name": "experimental_sandboxTempDir",
+      "path": "packages/plugin-sdk/src/testing/vitest-global-setup.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "const",
-      "line": 52,
+      "line": 61,
       "name": "experimental_sanitizeInheritedChildProcessEnv",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 368,
+      "line": 428,
       "name": "experimental_saveFile",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 48,
+      "line": 50,
       "name": "experimental_scanPublicSdkOnly",
       "path": "packages/plugin-sdk/src/testing/index.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 432,
+      "line": 472,
       "name": "experimental_scanSkillFiles",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 433,
+      "line": 279,
+      "name": "experimental_searchPickerOptions",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 225,
+      "name": "experimental_searchPresentation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 473,
       "name": "experimental_selectedSkillMentions",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 293,
+      "name": "experimental_serializeJsonRpcLine",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 425,
+      "name": "experimental_showErrorToast",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 276,
+      "name": "experimental_sliceUtf16Head",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 47,
+      "name": "experimental_sliceUtf16Tail",
+      "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
@@ -3631,385 +5515,567 @@
     },
     {
       "kind": "const",
-      "line": 53,
+      "line": 62,
       "name": "experimental_spawnPortableOutputProcess",
       "path": "packages/plugin-sdk/src/host.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 268,
+      "line": 277,
       "name": "experimental_spawnPortableProcess",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "function",
+      "line": 3,
+      "name": "experimental_threadDisplayTitle",
+      "path": "packages/plugin-sdk/src/thread-display-title.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "const",
-      "line": 229,
+      "line": 233,
       "name": "experimental_toolPresentation",
       "path": "packages/plugin-sdk/src/provider-bridge.ts",
       "resolvedBy": "syntax"
     },
     {
+      "kind": "function",
+      "line": 50,
+      "name": "experimental_trackChildProcesses",
+      "path": "packages/plugin-sdk/src/testing/processes.ts",
+      "resolvedBy": "syntax"
+    },
+    {
       "kind": "const",
-      "line": 212,
+      "line": 234,
+      "name": "experimental_unansweredInteractionErrorMessage",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 235,
+      "name": "experimental_unansweredInteractionWarning",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 231,
+      "name": "experimental_useActiveComposer",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 223,
       "name": "experimental_useAppPanel",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 285,
+      "line": 330,
       "name": "experimental_useArchiveEnvironmentThreads",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 140,
+      "line": 142,
       "name": "experimental_useBranches",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 202,
+      "line": 210,
       "name": "experimental_useCanOpenFileExternally",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 143,
+      "line": 145,
       "name": "experimental_useCheckoutState",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 360,
+      "line": 412,
       "name": "experimental_useCodeTheme",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 232,
+      "line": 270,
+      "name": "experimental_useCommandShortcut",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 246,
       "name": "experimental_useComposerCommandSearch",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 226,
+      "line": 240,
       "name": "experimental_useComposerContributions",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 229,
+      "line": 243,
       "name": "experimental_useComposerMentionSearch",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 220,
+      "line": 234,
       "name": "experimental_useComposerRenderer",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 303,
+      "line": 314,
+      "name": "experimental_useConversationOutline",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 310,
+      "name": "experimental_useEnvironment",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 352,
       "name": "experimental_useExperiment",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 215,
+      "line": 226,
       "name": "experimental_useFixedTabTarget",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 309,
+      "line": 355,
       "name": "experimental_usePanelTabs",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 195,
+      "line": 203,
       "name": "experimental_usePluginId",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 355,
+      "line": 407,
       "name": "experimental_useProviders",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 198,
+      "line": 206,
       "name": "experimental_useQuestionFormHost",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 178,
+      "line": 186,
       "name": "experimental_useRpcKeyedQuery",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 181,
+      "line": 189,
       "name": "experimental_useRpcMutation",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 175,
+      "line": 183,
       "name": "experimental_useRpcQuery",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 184,
+      "line": 192,
       "name": "experimental_useRpcRefresh",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 209,
+      "line": 216,
       "name": "experimental_useServers",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 318,
+      "line": 364,
       "name": "experimental_useSidebarNavigation",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 321,
+      "line": 367,
       "name": "experimental_useSidebarNavigationSplit",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 315,
+      "line": 361,
       "name": "experimental_useSidebarThreadSplit",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 275,
+      "line": 304,
       "name": "experimental_useSidebarThreads",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 205,
+      "line": 213,
       "name": "experimental_useTabVisible",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 288,
+      "line": 313,
+      "name": "experimental_useThread",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 333,
       "name": "experimental_useThreadActionRegistrations",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 282,
+      "line": 324,
       "name": "experimental_useThreadActions",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 306,
-      "name": "experimental_useThreadContextKind",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 312,
+      "line": 358,
       "name": "experimental_useThreadExtensionState",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 2113,
-      "name": "installTestPluginRuntime",
-      "path": "packages/plugin-sdk/src/testing/app.tsx",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 2178,
-      "name": "loadPluginApp",
-      "path": "packages/plugin-sdk/src/testing/app.tsx",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 2238,
-      "name": "mountPluginContentScripts",
-      "path": "packages/plugin-sdk/src/testing/app.tsx",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 101,
-      "name": "providerInstallationStatusParamsSchema",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "function",
-      "line": 2665,
-      "name": "renderSlot",
-      "path": "packages/plugin-sdk/src/testing/app.tsx",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 90,
-      "name": "threadDeltaSchema",
-      "path": "packages/plugin-sdk/src/provider-bridge.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 194,
-      "name": "useBbContext",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 201,
-      "name": "useBbNavigate",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 218,
-      "name": "useComposer",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 219,
-      "name": "useComposers",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 349,
-      "name": "useEnvironmentProviders",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 189,
-      "name": "useRealtime",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 190,
-      "name": "useRealtimeConnectionState",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 188,
-      "name": "useRpc",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 353,
-      "name": "useSdk",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 193,
-      "name": "useSettings",
-      "path": "packages/plugin-sdk/src/app.ts",
-      "resolvedBy": "syntax"
-    },
-    {
-      "kind": "const",
-      "line": 337,
-      "name": "useSidebarSplitLayout",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
       "line": 327,
+      "name": "experimental_useThreadRequests",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 307,
+      "name": "experimental_useThreadStorageFiles",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 237,
+      "name": "experimental_useThreadTitleDisplayText",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 317,
+      "name": "experimental_useTimelineViewport",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 395,
+      "name": "experimental_validateMcpFormContent",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 236,
+      "name": "experimental_versionFrom",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 237,
+      "name": "experimental_webFetchPresentation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 238,
+      "name": "experimental_webSearchPresentation",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 97,
+      "name": "experimental_withCurrentBridgeLane",
+      "path": "packages/plugin-sdk/src/provider-bridge-testing.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 239,
+      "name": "experimental_withTitle",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 2545,
+      "name": "installTestPluginRuntime",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 1,
+      "name": "legacy",
+      "path": "packages/plugin-sdk/src/injection.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 2671,
+      "name": "loadPluginApp",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 68,
+      "name": "makeHostResponse",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 219,
+      "name": "makeMessageDispatchHookContext",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 152,
+      "name": "makePluginAgentConfigurationContext",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 341,
+      "name": "makeQueueEntry",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 108,
+      "name": "makeThreadResponse",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 381,
+      "name": "makeTurnFailedEvent",
+      "path": "packages/plugin-sdk/src/testing/fixtures.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 2928,
+      "name": "mountPluginContentScripts",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 22,
+      "name": "paths",
+      "path": "packages/plugin-sdk/src/injection.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 102,
+      "name": "providerInstallationStatusParamsSchema",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "function",
+      "line": 3413,
+      "name": "renderSlot",
+      "path": "packages/plugin-sdk/src/testing/app.tsx",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 91,
+      "name": "threadDeltaSchema",
+      "path": "packages/plugin-sdk/src/provider-bridge.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 202,
+      "name": "useBbContext",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 209,
+      "name": "useBbNavigate",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 229,
+      "name": "useComposer",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 230,
+      "name": "useComposers",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 401,
+      "name": "useEnvironmentProviders",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 197,
+      "name": "useRealtime",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 198,
+      "name": "useRealtimeConnectionState",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 196,
+      "name": "useRpc",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 405,
+      "name": "useSdk",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 201,
+      "name": "useSettings",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 383,
+      "name": "useSidebarSplitLayout",
+      "path": "packages/plugin-sdk/src/app.ts",
+      "resolvedBy": "syntax"
+    },
+    {
+      "kind": "const",
+      "line": 373,
       "name": "useSidebarThreadDraft",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 328,
+      "line": 374,
       "name": "useSidebarThreadDraftIds",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 331,
+      "line": 377,
       "name": "useSidebarThreadRowStatus",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 334,
+      "line": 380,
       "name": "useSidebarThreadRowStatuses",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"
     },
     {
       "kind": "const",
-      "line": 338,
+      "line": 384,
       "name": "useSidebarThreadShortcut",
       "path": "packages/plugin-sdk/src/app.ts",
       "resolvedBy": "syntax"

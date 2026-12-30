@@ -2,16 +2,16 @@
   "upstream": {
     "repo": "get-bb/bb",
     "url": "https://github.com/get-bb/bb",
-    "tag": "desktop-v0.49.0",
-    "commit": "7b26cae79ec978fafd0a5db0e8517e94f12eb8f4",
-    "commitDate": "2026-11-06",
-    "bbVersion": "0.49.0",
-    "sdkVersion": "0.6.132"
+    "tag": "desktop-v0.52.1",
+    "commit": "8b6398322aae9072ed6bb0588a75f37e46856880",
+    "commitDate": "2026-12-28",
+    "bbVersion": "0.52.1",
+    "sdkVersion": "0.6.343"
   },
   "watch": {
     "branch": "main",
-    "lastSeenCommit": "1320c88e8abdd3f145bc9a5c305eace269fb2f28",
+    "lastSeenCommit": "5e65d275f5d2528dc4eae4d23125692ec4908a36",
     "note": "Docs describe the shipped release. The sync reports the delta between the pinned tag and main so unreleased API can be labelled."
   },
-  "permalinkBase": "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/"
+  "permalinkBase": "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/"
 }

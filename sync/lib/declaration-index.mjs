@@ -33,6 +33,9 @@ const KIND_BY_KEYWORD = {
 
 const MEMBER = /^\s*(?:readonly\s+)?(?:get\s+|set\s+)?([A-Za-z_$][\w$]*)\s*[?!]?\s*([(<:])/;
 
+/** The properties of an object type written on one line: `| { kind: "host"; hostId: string }`. */
+const INLINE_MEMBER = /[{;]\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??:/g;
+
 /** `export { a as b } …` / `export type { A as B } …` — one clause per line. */
 const REEXPORT_CLAUSE = /^\s*(type\s+)?([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*,?\s*$/;
 
@@ -48,6 +51,12 @@ function scanMembers(lines, declarationIndex) {
 
   for (let i = declarationIndex; i < lines.length; i += 1) {
     const line = lines[i];
+
+    if (/^\s*[|&]\s*\{/.test(line)) {
+      for (const [, name] of line.matchAll(INLINE_MEMBER)) {
+        if (!members.has(name)) members.set(name, { line: i + 1, kind: "property", depth: depth + 1 });
+      }
+    }
 
     if (started && depth >= 1) {
       const match = line.match(MEMBER);
@@ -72,7 +81,8 @@ function scanMembers(lines, declarationIndex) {
       }
     }
 
-    if (started && depth <= 0) break;
+    // The next arm of a union or intersection continues the declaration.
+    if (started && depth <= 0 && !/^\s*[|&]/.test(lines[i + 1] ?? "")) break;
     // A brace-less declaration (`export const X = 1;`) has no member body.
     if (!started && i > declarationIndex && /^export\s/.test(line)) break;
   }

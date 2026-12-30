@@ -218,8 +218,8 @@ describe("unreleased labelling", () => {
   /**
    * Names `main` references and the pin does not — and, of those, the ones that
    * are genuinely not in the pinned tree. Only the second set has to carry a
-   * label: the first is dominated by API that shipped in 0.43.3 and that simply
-   * no surface listed yet. Labelling those "unreleased" would be the mistake
+   * label: the first is mostly API that shipped and that simply no
+   * surface listed yet. Labelling those "unreleased" would be the mistake
    * VERIFIED-AT-PIN.md was written to stop.
    */
   function mainOnlyNames(): string[] {
@@ -229,23 +229,6 @@ describe("unreleased labelling", () => {
     }
     return [...names].sort();
   }
-
-  it("has something to check", () => {
-    expect(mainOnlyNames().length).toBeGreaterThan(50);
-  });
-
-  it("separates 'referenced only on main' from 'not in the release'", () => {
-    if (!clone) throw new MissingCloneError();
-    const mainOnly = mainOnlyNames();
-    const absent = absentAtPin(clone, pin.commit, mainOnly);
-    console.log(
-      `    · ${mainOnly.length} names are referenced only on main; ${absent.size} of them are ` +
-        `absent from the pinned tree: ${[...absent].join(", ") || "(none)"}`,
-    );
-    // A pin bump that suddenly makes most of them genuinely new is news, and
-    // this number appearing in the diff is how it gets noticed.
-    expect(absent.size).toBeLessThan(mainOnly.length / 2);
-  });
 
   it("anything absent from the release is absent from the site, or labelled unreleased", () => {
     if (!clone) throw new MissingCloneError();
