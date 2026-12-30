@@ -22,6 +22,8 @@ import {
 } from "./annotations.ts";
 import { permalink, type Pin } from "./permalink.ts";
 import { RULES } from "./rules.ts";
+import type { Group, Plugin, Surface, SymbolRecord } from "./schema.ts";
+import { symbolKey } from "./symbol-key.ts";
 
 /**
  * The rule bank a render call should quote from.
@@ -32,7 +34,6 @@ import { RULES } from "./rules.ts";
  * Server-side callers pass `RULES`.
  */
 export type RuleBank = Readonly<Record<string, string>>;
-import type { Group, Plugin, Surface, SymbolRecord } from "./schema.ts";
 
 export interface BriefPin extends Pin {
   tag: string;
@@ -62,6 +63,7 @@ export interface Brief {
   summary: string;
   bullets: readonly string[];
   tagline: string | null;
+  package: Surface["package"];
   entry: Annotation["entry"];
   manifestEntry: string;
   registration: string;
@@ -100,6 +102,8 @@ const STABILITY_NOTE: Record<Annotation["stability"], string> = {
     "experimental — the name carries an `experimental_` prefix and both the name and the shape can change in a minor release; see docs/api_to_audit.md",
   mixed:
     "mixed — some members are stable and some carry an `experimental_` prefix; see docs/api_to_audit.md",
+  preview:
+    "preview — part of @get-bb/plugin, bb's next plugin API, whose names still change between releases",
 };
 
 const KIND_HEADING: Record<AnnotationKind, string> = {
@@ -108,6 +112,18 @@ const KIND_HEADING: Record<AnnotationKind, string> = {
   namespace: "bb plugin API namespace",
   advanced: "bb plugin capability",
 };
+
+/** Shown for capabilities that exist only in the preview package. */
+const PREVIEW_NOTE = [
+  "This capability belongs to @get-bb/plugin, the preview of bb's next plugin API. New plugins use @get-bb/plugin-sdk;",
+  "take this one only when the new API is what you were asked for: `bb plugin new <name> --preview-api`, with `engines.bbPluginSdk` at `>=0.6.330`.",
+  "The installed package is the contract: read its declarations and references/plugin-api.md in the bb-plugin-authoring skill before writing code.",
+].join("\n");
+
+/** The plugins in bb's repository moved to the preview API; the examples did not. */
+const BUNDLED_CODE_NOTE =
+  "The code under `plugins/` is written on @get-bb/plugin (`ctx.*`), the preview API, so read it for the behaviour and take the names from the registration and symbols above. " +
+  "references/renamed-api-index.md in the bb-plugin-authoring skill maps one to the other. `examples/plugins/` is on @get-bb/plugin-sdk.";
 
 const SDK_CONTRACT_NOTE = [
   "The SDK installed on this machine is the contract: run `bb plugin types`, then read",
@@ -126,12 +142,12 @@ export function createBriefs(sources: BriefSources) {
   const { pin } = sources;
   const surfaceById = new Map(sources.surfaces.map((surface) => [surface.id, surface]));
   const groupById = new Map(sources.groups.map((group) => [group.id, group]));
-  const symbolByName = new Map(sources.symbols.map((symbol) => [symbol.name, symbol]));
+  const symbolByKey = new Map(sources.symbols.map((symbol) => [symbolKey(symbol), symbol]));
 
-  function symbolsFor(names: readonly string[]): BriefSymbol[] {
+  function symbolsFor(names: readonly string[], pkg: Surface["package"]): BriefSymbol[] {
     const out: BriefSymbol[] = [];
     for (const name of names) {
-      const symbol = symbolByName.get(name);
+      const symbol = symbolByKey.get(symbolKey({ name, package: pkg }));
       // A name with no record is dropped rather than linked to nowhere; the
       // sync already refuses to produce data with unresolved symbols.
       if (symbol) out.push({ ...symbol, url: permalink(pin, symbol.path, symbol.line) });
@@ -158,13 +174,14 @@ export function createBriefs(sources: BriefSources) {
       summary: surface?.summary ?? annotation.summary ?? "",
       bullets: surface?.bullets ?? [],
       tagline: surface?.tagline ?? null,
+      package: surface?.package,
       entry: annotation.entry,
       manifestEntry: annotation.manifestEntry,
       registration: annotation.registration,
       propsType: annotation.propsType,
       slotKind: annotation.slotKind,
       stability: annotation.stability,
-      symbols: symbolsFor(names),
+      symbols: symbolsFor(names, surface?.package),
       reference: annotation.reference,
       rules: annotation.rules,
       doneWhen: annotation.doneWhen,
@@ -219,9 +236,22 @@ function sdkSymbols(brief: Brief): string | null {
   return brief.symbols.map((symbol) => `- \`${symbol.name}\` — ${symbol.path}:${symbol.line}`).join("\n");
 }
 
+function readsBundledCode(briefs: readonly Brief[]): boolean {
+  return briefs.some((brief) => brief.reference.some((entry) => entry.file.startsWith("plugins/")));
+}
+
+/** What to check the names against: the installed SDK, the preview package, or both. */
+function contractNotes(briefs: readonly Brief[]): string[] {
+  return [
+    briefs.some((brief) => !brief.package) ? SDK_CONTRACT_NOTE : null,
+    briefs.some((brief) => brief.package) ? PREVIEW_NOTE : null,
+  ].filter((note) => note !== null);
+}
+
 function readThisFirst(brief: Brief): string | null {
   if (brief.reference.length === 0) return null;
   const lines = brief.reference.map((entry) => `- \`${entry.file}\` — ${entry.note}`);
+  if (!brief.package && readsBundledCode([brief])) lines.push("", BUNDLED_CODE_NOTE);
   lines.push("", "Clone or open the bb repo at that commit to read them.");
   return lines.join("\n");
 }
@@ -247,7 +277,7 @@ function sourceOfTruth(brief: Brief, pin: BriefPin): string {
   lines.push(
     `- bb's own Plugin Guide: enable the \`plugin-api-docs\` plugin, then open Plugin Guide${where}`,
   );
-  lines.push(`- Pinned upstream tree: ${permalink(pin, "packages/plugin-sdk/src")}`);
+  lines.push(`- Pinned upstream tree: ${permalink(pin, brief.package ? "packages/plugin/src" : "packages/plugin-sdk/src")}`);
   return lines.join("\n");
 }
 
@@ -255,7 +285,7 @@ function sourceOfTruth(brief: Brief, pin: BriefPin): string {
 export function renderBrief(brief: Brief, pin: BriefPin, rules: RuleBank): string {
   const blocks = [
     `# ${KIND_HEADING[brief.kind]}: ${brief.title} (\`${brief.id}\`)`,
-    ["Goal: implement this capability in a bb plugin.", verifiedAgainst(pin), SDK_CONTRACT_NOTE].join(
+    ["Goal: implement this capability in a bb plugin.", verifiedAgainst(pin), ...contractNotes([brief])].join(
       "\n",
     ),
     section("What it does", whatItDoes(brief)),
@@ -271,7 +301,7 @@ export function renderBrief(brief: Brief, pin: BriefPin, rules: RuleBank): strin
 
 const SCAFFOLD = [
   "```",
-  "bb plugin new <name>      # creates ./bb-plugin-<name> — no flags; scaffold has server.ts, app.tsx, skills/",
+  "bb plugin new <name>      # creates ./bb-plugin-<name>; scaffold has server.ts, app.tsx, skills/",
   "cd bb-plugin-<name>",
   "bb plugin install .       # registers the directory in place",
   "bb plugin dev             # rebuild + reload on every save",
@@ -321,7 +351,7 @@ export function renderBasket(briefs: readonly Brief[], pin: BriefPin, rules: Rul
     [
       "Goal: build one bb plugin that provides the capabilities below.",
       verifiedAgainst(pin),
-      SDK_CONTRACT_NOTE,
+      ...contractNotes(briefs),
     ].join("\n"),
     section(
       "Scaffold",
@@ -331,6 +361,7 @@ export function renderBasket(briefs: readonly Brief[], pin: BriefPin, rules: Rul
     ),
     section("Architecture", ARCHITECTURE),
     section("Capabilities", capabilities),
+    readsBundledCode(briefs) ? BUNDLED_CODE_NOTE : null,
     section("Rules that will bite you", rulesThatBite(ruleIds, rules)),
     section("Done when", doneWhen(done)),
     section("Source of truth", sources.join("\n")),
@@ -374,7 +405,7 @@ export interface BbMention {
 }
 
 export function bbMention(
-  surface: Pick<Surface, "id" | "title" | "apiSymbols" | "reference">,
+  surface: Pick<Surface, "id" | "title" | "apiSymbols" | "reference" | "package">,
 ): BbMention {
   const serializedText = `@${surface.title}`;
   const resource = {
@@ -393,9 +424,11 @@ export function bbMention(
       `${escapeHtml(serializedText)}</span>${escapeHtml(MENTION_SUFFIX)}`,
     context: [
       `Plugin Guide surface: ${surface.title} (${surface.id}).`,
-      `Relevant @get-bb/plugin-sdk symbols: ${surface.apiSymbols.join(", ")}.`,
+      `Names in ${surface.package ?? "the V1 API (@get-bb/plugin-sdk)"}: ${surface.apiSymbols.join(", ")}.`,
       ...(surface.reference ?? []),
-      "Use the bb-plugin-authoring skill and the authoritative @get-bb/plugin-sdk declarations to build a similar plugin capability.",
+      surface.package
+        ? "@get-bb/plugin is a preview that still changes. Use it only in a plugin that already does, or when asked for the new API; `bb plugin new <name> --preview-api` sets one up. Read references/plugin-api.md in the bb-plugin-authoring skill."
+        : "Build new plugins on @get-bb/plugin-sdk; `bb plugin new <name>` sets one up. Keep a plugin that already uses @get-bb/plugin on it: references/renamed-api-index.md in the bb-plugin-authoring skill has its names.",
     ].join("\n"),
   };
 }

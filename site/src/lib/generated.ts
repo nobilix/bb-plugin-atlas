@@ -18,6 +18,7 @@ import {
   renderBrief,
   bbMention,
   RULES,
+  symbolKey,
   type BbMention,
   type Brief,
   type BriefPin,
@@ -83,16 +84,19 @@ let symbolCache: Map<string, SymbolEntry['data']> | null = null;
 export async function symbolIndex(): Promise<Map<string, SymbolEntry['data']>> {
   if (!symbolCache) {
     const all = await getCollection('symbols');
-    symbolCache = new Map(all.map((e) => [e.data.name, e.data]));
+    symbolCache = new Map(all.map((e) => [e.id, e.data]));
   }
   return symbolCache;
 }
 
-/** Each symbol with its pinned permalink, or a null `href` when the sync could not resolve it. */
-export async function symbolLinks(names: readonly string[]) {
+/**
+ * Each symbol of a package with its pinned permalink, or a null `href` when the
+ * sync could not resolve it. No package means `@get-bb/plugin-sdk`.
+ */
+export async function symbolLinks(names: readonly string[], pkg?: SymbolEntry['data']['package']) {
   const index = await symbolIndex();
   return names.map((name) => {
-    const symbol = index.get(name);
+    const symbol = index.get(symbolKey({ name, package: pkg }));
     return {
       name,
       kind: symbol?.kind ?? null,
@@ -174,7 +178,7 @@ export async function surfaceMarkdown(
 ): Promise<string> {
   const d = entry.data;
   const titles = await groupTitles(locale);
-  const symbols = await symbolLinks(d.apiSymbols);
+  const symbols = await symbolLinks(d.apiSymbols, d.package);
   const md = await upstreamMarkdown(locale);
   return lines([
     `# ${d.title}`,
@@ -182,7 +186,7 @@ export async function surfaceMarkdown(
     md(d.summary),
     '',
     `- ${t(locale, 'surface.group')}: ${titles.get(d.group) ?? d.group}`,
-    `- ${t(locale, 'surface.stability')}: ${stability(d.experimental, locale)}`,
+    `- ${t(locale, 'surface.stability')}: ${d.package ? t(locale, 'stability.preview') : stability(d.experimental, locale)}`,
     d.tagline ? `- ${d.tagline}` : null,
     d.firstParty.length ? `- ${t(locale, 'surface.firstParty')}: ${d.firstParty.join(', ')}` : null,
     `- [${t(locale, 'surface.showOnMap')}](${mapRoute({ id: entry.id, group: d.group }, locale)})`,

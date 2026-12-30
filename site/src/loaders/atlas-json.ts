@@ -22,8 +22,8 @@ export interface AtlasJsonOptions {
   arrayKey: string;
   /** Zod schema for one record; becomes the collection schema. */
   schema: ZodType;
-  /** Field carrying the record id. */
-  idKey?: string;
+  /** Field carrying the record id, or a function that builds it. */
+  idKey?: string | ((record: any) => string);
   /** Skip envelope validation (for files atlas-core does not model). */
   envelope?: boolean;
 }
@@ -69,9 +69,10 @@ export function atlasJson(options: AtlasJsonOptions): Loader {
 
       store.clear();
       for (const raw of records) {
-        const id = String((raw as Record<string, unknown>)[idKey] ?? '');
-        if (!id) throw new Error(`data/${file}: a record has no \`${idKey}\``);
-        const data = await parseData({ id, data: raw as Record<string, unknown> });
+        const record = raw as Record<string, unknown>;
+        const id = String((typeof idKey === 'function' ? idKey(record) : record[idKey]) ?? '');
+        if (!id) throw new Error(`data/${file}: a record has no id`);
+        const data = await parseData({ id, data: record });
         store.set({ id, data, digest: generateDigest(data), rendered: { html: '' } });
       }
 

@@ -21,6 +21,7 @@ const en = {
   'stamp.pinned': 'pinned',
   'stability.stable': 'stable',
   'stability.experimental': 'experimental',
+  'stability.preview': 'preview',
   'chip.deprecated': 'deprecated',
   'source.heading': 'Source',
   'source.line': 'line {line}',
@@ -131,6 +132,7 @@ const en = {
     "Hovering a row highlights its zone; clicking opens its details here. The numbers are the ones bb's own Plugin Guide uses.",
   'zonemap.experimental': 'experimental',
   'zonemap.experimentalShort': 'exp',
+  'zonemap.preview': 'preview',
   'zonemap.referencePage': 'Open the reference page',
   'zonemap.detailsButton': 'Details',
 
@@ -161,6 +163,7 @@ const ru: Partial<Record<UiKey, string>> = {
   'stamp.pinned': 'пин',
   'stability.stable': 'стабильный',
   'stability.experimental': 'экспериментальный',
+  'stability.preview': 'превью',
   'chip.deprecated': 'устаревший',
   'source.heading': 'Исходный код',
   'source.line': 'строка {line}',
@@ -271,6 +274,7 @@ const ru: Partial<Record<UiKey, string>> = {
     'Наведите курсор на строку, чтобы подсветить её зону; нажмите, чтобы открыть подробности здесь. Номера те же, что в собственном Plugin Guide в bb.',
   'zonemap.experimental': 'экспериментальная',
   'zonemap.experimentalShort': 'эксп.',
+  'zonemap.preview': 'превью',
   'zonemap.referencePage': 'Открыть справочную страницу',
   'zonemap.detailsButton': 'Подробнее',
 

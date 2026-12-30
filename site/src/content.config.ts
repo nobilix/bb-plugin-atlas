@@ -12,6 +12,7 @@ import {
   SlotSchema,
   SurfaceSchema,
   SymbolSchema,
+  symbolKey,
 } from './lib/atlas-core';
 
 export const collections = {
@@ -112,7 +113,7 @@ export const collections = {
     loader: atlasJson({
       file: 'symbols.json',
       arrayKey: 'symbols',
-      idKey: 'name',
+      idKey: symbolKey,
       schema: SymbolSchema,
     }),
     /* The same schema the loader validates with, declared here too so

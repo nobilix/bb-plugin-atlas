@@ -11,12 +11,15 @@ import { t, type Locale } from '../i18n/ui';
 
 interface Props {
   experimental?: boolean;
+  /** Belongs to the preview package, whatever upstream says about the member. */
+  preview?: boolean;
   locale?: Locale;
 }
-const { experimental = false, locale = 'en' } = Astro.props;
+const { experimental = false, preview = false, locale = 'en' } = Astro.props;
+const stability = preview ? 'preview' : experimental ? 'experimental' : 'stable';
 ---
 
-<span class:list={['atlas-chip', experimental && 'atlas-chip--experimental']} data-pagefind-ignore>
+<span class:list={['atlas-chip', stability !== 'stable' && 'atlas-chip--experimental']} data-pagefind-ignore>
   <span class="atlas-chip__dot" aria-hidden="true"></span>
-  {t(locale, experimental ? 'stability.experimental' : 'stability.stable')}
+  {t(locale, `stability.${stability}`)}
 </span>

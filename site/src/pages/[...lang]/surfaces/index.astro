@@ -53,7 +53,7 @@ const blocks = (group: (typeof groupList)[number]) =>
               {block.rows.map((e) => (
                 <li>
                   <a href={localePath(locale, `/surfaces/${e.id}/`)}>{e.data.title}</a>
-                  <StabilityChip experimental={e.data.experimental} locale={locale} />{' '}
+                  <StabilityChip experimental={e.data.experimental} preview={e.data.package !== undefined} locale={locale} />{' '}
                   <span class="atlas-list__summary">
                     <InlineMd text={e.data.summary} locale={locale} />
                   </span>{' '}

@@ -46,7 +46,7 @@ const briefs = createBriefs({
 describe("permalink builder", () => {
   it("builds a pinned URL from a path and a line", () => {
     expect(permalink(pin, "packages/plugin-sdk/src/app-contract.ts", 1103)).toBe(
-      "https://github.com/get-bb/bb/blob/7b26cae79ec978fafd0a5db0e8517e94f12eb8f4/packages/plugin-sdk/src/app-contract.ts#L1103",
+      "https://github.com/get-bb/bb/blob/8b6398322aae9072ed6bb0588a75f37e46856880/packages/plugin-sdk/src/app-contract.ts#L1103",
     );
   });
 
@@ -194,7 +194,7 @@ describe("brief generator", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has an annotation for all 54 surfaces and no orphans", () => {
+  it("has an annotation for all 64 surfaces and no orphans", () => {
     const annotated = new Set(annotationsOfKind("surface").map((a) => a.id));
     const known = new Set(surfacesFile.surfaces.map((surface) => surface.id));
     expect([...known].filter((id) => !annotated.has(id))).toEqual([]);
@@ -231,8 +231,8 @@ describe("bb mention payload", () => {
     expect(bbMention(surface).context).toBe(
       [
         "Plugin Guide surface: Thread header controls (thread-header).",
-        "Relevant @get-bb/plugin-sdk symbols: PluginThreadHeaderActionRegistration.",
-        "Use the bb-plugin-authoring skill and the authoritative @get-bb/plugin-sdk declarations to build a similar plugin capability.",
+        "Names in the V1 API (@get-bb/plugin-sdk): PluginThreadHeaderActionRegistration.",
+        "Build new plugins on @get-bb/plugin-sdk; `bb plugin new <name>` sets one up. Keep a plugin that already uses @get-bb/plugin on it: references/renamed-api-index.md in the bb-plugin-authoring skill has its names.",
       ].join("\n"),
     );
   });

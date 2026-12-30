@@ -8,9 +8,10 @@ import { symbolLinks } from '../lib/generated';
 
 interface Props {
   names: readonly string[];
+  package?: Parameters<typeof symbolLinks>[1];
 }
-const { names } = Astro.props;
-const symbols = await symbolLinks(names);
+const { names, package: pkg } = Astro.props;
+const symbols = await symbolLinks(names, pkg);
 ---
 
 <ul class="atlas-symbols">

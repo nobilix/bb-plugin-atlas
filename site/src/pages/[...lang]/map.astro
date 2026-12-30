@@ -73,6 +73,7 @@ const groups: ZoneGroup[] = groupEntries.map((group) => ({
       bullets: entry.data.bullets,
       tagline: entry.data.tagline ?? null,
       experimental: entry.data.experimental,
+      preview: entry.data.package !== undefined,
       apiSymbols: entry.data.apiSymbols,
       firstParty: entry.data.firstParty.map((name: string) => ({
         name,

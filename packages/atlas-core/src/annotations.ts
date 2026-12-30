@@ -37,7 +37,7 @@ export interface Annotation {
   registration: string;
   propsType: string | null;
   slotKind: "additive" | "replacement" | "exclusive" | null;
-  stability: "stable" | "experimental" | "mixed";
+  stability: "stable" | "experimental" | "mixed" | "preview";
   symbols?: readonly string[];
   firstParty: readonly AnnotationPlugin[];
   reference: readonly AnnotationReference[];
@@ -91,7 +91,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "nav-panel",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.navPanel({ id, title, icon, path, component, experimental_sidebar?, experimental_usePageTitle?, experimental_useBadge?, headerContent? })",
+    "registration": "app.slots.navPanel({ id, title, icon, path, component, experimental_sidebar?, experimental_usePageTitle?, experimental_useBadge?, experimental_headerTitle?, experimental_hideFromNavigation?, headerContent? })",
     "propsType": "PluginNavPanelProps",
     "slotKind": "additive",
     "stability": "stable",
@@ -109,6 +109,10 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
         "id": "github"
       },
       {
+        "name": "Skills",
+        "id": "bb--skills"
+      },
+      {
         "name": "Tasks",
         "id": "tasks"
       },
@@ -121,7 +125,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "tasks",
         "file": "plugins/tasks/app.tsx",
-        "note": "Registers a nav panel with an experimental_useBadge hook, plus a fixed navigation-page tab and a thread action tab through experimental_tab."
+        "note": "Adds a navigation panel with a useBadge hook, plus a fixed navigation tab for that page and a thread action tab."
       },
       {
         "plugin": "github",
@@ -160,9 +164,9 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "firstParty": [],
     "reference": [
       {
-        "plugin": "bb--provider-usage",
-        "file": "plugins/provider-usage/app.tsx",
-        "note": "Registers a content script that schedules work around visibility and blur and stops on the abort signal; it does not set a row status itself."
+        "plugin": "content-script-example",
+        "file": "examples/plugins/content-script/app.ts",
+        "note": "A complete content script with cleanup. It does not set a row status, and no bundled plugin does; call context.experimental_setThreadRowStatus from the same mount function."
       }
     ],
     "rules": [
@@ -206,7 +210,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "replacement-lab-alpha",
         "file": "examples/plugins/replacement-lab-alpha/app.tsx",
-        "note": "Shows the deliberate crash path and how two plugins contend for the same area."
+        "note": "A small replacement list with a Crash button that shows what bb does when it throws. Install it with replacement-lab-beta to see two plugins contend for the same slot."
       }
     ],
     "rules": [
@@ -219,8 +223,9 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Settings → Appearance → Sidebar lets the user pin your list, and the sidebar scroll area renders it",
+      "Settings → Appearance → Sidebar thread list lets the user pick your list, and the sidebar scroll area renders it",
       "Rows carry data-sidebar-thread-shortcut-target and data-sidebar-thread-id so thread.next / thread.previous keep working",
+      "When your list crashes, bb shows its bundled list in its place with a Reload action",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -232,7 +237,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "sidebar-footer",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.experimental_sidebarFooter.register({ kind: \"action\" | \"disclosure\", id, label, icon, … })",
+    "registration": "app.experimental_sidebarFooter.register({ kind: \"action\", id, label, icon, onActivate } | { kind: \"disclosure\", id, label, icon, component })",
     "propsType": "ExperimentalSidebarFooterDisclosureProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -240,13 +245,17 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "name": "Provider usage",
         "id": "bb--provider-usage"
+      },
+      {
+        "name": "Server switcher",
+        "id": "bb--server-switcher"
       }
     ],
     "reference": [
       {
         "plugin": "bb--provider-usage",
         "file": "plugins/provider-usage/app.tsx",
-        "note": "Registers a sidebar-footer disclosure next to a settings section and a content script."
+        "note": "Adds a footer disclosure beside a settings section, and keeps its data fresh from ctx.effect."
       }
     ],
     "rules": [
@@ -259,13 +268,49 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Your item appears in the sidebar footer strip between Settings and the bug-report icon",
+      "Your item appears in the sidebar footer, before Report a bug by default, and the user can reorder or hide it",
       "A disclosure opens above the footer row and closes when another plugin's disclosure opens",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
     "guideAnchor": "surface-sidebar-footer",
     "mockupHash": "shell,surface=sidebar-footer"
+  },
+  "thread-header-title": {
+    "kind": "surface",
+    "id": "thread-header-title",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadHeaderTitle({ id, component })",
+    "propsType": "ExperimentalThreadHeaderTitleProps",
+    "slotKind": "exclusive",
+    "stability": "experimental",
+    "firstParty": [],
+    "reference": [
+      {
+        "plugin": "conductor",
+        "file": "plugins/conductor/app.tsx",
+        "note": "Replaces the title with a breadcrumb of the project and the workspace, beside a header row that shows the threads as tabs."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "split-instances",
+      "frontend-no-network",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Settings → Appearance → Thread header title lists your plugin, and picking it draws your component where the thread title was in every pane",
+      "The thread menu, header buttons and pane controls stay in place, and renaming the thread still shows bb's rename field",
+      "A crash shows bb's own title for that thread",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-thread-header-title",
+    "mockupHash": "shell,surface=thread-header-title"
   },
   "thread-header": {
     "kind": "surface",
@@ -299,7 +344,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "An open thread your item applies to shows a button labelled with your action's label after the workspace's Open button; other threads show none",
+      "An open thread your item applies to shows a button labelled with your action's label after the folder's Open button; other threads show none",
       "At phone width or in a narrow split pane the button folds into the thread menu as a row at its top",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -326,7 +371,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "agent-annotations",
         "file": "plugins/agent-annotations/app.tsx",
-        "note": "Adds a control beside the address bar and drives the page through experimental_page.evaluate / onMessage."
+        "note": "Adds an Annotate button beside the address bar, drives the page with page.evaluate and page.onMessage, and disables itself when the page is null."
       }
     ],
     "rules": [
@@ -352,12 +397,18 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "timeline-renderers",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_timelineRenderer({ kind, component })",
+    "registration": "app.slots.experimental_timelineRenderer({ kind, ownsTool?, component })",
     "propsType": "PluginTimelineRendererProps",
     "slotKind": "replacement",
     "stability": "experimental",
     "firstParty": [],
-    "reference": [],
+    "reference": [
+      {
+        "plugin": "bb--mcp-gateway",
+        "file": "plugins/mcp-gateway/app.tsx",
+        "note": "Registers kind \"tool\" with ownsTool, so the rows of its own agent tools render its component in any provider's thread."
+      }
+    ],
     "rules": [
       "timeline-kind-ownership",
       "replacement-original",
@@ -368,7 +419,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Rows whose kind is \"<plugin-id>/<name>\" (or \"tool\" for your own provider) render your body while bb keeps the row header",
+      "Rows whose kind is \"<plugin-id>/<name>\", \"tool\" rows of your own provider, or with ownsTool the rows of your own agent tools in any thread, render your body while bb keeps the row header",
       "Removing the renderer falls back to the declarative base rendering instead of a blank row",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -411,12 +462,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "inline-vis",
         "file": "plugins/inline-vis/app.tsx",
-        "note": "Smallest directive plugin: renders workspace or thread-storage HTML and Markdown inline in assistant messages."
+        "note": "Renders workspace or thread-storage HTML and Markdown inline in assistant messages. The same entry also registers a file opener and a code fence renderer."
       },
       {
         "plugin": "workflows",
         "file": "plugins/workflows/src/app.tsx",
-        "note": "Emits a ::workflow-preview directive from a tool result and renders it."
+        "note": "Renders ::workflow-preview. The run tool in src/server.ts returns the directive text as previewDirective for the agent to put in its reply."
       }
     ],
     "rules": [
@@ -430,6 +481,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "An assistant message containing ::<your-id>{…} renders your component instead of the literal text",
       "Malformed attributes fall back to the original source text rather than throwing",
+      "When another plugin claims the same directive name, bb shows a plugin picker with the source text until the user picks one",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -441,8 +493,8 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "message-actions",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.messageAction({ id, title, icon?, run })",
-    "propsType": "PluginMessageActionContext",
+    "registration": "app.slots.messageAction({ id, title, icon?, run } | { id, title, icon?, experimental_item?, experimental_selectionItem?, experimental_useData?, experimental_surfaces?, experimental_placement?, experimental_group?, experimental_order? })",
+    "propsType": "PluginMessageActionContext · ExperimentalMessageActionItemInput",
     "slotKind": "additive",
     "stability": "stable",
     "firstParty": [
@@ -455,7 +507,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/app.tsx",
-        "note": "Opens a side-chat panel from the message action, passing message.sourceSeqEnd as the fork anchor."
+        "note": "Uses the item form: item for messages and selectionItem for selected text, limited to the thread view through surfaces. Both open a side chat about that message."
+      },
+      {
+        "plugin": "thread-chat-demo",
+        "file": "examples/plugins/thread-chat-demo/app.tsx",
+        "note": "The run form: one messageAction that opens a panel tab for the message."
       }
     ],
     "rules": [
@@ -467,8 +524,8 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Your entry appears last in the hover action row under user and assistant messages",
-      "Invoking it from the assistant text-selection menu passes selectedText",
+      "Your action shows as an icon button in the action row of the messages it applies to, or only in the overflow menu with experimental_placement \"menu\"",
+      "Selecting text in an assistant message offers your action too: run receives selectedText, and the item form uses experimental_selectionItem",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -490,6 +547,14 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
         "id": "ask-user-question"
       },
       {
+        "name": "Claude Code provider",
+        "id": "provider-claude-code"
+      },
+      {
+        "name": "Codex provider",
+        "id": "provider-codex"
+      },
+      {
         "name": "Pi provider",
         "id": "provider-pi"
       },
@@ -502,7 +567,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "ask-user-question",
         "file": "plugins/ask-user-question/src/server.ts",
-        "note": "Requests a multiple-choice answer from the backend and renders it with the paired slot."
+        "note": "The tool asks a multiple-choice question with interactions.request and waits for the answer. The plugin's app entry renders the form."
       },
       {
         "plugin": "secrets",
@@ -520,7 +585,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "While the interaction is pending your form replaces the composer and submit / cancel resolve the backend promise",
+      "While the interaction is pending your form replaces the composer, and submit or cancel resolves the backend promise. The form also works from a parent thread's Active child threads card",
       "Every cancellation reason is handled: user, request-aborted, thread-stopped, thread-deleted, plugin-disposed, server-restarted, timeout",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -533,12 +598,18 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "code-renderers",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_sourceCodeRenderer({ id, title, description, component }) · app.slots.experimental_diffRenderer({ … })",
-    "propsType": "PluginSourceCodeRendererProps · PluginDiffRendererProps",
+    "registration": "app.slots.experimental_sourceCodeRenderer({ id, title, description?, component }) · app.slots.experimental_diffRenderer({ … }) · app.slots.experimental_terminalRenderer({ id, title, description?, component, preload? })",
+    "propsType": "PluginSourceCodeRendererProps · PluginDiffRendererProps · ExperimentalTerminalRendererProps",
     "slotKind": "exclusive",
     "stability": "experimental",
     "firstParty": [],
-    "reference": [],
+    "reference": [
+      {
+        "plugin": "bb--terminals",
+        "file": "plugins/terminals/app.tsx",
+        "note": "bb's own terminal renderer: one registration with a preload that loads the terminal modules before the panel opens."
+      }
+    ],
     "rules": [
       "exclusive-slot",
       "replacement-original",
@@ -551,6 +622,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Source or diff surfaces across bb — the Diff tab, file previews, timeline diffs — render through your component",
       "Delegating to Original for the cases you do not handle produces bb's own rendering, not an error",
+      "A terminal renderer calls connect for its session and hands unhandled app shortcuts to dispatchAppCommandKey; if it crashes, bb draws its own terminal",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -562,7 +634,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "thread-panel",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context: { kind: \"thread\" }, availability: \"fixed\" | \"action\", useVisible?, component, run?, params? })",
+    "registration": "app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context: { kind: \"thread\" } | { kind: \"nav-panel\", panelId } | { kind: \"panel\" }, availability: \"fixed\" | \"action\", useVisible?, component, run?, params?, launcher?, usePresentation?, onClose?, experimental_target? })",
     "propsType": "ExperimentalThreadTabProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -596,12 +668,17 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/app.tsx",
-        "note": "An action tab with layout \"flush\" whose run opens a side chat; its message action opens the same tab."
+        "note": "A thread action tab with layout \"flush\" whose run opens a side chat through context.panel. Its message action opens the same tab."
       },
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "The Diff tab: a fixed thread tab with useVisible, toggled by a Mod+D command through context.experimental_panel."
+        "note": "The Diff tab: a fixed thread tab with useVisible and a target, toggled by a Mod+D command through context.panel."
+      },
+      {
+        "plugin": "thread-chat-demo",
+        "file": "examples/plugins/thread-chat-demo/app.tsx",
+        "note": "Registers side panel tabs with experimental_tab and opens them from its own page and message action."
       }
     ],
     "rules": [
@@ -627,7 +704,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "file-opener",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.fileOpener({ id, title, extensions, component })",
+    "registration": "app.slots.fileOpener({ id, title, extensions, experimental_filenames?, component })",
     "propsType": "PluginFileOpenerProps",
     "slotKind": "replacement",
     "stability": "stable",
@@ -654,7 +731,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "monaco-editor",
         "file": "plugins/monaco-editor/app.tsx",
-        "note": "Full editor, and the reference consumer of experimental_lineRange revealed by object identity."
+        "note": "A full editor that claims file extensions and whole file names, and adds one command per editor action."
+      },
+      {
+        "plugin": "replacement-lab-alpha",
+        "file": "examples/plugins/replacement-lab-alpha/app.tsx",
+        "note": "Claims md and mdx, and has a checkbox that renders Original inside its own viewer."
       }
     ],
     "rules": [
@@ -667,7 +749,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Opening a file with one of your extensions renders your viewer in the file tab",
-      "Settings → File openers lets the user pin another opener and yours steps aside",
+      "Settings → Files → File openers lets the user pick another opener for an extension or file name, and yours steps aside",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -746,7 +828,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--provider-usage",
         "file": "plugins/provider-usage/app.tsx",
-        "note": "Registers a content script that refreshes usage around visibility and blur and stops on the abort signal."
+        "note": "The same idea without a content script: ctx.effect refreshes usage around visibility, focus and blur, and returns a cleanup."
       }
     ],
     "rules": [
@@ -771,7 +853,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "command-palette-actions",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.commands.register({ id, title, defaultShortcut?, isAvailable?, run })",
+    "registration": "app.commands.register({ id, title, defaultShortcut?, experimental_keyScope?, isAvailable?, run })",
     "propsType": "PluginCommandContext",
     "slotKind": "additive",
     "stability": "stable",
@@ -779,6 +861,10 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "name": "File Editor",
         "id": "monaco-editor"
+      },
+      {
+        "name": "Tasks",
+        "id": "tasks"
       }
     ],
     "reference": [
@@ -790,7 +876,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "Toggle diff: a Mod+D defaultShortcut, isAvailable on threadId, and run toggling a fixed tab through context.experimental_panel."
+        "note": "Toggle diff: a Mod+D defaultShortcut, isAvailable on threadId, and run toggling a fixed tab through context.panel."
+      },
+      {
+        "plugin": "tasks",
+        "file": "plugins/tasks/app.tsx",
+        "note": "New task: a bare \"c\" shortcut that works only on the plugin's own page, through keyScope \"pluginPage\"."
       }
     ],
     "rules": [
@@ -997,7 +1088,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Your reads and writes land in the composer that mounted your slot (thread draft, queued-message editor or new thread)",
+      "Your reads and writes land in the composer that mounted your slot (thread draft, queued-message editor, new thread or several threads)",
       "setTextEffect and setInputLock release automatically when your slot unmounts",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -1036,12 +1127,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "drafts",
         "file": "plugins/drafts/app.tsx",
-        "note": "Whole plugin: a send-menu row that submits with experimental_data and a dispatch hook that keeps it queued."
+        "note": "Adds a send-menu row that submits the draft with plugin data. The dispatch hook in server.ts keeps that message queued."
       },
       {
         "plugin": "scheduled-send",
         "file": "plugins/scheduled-send/app.tsx",
-        "note": "Adds a send-menu row that schedules the draft with sendAt."
+        "note": "Adds a send-menu row that opens a time picker and submits the draft with sendAt."
       }
     ],
     "rules": [
@@ -1066,7 +1157,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "provider-picker",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.providers.register(declaration) — requires a bb.host entry; optional app.slots.experimental_providerIcon({ providerKind, providerId, icon })",
+    "registration": "bb.providers.register(declaration), with a bb.host entry unless experimental_placement is \"server\" with experimental_serverBridge; optional app.slots.experimental_providerIcon({ providerKind, providerId, icon })",
     "propsType": "PluginProviderDeclaration",
     "slotKind": "additive",
     "stability": "experimental",
@@ -1089,6 +1180,11 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       }
     ],
     "reference": [
+      {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/server.ts",
+        "note": "Registers one provider with bb.providers.register and pairs it with the bridge exported from host.ts."
+      },
       {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
@@ -1145,7 +1241,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Your button renders at the right end of the control row, before the mic and send buttons",
-      "With three other plugins installed yours degrades into the overflow menu instead of breaking the row",
+      "With three other plugins ahead of yours, your button moves into the More plugin actions menu instead of breaking the row",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -1213,7 +1309,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "declarative-settings",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.settings.define({ <key>: { type, label, default?, secret? } })",
+    "registration": "bb.settings.define({ <key>: { type, label, description?, default?, secret?, experimental_multiline?, experimental_schema? } })",
     "propsType": "PluginSettingDescriptor",
     "slotKind": "additive",
     "stability": "stable",
@@ -1267,12 +1363,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "custom-instructions",
         "file": "plugins/custom-instructions/server.ts",
-        "note": "Defines one setting, migrates a legacy kv value into it with experimental_set and tracks changes with onChange."
+        "note": "Declares one multiline setting with a length schema that takes effect live, and moves a legacy kv value into it with saveSettings."
       },
       {
         "plugin": "github",
         "file": "plugins/github/server.ts",
-        "note": "Validates a string setting with a zod superRefine through experimental_schema."
+        "note": "Validates a string setting with a zod superRefine that names every invalid entry."
       }
     ],
     "rules": [
@@ -1343,12 +1439,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "connect",
         "file": "plugins/connect/app.tsx",
-        "note": "Renders remote-access controls under the generated settings form."
+        "note": "Registers remote access on the plugin's settings page and a pairing section on the Mobile page. Both load their code lazily."
       },
       {
         "plugin": "keep-awake",
         "file": "plugins/keep-awake/app.tsx",
-        "note": "Renders per-host toggles backed by its own RPC."
+        "note": "Renders a switch and a machine picker backed by a service the plugin's server entry provides."
       }
     ],
     "rules": [
@@ -1399,12 +1495,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "github",
         "file": "plugins/github/server.ts",
-        "note": "Reports needs-configuration when gh auth is missing instead of failing the load."
+        "note": "A background service throws a NeedsConfigurationError when gh is missing or signed out, and bb marks the plugin instead of restarting the service."
       },
       {
-        "plugin": "workflows",
-        "file": "plugins/workflows/src/server.ts",
-        "note": "Reports it from the factory so an unconfigured plugin does not crash-loop."
+        "plugin": "slack-bot",
+        "file": "examples/plugins/slack-bot/server.ts",
+        "note": "Calls bb.status.needsConfiguration from the factory while its tokens are missing."
       }
     ],
     "rules": [
@@ -1415,13 +1511,41 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "An unconfigured plugin shows your message as a banner on its page and in bb plugin list",
+      "`bb plugin list` shows your message for an unconfigured plugin. The plugin's page shows it only when the plugin has no settings, and links to them otherwise",
       "After the user saves the missing setting, bb retries the load and the state clears",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
     "guideAnchor": "surface-plugin-status",
     "mockupHash": "plugins,surface=plugin-status"
+  },
+  "plugin-management": {
+    "kind": "surface",
+    "id": "plugin-management",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "useBbNavigate().experimental_toPluginManagement(pluginId)",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "firstParty": [],
+    "reference": [],
+    "rules": [
+      "frontend-no-network",
+      "shims-devdeps",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Calling it with an id from useSdk().plugins.list() opens the page the user gets by selecting that plugin in the installed list",
+      "You pass the installed id, not a package name or marketplace key; a malformed id throws before navigating",
+      "Your own plugin's settings form opens through experimental_toSettings() instead",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-plugin-management",
+    "mockupHash": "plugins,surface=plugin-management"
   },
   "cli": {
     "kind": "surface",
@@ -1514,7 +1638,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "defineCli + cliCommand with typed options and PluginCliError with a hint."
+        "note": "defineCli and cliCommand with typed options, and a CliError whose hint names the command to run next."
       },
       {
         "plugin": "tasks",
@@ -1531,7 +1655,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "bb <name> --help renders without executing plugin code and bb <name> <command> returns your exit code",
+      "With defineCli, bb <name> --help and bb <name> <command> --help print your options, and bb <name> <command> returns your exit code",
       "Output stays under PLUGIN_CLI_OUTPUT_MAX_BYTES; the host rejects an oversized result atomically",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -1654,12 +1778,17 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "workflows",
         "file": "plugins/workflows/src/server.ts",
-        "note": "Registers two tools with presentation labels and narrows the parameter schema per resolution in configure()."
+        "note": "Registers a run tool and a result tool, and narrows the result tool's parameters when bb asks for the session's configuration."
       },
       {
         "plugin": "ask-user-question",
         "file": "plugins/ask-user-question/src/server.ts",
-        "note": "Drops its tool when the provider answers questions natively."
+        "note": "Leaves its tool out when the provider supports user questions natively."
+      },
+      {
+        "plugin": "agent-enrichment",
+        "file": "examples/plugins/agent-enrichment/server.ts",
+        "note": "bb.agents.registerTool with a bb.agents.configure callback that selects tools per session."
       }
     ],
     "rules": [
@@ -1751,7 +1880,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "automations",
         "file": "plugins/automations/src/server.ts",
-        "note": "Startup reconciliation then a loop that sleeps on the abort signal."
+        "note": "A sweep service that reconciles running automations, then sleeps until the next sweep or until it is stopped."
       },
       {
         "plugin": "environment-modal-sandbox",
@@ -1781,7 +1910,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "wire",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.rpc.register(contract, handlers, options?) · bb.http.route(method, path, handler, { auth }) · bb.realtime.publish(channel, payload)",
+    "registration": "bb.rpc.register(contract, handlers, options?) · bb.http.route(method, path, handler, { auth?, experimental_oauthScope? }) · bb.realtime.publish(channel, payload)",
     "propsType": "PluginRpcContract · PluginHttpHandler",
     "slotKind": "additive",
     "stability": "stable",
@@ -1899,7 +2028,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "tasks",
         "file": "plugins/tasks/attachments/index.ts",
-        "note": "Token-authenticated upload, download and delete routes; invalidates matching RPC reads after every write."
+        "note": "Upload, download and delete routes. Only the upload route takes a token; the other two keep the default local auth."
       },
       {
         "plugin": "slack-bot",
@@ -1980,12 +2109,17 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "provider-retry",
         "file": "plugins/provider-retry/server.ts",
-        "note": "Retries by reference on turn.failed with bb.sdk.threads.retry."
+        "note": "Listens for a failed turn and retries it by reference: threads.retry with the failed request's id, a send time and a reason."
       },
       {
         "plugin": "tasks",
         "file": "plugins/tasks/lifecycle/index.ts",
-        "note": "Tracks thread lifecycle transitions to update its own rows."
+        "note": "Follows created, active and settled events to update the task linked to a thread."
+      },
+      {
+        "plugin": "slack-bot",
+        "file": "examples/plugins/slack-bot/server.ts",
+        "note": "bb.events.on(\"thread.idle\") posts the agent's last reply back to Slack."
       }
     ],
     "rules": [
@@ -1999,6 +2133,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Your handler runs on the real transitions (thread.active / thread.idle / thread.failed) and its return value is ignored",
       "Queue events are filtered to your own rows through entry.waitingOn.pluginId",
+      "Per-run records close from `experimental_thread.settled`, which reports one outcome: completed, failed, archived, deleted or cancelled",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -2028,12 +2163,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "drafts",
         "file": "plugins/drafts/server.ts",
-        "note": "Shortest complete hook: waits forever on its own submissions until the user sends."
+        "note": "The shortest complete hook: waits on its own submissions until the user presses Send now."
       },
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "Counts running threads, waits with a reason and rechecks when capacity frees up."
+        "note": "Counts running threads, waits with a reason, and asks for a recheck when capacity frees up."
       }
     ],
     "rules": [
@@ -2054,12 +2189,53 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "guideAnchor": "surface-dispatch-hook",
     "mockupHash": "headless,surface=dispatch-hook"
   },
+  "delete-finalize-hook": {
+    "kind": "surface",
+    "id": "delete-finalize-hook",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.experimental_hooks.on(\"thread.delete_finalize\", handler)",
+    "propsType": "ThreadDeleteFinalizeHookContext → ThreadDeleteFinalizeHookDecision",
+    "slotKind": "additive",
+    "stability": "experimental",
+    "firstParty": [
+      {
+        "name": "Storage & retention [Experimental]",
+        "id": "bb--storage-retention"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--storage-retention",
+        "file": "plugins/storage-retention/src/cold-storage.ts",
+        "note": "beforeDeleteFinalize answers wait while a compressed copy is being written in the background, and proceed once the copy is stored. src/server.ts registers it."
+      }
+    ],
+    "rules": [
+      "events-are-announcements",
+      "sdk-bind-gated",
+      "backend-full-trust",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Deleting a thread asks your handler before bb removes its rows, and { action: \"wait\" } keeps them; bb asks again about every 10 seconds and after a restart",
+      "The handler answers in milliseconds and exports in the background with bb.sdk.threads.experimental_export, then answers { action: \"proceed\" }",
+      "A throw or timeout counts as wait, so an export that keeps failing does not lose the thread",
+      "bb.sdk.threads.experimental_import brings a removed thread back from the copy",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-delete-finalize-hook",
+    "mockupHash": "headless,surface=delete-finalize-hook"
+  },
   "environment-providers": {
     "kind": "surface",
     "id": "environment-providers",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_environments.register(declaration | composition)",
+    "registration": "bb.experimental_environments.register({ apiVersion: 2, id, displayName, description, icon, requires?, inputs?, policy?, locate?, validate?, create, restore?, remove } | composition)",
     "propsType": "PluginEnvironmentProviderDefinition",
     "slotKind": "additive",
     "stability": "experimental",
@@ -2069,7 +2245,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
         "id": "environment-modal-sandbox"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -2085,12 +2261,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "environment-personal-workspace",
         "file": "plugins/environment-personal-workspace/server.ts",
-        "note": "Tiniest provider: requires projectless, one host call to create and one to remove."
+        "note": "The smallest provider: requires projectless, one host call to create the folder and one to remove it."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/server.ts",
-        "note": "Per-attempt path keys, existing-path adoption and experimental_claimPath."
+        "note": "Per-attempt path keys, locate() for an existing worktree, adopt() for a prebuilt one, and setup(path) before the branch is named."
       }
     ],
     "rules": [
@@ -2104,7 +2280,8 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Your provider appears in the New Thread environment picker and creates a workspace a thread can run in",
-      "create() called twice with the same pathKey converges instead of allocating twice",
+      "create() called twice with the same pathKey and attempt converges instead of allocating twice",
+      "create() takes the branch name from `await branchName()` and starts setup with `setup(path)` when it needs setup to run early",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -2130,7 +2307,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "environment-modal-sandbox",
         "file": "plugins/environment-modal-sandbox/providers/register.ts",
-        "note": "The only first-party machine provider: create → checkpoint → bootstrap, plus suspend / resume / reconcileCleanup."
+        "note": "The only bundled machine provider. create allocates a sandbox and bootstraps its daemon; suspend, resume, remove and reconcileCleanup sit beside it, with the composition that puts it in the environment picker."
       }
     ],
     "rules": [
@@ -2156,7 +2333,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "server-access",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_serverAccess.register({ id, displayName, description, availability, acquire, release })",
+    "registration": "bb.experimental_serverAccess.register({ id, displayName, description, routeKind, availability, acquire, release }) · listenOn(addresses)",
     "propsType": "ServerAccessProviderDeclaration",
     "slotKind": "additive",
     "stability": "experimental",
@@ -2170,7 +2347,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "connect",
         "file": "plugins/connect/src/server-access.ts",
-        "note": "The sole implementation: persists the intent before redeeming a code so release works before enrolment."
+        "note": "Stores the machine code as an intent in kv before redeeming it, so release can settle or revoke an acquisition that was interrupted."
+      },
+      {
+        "plugin": "bb--tailscale",
+        "file": "plugins/tailscale/src/plugin.ts",
+        "note": "Registers the tailnet as a second route, next to connect and the Local network plugin."
       }
     ],
     "rules": [
@@ -2229,7 +2411,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
         "id": "keep-awake"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -2249,12 +2431,17 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "keep-awake",
         "file": "plugins/keep-awake/server.ts",
-        "note": "Calls the host worker to hold a wake lock and reacts to experimental_onWorkerExit."
+        "note": "Calls its machine service on every connected host to hold a wake lock, and retries when that worker exits unexpectedly."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/host.ts",
-        "note": "Streams progress back with experimental_emitSignal correlated by an operationId."
+        "note": "Streams progress back to the server entry as progress events that carry an operationId."
+      },
+      {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/host.ts",
+        "note": "A host entry built with experimental_defineHostEntry, next to an exported provider bridge."
       }
     ],
     "rules": [
@@ -2280,7 +2467,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "id": "storage",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.storage.kv.{get,set,delete,list} · bb.storage.database() · bb.storage.migrate(db, statements)",
+    "registration": "bb.storage.kv.{get,set,delete,list} · bb.storage.database() · bb.storage.migrate(db, statements) · bb.storage.experimental_directory()",
     "propsType": "PluginStorage",
     "slotKind": "additive",
     "stability": "stable",
@@ -2371,7 +2558,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/server.ts",
-        "note": "Uses namespaced kv with a prefix sweep instead of a database."
+        "note": "A small SQLite table plus kv keys under one prefix, which it lists to drop the stale ones."
       }
     ],
     "rules": [
@@ -2390,6 +2577,47 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "surfaces": [],
     "guideAnchor": "surface-storage",
     "mockupHash": "headless,surface=storage"
+  },
+  "exclusive-slots": {
+    "kind": "surface",
+    "id": "exclusive-slots",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.sdk.system.uiPreferences.{list,set,reset}(...), for example set({ key: \"sidebar.threadListProvider\", value: \"<pluginId>/<registrationId>\", expectedRevision })",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "firstParty": [],
+    "reference": [
+      {
+        "plugin": "replacement-lab-alpha",
+        "file": "examples/plugins/replacement-lab-alpha/app.tsx",
+        "note": "Claims the thread list and the md and mdx file openers."
+      },
+      {
+        "plugin": "replacement-lab-beta",
+        "file": "examples/plugins/replacement-lab-beta/app.tsx",
+        "note": "Claims the same slots, so installing both shows how bb picks one and where the user switches."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "on-install-once",
+      "sdk-bind-gated",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "With two plugins on one slot, the user's pick wins, and Automatic takes the first plugin the user installed before bb's own",
+      "Your plugin sets a pick only when the current value is `__automatic__` or the user asked for it, and passes the expectedRevision it read",
+      "A key missing from uiPreferences.list() is treated as unavailable in this bb version",
+      "Picking another plugin in Settings, or with `bb settings ui set <key> <value>`, takes effect and yours steps aside",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-exclusive-slots",
+    "mockupHash": "headless,surface=exclusive-slots"
   },
   "bb-sdk": {
     "kind": "surface",
@@ -2519,7 +2747,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "Reads threads.listRunning() and subscribes to host changes."
+        "note": "Reads the running threads with listRunning() and listens for host changes."
       }
     ],
     "rules": [
@@ -2725,7 +2953,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/app.tsx",
-        "note": "Embeds ThreadChat in compact mode with its own messageActions."
+        "note": "Embeds ThreadChat in compact mode with its own experimental_messageActions."
       },
       {
         "plugin": "thread-chat-demo",
@@ -2749,6 +2977,69 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "surfaces": [],
     "guideAnchor": "surface-host-components",
     "mockupHash": "headless,surface=host-components"
+  },
+  "lazy-components": {
+    "kind": "surface",
+    "id": "lazy-components",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "const Panel = experimental_lazy(() => import(\"./Panel.js\")), passed straight to a slot's component",
+    "propsType": "ExperimentalLazyComponent",
+    "slotKind": null,
+    "stability": "experimental",
+    "firstParty": [
+      {
+        "name": "Account Pooler [Experimental]",
+        "id": "account-pool"
+      },
+      {
+        "name": "Automations",
+        "id": "automations"
+      },
+      {
+        "name": "bb connect",
+        "id": "connect"
+      },
+      {
+        "name": "Git",
+        "id": "bb--git"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/thread-outline.tsx",
+        "note": "bb's own outline: experimental_threadRailOutline with a component loaded through experimental_lazy."
+      },
+      {
+        "plugin": "connect",
+        "file": "plugins/connect/app.tsx",
+        "note": "Two settings sections and a setup guide row, all loaded from one sections.js chunk."
+      },
+      {
+        "plugin": "automations",
+        "file": "plugins/automations/app.tsx",
+        "note": "The page and the Info tab section share one panel chunk, while the page title hook stays in the entry."
+      }
+    ],
+    "rules": [
+      "shims-devdeps",
+      "crash-boundary",
+      "frontend-no-network",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "`bb plugin build` writes the lazy code to dist/chunks/, and dist/app.js no longer contains it",
+      "experimental_lazy is called once at module scope and its result goes straight to the slot, not through a wrapper component",
+      "Hooks bb calls outside render, such as useVisible, and their imports stay out of the lazy module",
+      "A chunk that fails to load crashes only its own slot",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-lazy-components",
+    "mockupHash": "headless,surface=lazy-components"
   },
   "testing": {
     "kind": "surface",
@@ -2853,7 +3144,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
         "id": "pdf-preview"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -2913,7 +3204,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "tasks",
         "file": "plugins/tasks/app.test.tsx",
-        "note": "Frontend harness driven by realtime, asserting on inspection.rpcCalls."
+        "note": "Renders the app with the frontend harness and asserts on the recorded RPC calls."
       },
       {
         "plugin": "echo-provider",
@@ -2937,6 +3228,188 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "guideAnchor": "surface-testing",
     "mockupHash": "headless,surface=testing"
   },
+  "server-entry": {
+    "kind": "surface",
+    "id": "server-entry",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "export default definePlugin({ inject: [Threads, Storage], optional?, provides?, settings?, apply(ctx) { … } }) from \"@get-bb/plugin/server\"",
+    "propsType": "ServerContext",
+    "slotKind": null,
+    "stability": "preview",
+    "firstParty": [
+      {
+        "name": "Provider retry",
+        "id": "provider-retry"
+      },
+      {
+        "name": "Automations",
+        "id": "automations"
+      },
+      {
+        "name": "Push notifications",
+        "id": "push-notifications"
+      },
+      {
+        "name": "Provider usage",
+        "id": "bb--provider-usage"
+      },
+      {
+        "name": "Git",
+        "id": "bb--git"
+      },
+      {
+        "name": "Keep Awake",
+        "id": "keep-awake"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "drafts",
+        "file": "plugins/drafts/server.ts",
+        "note": "The smallest server entry: injects Threads and answers one hook with ctx.on."
+      },
+      {
+        "plugin": "provider-retry",
+        "file": "plugins/provider-retry/server.ts",
+        "note": "Declares a select setting, reads it from ctx.settings, provides a service and retries failed turns from an event."
+      }
+    ],
+    "rules": [
+      "backend-full-trust",
+      "tools-next-session",
+      "cli-runs-on-server",
+      "http-exact-match"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "`bb plugin new <name> --preview-api` scaffolds the entry, and `@get-bb/plugin` is listed under dependencies",
+      "ctx holds only the services in inject, and the plugin waits while a required one is missing",
+      "Changing a setting applies the plugin again with the new value in ctx.settings, unless the setting is live",
+      "Work started in ctx.effect returns a cleanup, and a reload leaves nothing from the previous version running",
+      "`startPlugin` from `@get-bb/plugin/testing` runs the entry in a test without bb",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-server-entry",
+    "mockupHash": "headless,surface=server-entry"
+  },
+  "shared-services": {
+    "kind": "surface",
+    "id": "shared-services",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "export const Notes = defineService(\"<plugin-id>\", { list: state(…), write: method(…), written: event(…) }, { on?, description? }) + ctx.provide(Notes, implementation)",
+    "propsType": "Service",
+    "slotKind": null,
+    "stability": "preview",
+    "firstParty": [
+      {
+        "name": "Tasks",
+        "id": "tasks"
+      },
+      {
+        "name": "Git",
+        "id": "bb--git"
+      },
+      {
+        "name": "Workflows",
+        "id": "workflows"
+      },
+      {
+        "name": "Provider retry",
+        "id": "provider-retry"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "provider-retry",
+        "file": "plugins/provider-retry/contract.ts",
+        "note": "A contract with one method and one hook. server.ts provides it and asks the hook which account can retry."
+      },
+      {
+        "plugin": "keep-awake",
+        "file": "plugins/keep-awake/contract.ts",
+        "note": "A machine service, { on: \"host\" }: one method that server.ts calls with a machine id first."
+      }
+    ],
+    "rules": [
+      "backend-full-trust",
+      "host-limits",
+      "host-no-private-imports"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "`bb plugin services` lists your service with its members and provider, and `bb plugin call <service> <member>` returns a value",
+      "Another plugin that imports the contract and lists it in inject calls it on ctx, and waits while your plugin is not running",
+      "After a write you call refresh for the state that changed, and components that observe it draw the new value",
+      "When two plugins provide the same contract, `bb plugin use <service> <plugin-id>` chooses between them",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-shared-services",
+    "mockupHash": "headless,surface=shared-services"
+  },
+  "app-entry": {
+    "kind": "surface",
+    "id": "app-entry",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "export default definePlugin({ inject: [Shell], apply(ctx) { ctx.shell.navPanel.add({ id, title, icon, path, component }) } }) from \"@get-bb/plugin/app\"",
+    "propsType": "AppContext",
+    "slotKind": null,
+    "stability": "preview",
+    "firstParty": [
+      {
+        "name": "Git",
+        "id": "bb--git"
+      },
+      {
+        "name": "GitHub PR Status",
+        "id": "bb--github-pr-status"
+      },
+      {
+        "name": "Keep Awake",
+        "id": "keep-awake"
+      },
+      {
+        "name": "Tasks",
+        "id": "tasks"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "tasks",
+        "file": "plugins/tasks/app.tsx",
+        "note": "A page with a badge, two side panel tabs, a page-only command and a message directive, plus an app service other plugins can call."
+      },
+      {
+        "plugin": "keep-awake",
+        "file": "plugins/keep-awake/app.tsx",
+        "note": "One settings section that observes a model built on the plugin's own service."
+      }
+    ],
+    "rules": [
+      "css-scope",
+      "icons-hugeicons",
+      "crash-boundary",
+      "split-instances"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Your page, tab or settings section appears from ctx.shell, and thread UI from ctx.threadsView",
+      "useObserve(useService(Notes).list()) draws loading, ready and error states, and draws again when the server entry refreshes that state",
+      "A useMutation with an optimistic update shows the new value at once and rolls back when the call fails",
+      "An Outlet for your own slot draws what another plugin adds to it",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-app-entry",
+    "mockupHash": "headless,surface=app-entry"
+  },
   "thread-row-metadata": {
     "kind": "surface",
     "id": "thread-row-metadata",
@@ -2956,12 +3429,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--github-pr-status",
         "file": "plugins/github-pr-status/app.tsx",
-        "note": "Registers the pull-request badge with a useData hook that reads every listed thread's environment in one experimental_useRpcKeyedQuery."
+        "note": "Registers the pull request badge with a useData hook that reads the pull requests of all listed threads in one keyed read."
       },
       {
         "plugin": "thread-list",
         "file": "plugins/thread-list/app/rows/ThreadRow.tsx",
-        "note": "bb's own sidebar row drawing experimental_ThreadRowMetadata under the title, the same call a plugin-built list makes."
+        "note": "bb's own sidebar row drawing ThreadRowMetadata under the title, the same call a plugin-built list makes."
       }
     ],
     "rules": [
@@ -2974,7 +3447,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "With the threadRowMetadata experiment on and Organize → Rows → Metadata turned on, your item shows on the line under the title of the rows it applies to",
+      "With Organize → Rows → Metadata turned on, your item shows on the line under the title of the rows it applies to",
       "useData loads every thread it receives in one batched request, and rows keep their height as they scroll into view",
       "Rows your component renders null for stay on one line",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
@@ -3006,7 +3479,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "push-notifications",
         "file": "plugins/push-notifications/notificationsAction.ts",
-        "note": "A choice list (notification level) backed by one keyed RPC query over useData's threadIds, with a bulk item for selections."
+        "note": "A choice list for the notification level, backed by one keyed read over useData's threadIds, with a bulk item for selections."
       },
       {
         "plugin": "thread-list",
@@ -3033,12 +3506,48 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "guideAnchor": "surface-thread-actions",
     "mockupHash": "shell,surface=thread-actions"
   },
+  "thread-header-row": {
+    "kind": "surface",
+    "id": "thread-header-row",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadHeaderRow({ id, order?, component })",
+    "propsType": "ExperimentalThreadHeaderRowProps",
+    "slotKind": "additive",
+    "stability": "experimental",
+    "firstParty": [],
+    "reference": [
+      {
+        "plugin": "conductor",
+        "file": "plugins/conductor/app.tsx",
+        "note": "Adds a row of tabs, one per thread that shares the workspace."
+      }
+    ],
+    "rules": [
+      "split-instances",
+      "frontend-no-network",
+      "css-scope",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Your row spans the pane under the thread header and above the timeline, sorted by order with other plugins' rows",
+      "Returning null takes no space, and with a split layout each pane's row shows its own thread",
+      "A crash removes only your row for that thread",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-thread-header-row",
+    "mockupHash": "shell,surface=thread-header-row"
+  },
   "thread-context-card": {
     "kind": "surface",
     "id": "thread-context-card",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_threadContextCardRow({ id, group, order?, component }) · app.slots.experimental_threadContextCardSection({ id, title, group, order?, component })",
+    "registration": "app.slots.experimental_threadContextItem({ id, title, group, order?, banner?, card? }) · app.slots.experimental_threadContextCardRow({ id, group, order?, component }) · app.slots.experimental_threadContextCardSection({ id, group, order?, component })",
     "propsType": "ExperimentalThreadContextCardProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -3056,12 +3565,12 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--git",
         "file": "plugins/git/ui/context-card/GitChangesContextCardRow.tsx",
-        "note": "A changes row drawn with experimental_ThreadContextCardRow: a trailing count and an onClick that opens the Diff tab."
+        "note": "The changes row, drawn with ThreadContextCardRow: line counts as the trailing part and an onClick that opens the Diff tab. plugins/git/app.tsx registers it as the card part of a context item."
       },
       {
         "plugin": "bb--github-pr-status",
         "file": "plugins/github-pr-status/app.tsx",
-        "note": "Registers the same pull request as a context segment, a context card row and an Info tab row, all in the pullRequest group."
+        "note": "Registers the pull request as one context item with a banner part and a card part, and again as an Info tab row in the same group."
       }
     ],
     "rules": [
@@ -3077,11 +3586,55 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "In a pane wide enough for the card, your row sits among bb's rows in its group and order, drawn with experimental_ThreadContextCardRow",
       "In a narrower pane the same row appears in the popover the header button opens",
       "Returning null for a thread leaves no gap in the card, and with a split layout each pane's card shows its own thread",
+      "With experimental_threadContextItem, a pane shows either the banner part above the composer or the card part, never both",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
     "guideAnchor": "surface-thread-context-card",
     "mockupHash": "shell,surface=thread-context-card"
+  },
+  "thread-rail": {
+    "kind": "surface",
+    "id": "thread-rail",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadRailOutline({ id, component }) · app.slots.experimental_threadRail({ id, order?, component })",
+    "propsType": "ExperimentalThreadRailOutlineProps · ExperimentalThreadRailProps",
+    "slotKind": "exclusive",
+    "stability": "experimental",
+    "firstParty": [],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/thread-outline.tsx",
+        "note": "bb's own outline: experimental_threadRailOutline with a component loaded through experimental_lazy."
+      },
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/components/ThreadOutline.tsx",
+        "note": "The outline component: reads the conversation outline and the messages in view, and jumps to a message on click."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "split-instances",
+      "frontend-no-network",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Settings → Appearance → Thread outline lists your plugin, and picking it draws your outline beside the conversation",
+      "Marks follow the messages in view, and clicking one calls navigate.toThread with its messageSeq to reveal it in place",
+      "A crash shows bb's own outline",
+      "Your rail item stacks under the outline in its order, and a crash removes only that item",
+      "While the pane is too narrow for the rail your component stays mounted with visible false, and it stops its reads",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "surface-thread-rail",
+    "mockupHash": "shell,surface=thread-rail"
   },
   "code-fence-renderers": {
     "kind": "surface",
@@ -3090,14 +3643,14 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "manifestEntry": "bb.app",
     "registration": "app.slots.experimental_codeFenceRenderer({ id, languages, component })",
     "propsType": "ExperimentalCodeFenceRendererProps",
-    "slotKind": "replacement",
+    "slotKind": "exclusive",
     "stability": "experimental",
     "firstParty": [],
     "reference": [
       {
         "plugin": "inline-vis",
         "file": "plugins/inline-vis/app.tsx",
-        "note": "Claims the inline-vis language, shows a placeholder while the fence streams, and renders Original for an unclosed or empty fence."
+        "note": "InlineVisFence claims the inline-vis language, shows a status line while the fence streams, renders Original for an unclosed or empty fence, and has a Show source button."
       }
     ],
     "rules": [
@@ -3114,6 +3667,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "An assistant reply with a fence in your language renders your component, and the same instance keeps its state from the first streamed line to the end of the reply",
       "A fence that is still streaming, cut off (status \"unclosed\") or unparseable renders a placeholder or Original instead of throwing",
       "The same fence in a user message or a file preview still renders as bb's code block",
+      "When another plugin claims the same language, Settings → Appearance lets the user pick which one renders it",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -3130,7 +3684,13 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "slotKind": "additive",
     "stability": "experimental",
     "firstParty": [],
-    "reference": [],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/message-time.tsx",
+        "note": "bb's own message time: an actionRow registration that returns null on touch screens."
+      }
+    ],
     "rules": [
       "metadata-realized-only",
       "frontend-no-network",
@@ -3172,7 +3732,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "Three rows in the git group and two sections in the changes group, using bb's group tables and orders 10, 20, 30."
+        "note": "Three rows in the git group, two sections in the changes group and a worktrees section in the related group, ordered in tens."
       },
       {
         "plugin": "automations",
@@ -3218,7 +3778,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       {
         "plugin": "bb--composer",
         "file": "plugins/composer/app.tsx",
-        "note": "bb's own composer, built on this slot: reads input from experimental_useComposerRenderer and hands it to the prompt box."
+        "note": "bb's own composer, built on this slot: reads its input from the composer renderer hook and hands it to the prompt box."
       },
       {
         "plugin": "bb--composer",
@@ -3240,6 +3800,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
       "Settings → Appearance → Composer lists your composer, and selecting it draws your box in a thread, on the New thread screen and in queued and sent message editors",
       "Enter, @-mentions, slash commands and attachments go through the host: input.submission runs send, queue or steer, and the message arrives with its mentions",
       "Other plugins' inline actions, + and send menu items and popups still appear inside your box, and bb's keyboard shortcuts work while the editor has focus",
+      "Your box renders input.destination when bb passes one, and if it crashes bb shows the bundled composer with the same draft",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [],
@@ -3309,7 +3870,7 @@ export const SURFACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.
     "surfaces": [],
     "guideAnchor": "surface-provider-bridges",
     "mockupHash": "headless,surface=provider-bridges"
-  },
+  }
 });
 
 /** Keyed by the `app.slots.*` or builder member name. */
@@ -3385,12 +3946,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "connect",
         "file": "plugins/connect/app.tsx",
-        "note": "Renders remote-access controls under the generated settings form."
+        "note": "Registers remote access on the plugin's settings page and a pairing section on the Mobile page. Both load their code lazily."
       },
       {
         "plugin": "keep-awake",
         "file": "plugins/keep-awake/app.tsx",
-        "note": "Renders per-host toggles backed by its own RPC."
+        "note": "Renders a switch and a machine picker backed by a service the plugin's server entry provides."
       }
     ],
     "rules": [
@@ -3475,7 +4036,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Adds a navigation rail destination that opens a page your plugin renders where threads normally appear. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.navPanel({ id, title, icon, path, component, experimental_sidebar?, experimental_usePageTitle?, experimental_useBadge?, headerContent? })",
+    "registration": "app.slots.navPanel({ id, title, icon, path, component, experimental_sidebar?, experimental_usePageTitle?, experimental_useBadge?, experimental_headerTitle?, experimental_hideFromNavigation?, headerContent? })",
     "propsType": "PluginNavPanelProps",
     "slotKind": "additive",
     "stability": "stable",
@@ -3505,13 +4066,17 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "name": "Tasks",
         "id": "tasks"
+      },
+      {
+        "name": "Skills",
+        "id": "bb--skills"
       }
     ],
     "reference": [
       {
         "plugin": "tasks",
         "file": "plugins/tasks/app.tsx",
-        "note": "Registers a nav panel with an experimental_useBadge hook, plus a fixed navigation-page tab and a thread action tab through experimental_tab."
+        "note": "Adds a navigation panel with a useBadge hook, plus a fixed navigation tab for that page and a thread action tab."
       },
       {
         "plugin": "github",
@@ -3601,13 +4166,29 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "name": "Secrets",
         "id": "secrets"
+      },
+      {
+        "name": "Claude Code provider",
+        "id": "provider-claude-code"
+      },
+      {
+        "name": "Codex provider",
+        "id": "provider-codex"
+      },
+      {
+        "name": "Pi provider",
+        "id": "provider-pi"
+      },
+      {
+        "name": "MCP connections [Early access]",
+        "id": "bb--mcp-gateway"
       }
     ],
     "reference": [
       {
         "plugin": "ask-user-question",
         "file": "plugins/ask-user-question/src/server.ts",
-        "note": "Requests a multiple-choice answer from the backend and renders it with the paired slot."
+        "note": "The tool asks a multiple-choice question with interactions.request and waits for the answer. The plugin's app entry renders the form."
       },
       {
         "plugin": "secrets",
@@ -3625,7 +4206,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "While the interaction is pending your form replaces the composer and submit / cancel resolve the backend promise",
+      "While the interaction is pending your form replaces the composer, and submit or cancel resolves the backend promise. The form also works from a parent thread's Active child threads card",
       "Every cancellation reason is handled: user, request-aborted, thread-stopped, thread-deleted, plugin-disposed, server-restarted, timeout",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -3642,7 +4223,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Adds a host-rendered icon item to the bottom of bb's sidebar. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.experimental_sidebarFooter.register({ kind: \"action\" | \"disclosure\", id, label, icon, onActivate | component })",
+    "registration": "app.experimental_sidebarFooter.register({ kind: \"action\", id, label, icon, onActivate } | { kind: \"disclosure\", id, label, icon, component })",
     "propsType": "ExperimentalSidebarFooterDisclosureProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -3660,13 +4241,17 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "name": "Provider usage",
         "id": "bb--provider-usage"
+      },
+      {
+        "name": "Server switcher",
+        "id": "bb--server-switcher"
       }
     ],
     "reference": [
       {
         "plugin": "bb--provider-usage",
         "file": "plugins/provider-usage/app.tsx",
-        "note": "Registers a sidebar-footer disclosure next to a settings section and a content script."
+        "note": "Adds a footer disclosure beside a settings section, and keeps its data fresh from ctx.effect."
       }
     ],
     "rules": [
@@ -3679,7 +4264,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Your item appears in the sidebar footer strip between Settings and the bug-report icon",
+      "Your item appears in the sidebar footer, before Report a bug by default, and the user can reorder or hide it",
       "A disclosure opens above the footer row and closes when another plugin's disclosure opens",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -3779,7 +4364,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "replacement-lab-alpha",
         "file": "examples/plugins/replacement-lab-alpha/app.tsx",
-        "note": "Shows the deliberate crash path and how two plugins contend for the same area."
+        "note": "A small replacement list with a Crash button that shows what bb does when it throws. Install it with replacement-lab-beta to see two plugins contend for the same slot."
       }
     ],
     "rules": [
@@ -3792,8 +4377,9 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Settings → Appearance → Sidebar lets the user pin your list, and the sidebar scroll area renders it",
+      "Settings → Appearance → Sidebar thread list lets the user pick your list, and the sidebar scroll area renders it",
       "Rows carry data-sidebar-thread-shortcut-target and data-sidebar-thread-id so thread.next / thread.previous keep working",
+      "When your list crashes, bb shows its bundled list in its place with a Reload action",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -3830,7 +4416,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "agent-annotations",
         "file": "plugins/agent-annotations/app.tsx",
-        "note": "Adds a control beside the address bar and drives the page through experimental_page.evaluate / onMessage."
+        "note": "Adds an Annotate button beside the address bar, drives the page with page.evaluate and page.onMessage, and disables itself when the page is null."
       }
     ],
     "rules": [
@@ -3860,7 +4446,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Registers a viewer for the file types you name, so bb opens those files there instead of its built-in preview. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.fileOpener({ id, title, extensions, component })",
+    "registration": "app.slots.fileOpener({ id, title, extensions, experimental_filenames?, component })",
     "propsType": "PluginFileOpenerProps",
     "slotKind": "replacement",
     "stability": "stable",
@@ -3888,7 +4474,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "monaco-editor",
         "file": "plugins/monaco-editor/app.tsx",
-        "note": "Full editor, and the reference consumer of experimental_lineRange revealed by object identity."
+        "note": "A full editor that claims file extensions and whole file names, and adds one command per editor action."
+      },
+      {
+        "plugin": "replacement-lab-alpha",
+        "file": "examples/plugins/replacement-lab-alpha/app.tsx",
+        "note": "Claims md and mdx, and has a checkbox that renders Original inside its own viewer."
       }
     ],
     "rules": [
@@ -3901,7 +4492,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Opening a file with one of your extensions renders your viewer in the file tab",
-      "Settings → File openers lets the user pin another opener and yours steps aside",
+      "Settings → Files → File openers lets the user pick another opener for an extension or file name, and yours steps aside",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -3917,7 +4508,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Replaces bb's source-code or diff renderer everywhere that kind of content appears. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_sourceCodeRenderer({ id, title, description, component })",
+    "registration": "app.slots.experimental_sourceCodeRenderer({ id, title, description?, component })",
     "propsType": "PluginSourceCodeRendererProps",
     "slotKind": "exclusive",
     "stability": "experimental",
@@ -3956,7 +4547,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Replaces bb's source-code or diff renderer everywhere that kind of content appears. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_diffRenderer({ id, title, description, component })",
+    "registration": "app.slots.experimental_diffRenderer({ id, title, description?, component })",
     "propsType": "PluginDiffRendererProps",
     "slotKind": "exclusive",
     "stability": "experimental",
@@ -4024,12 +4615,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "inline-vis",
         "file": "plugins/inline-vis/app.tsx",
-        "note": "Smallest directive plugin: renders workspace or thread-storage HTML and Markdown inline in assistant messages."
+        "note": "Renders workspace or thread-storage HTML and Markdown inline in assistant messages. The same entry also registers a file opener and a code fence renderer."
       },
       {
         "plugin": "workflows",
         "file": "plugins/workflows/src/app.tsx",
-        "note": "Emits a ::workflow-preview directive from a tool result and renders it."
+        "note": "Renders ::workflow-preview. The run tool in src/server.ts returns the directive text as previewDirective for the agent to put in its reply."
       }
     ],
     "rules": [
@@ -4043,6 +4634,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "An assistant message containing ::<your-id>{…} renders your component instead of the literal text",
       "Malformed attributes fall back to the original source text rather than throwing",
+      "When another plugin claims the same directive name, bb shows a plugin picker with the source text until the user picks one",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4058,8 +4650,8 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Adds an action to individual messages in a thread. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.messageAction({ id, title, icon?, run })",
-    "propsType": "PluginMessageActionContext",
+    "registration": "app.slots.messageAction({ id, title, icon?, run } | { id, title, icon?, experimental_item?, experimental_selectionItem?, experimental_useData?, experimental_surfaces?, experimental_placement?, experimental_group?, experimental_order? })",
+    "propsType": "PluginMessageActionContext · ExperimentalMessageActionItemInput",
     "slotKind": "additive",
     "stability": "stable",
     "symbols": [
@@ -4075,7 +4667,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/app.tsx",
-        "note": "Opens a side-chat panel from the message action, passing message.sourceSeqEnd as the fork anchor."
+        "note": "Uses the item form: item for messages and selectionItem for selected text, limited to the thread view through surfaces. Both open a side chat about that message."
+      },
+      {
+        "plugin": "thread-chat-demo",
+        "file": "examples/plugins/thread-chat-demo/app.tsx",
+        "note": "The run form: one messageAction that opens a panel tab for the message."
       }
     ],
     "rules": [
@@ -4087,8 +4684,8 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Your entry appears last in the hover action row under user and assistant messages",
-      "Invoking it from the assistant text-selection menu passes selectedText",
+      "Your action shows as an icon button in the action row of the messages it applies to, or only in the overflow menu with experimental_placement \"menu\"",
+      "Selecting text in an assistant message offers your action too: run receives selectedText, and the item form uses experimental_selectionItem",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4104,7 +4701,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Registers a command with app.commands.register and adds a row under Plugins in bb's quick command palette. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.commands.register({ id, title, defaultShortcut?, isAvailable?, run })",
+    "registration": "app.commands.register({ id, title, defaultShortcut?, experimental_keyScope?, isAvailable?, run })",
     "propsType": "PluginCommandContext",
     "slotKind": "additive",
     "stability": "stable",
@@ -4123,6 +4720,10 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "name": "Git",
         "id": "bb--git"
+      },
+      {
+        "name": "Tasks",
+        "id": "tasks"
       }
     ],
     "reference": [
@@ -4134,7 +4735,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "Toggle diff: a Mod+D defaultShortcut, isAvailable on threadId, and run toggling a fixed tab through context.experimental_panel."
+        "note": "Toggle diff: a Mod+D defaultShortcut, isAvailable on threadId, and run toggling a fixed tab through context.panel."
+      },
+      {
+        "plugin": "tasks",
+        "file": "plugins/tasks/app.tsx",
+        "note": "New task: a bare \"c\" shortcut that works only on the plugin's own page, through keyScope \"pluginPage\"."
       }
     ],
     "rules": [
@@ -4182,12 +4788,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
-        "note": "Builds one declaration per ACP agent from its agent definition."
-      },
-      {
-        "plugin": "echo-provider",
-        "file": "examples/plugins/echo-provider/src/provider-bridge.ts",
-        "note": "Smallest complete bridge: handshake, a session start and the minimal turn loop."
+        "note": "Declares each ACP agent's name and icon. A React mark registered for the same provider id replaces that icon."
       }
     ],
     "rules": [
@@ -4216,7 +4817,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Renders the expanded content of plugin-owned timeline entries while bb keeps each entry's header and controls. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_timelineRenderer({ kind, component })",
+    "registration": "app.slots.experimental_timelineRenderer({ kind, ownsTool?, component })",
     "propsType": "PluginTimelineRendererProps",
     "slotKind": "replacement",
     "stability": "experimental",
@@ -4224,8 +4825,19 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "PluginTimelineRendererRegistration",
       "PluginTimelineRendererProps"
     ],
-    "firstParty": [],
-    "reference": [],
+    "firstParty": [
+      {
+        "name": "MCP connections [Early access]",
+        "id": "bb--mcp-gateway"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--mcp-gateway",
+        "file": "plugins/mcp-gateway/app.tsx",
+        "note": "Registers kind \"tool\" with ownsTool, so the rows of its own agent tools render its component in any provider's thread."
+      }
+    ],
     "rules": [
       "timeline-kind-ownership",
       "replacement-original",
@@ -4236,7 +4848,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "Rows whose kind is \"<plugin-id>/<name>\" (or \"tool\" for your own provider) render your body while bb keeps the row header",
+      "Rows whose kind is \"<plugin-id>/<name>\", \"tool\" rows of your own provider, or with ownsTool the rows of your own agent tools in any thread, render your body while bb keeps the row header",
       "Removing the renderer falls back to the declarative base rendering instead of a blank row",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -4279,14 +4891,14 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     ],
     "reference": [
       {
-        "plugin": "environment-personal-workspace",
-        "file": "plugins/environment-personal-workspace/server.ts",
-        "note": "Tiniest provider: requires projectless, one host call to create and one to remove."
+        "plugin": "environment-project-checkout",
+        "file": "plugins/environment-project-checkout/app.tsx",
+        "note": "Registers the inputs control for the Project checkout provider."
       },
       {
         "plugin": "environment-git-worktree",
-        "file": "plugins/environment-git-worktree/server.ts",
-        "note": "Per-attempt path keys, existing-path adoption and experimental_claimPath."
+        "file": "plugins/environment-git-worktree/app.tsx",
+        "note": "Registers the Worktree inputs control beside a settings section for warm worktrees."
       }
     ],
     "rules": [
@@ -4338,8 +4950,8 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "reference": [
       {
         "plugin": "environment-modal-sandbox",
-        "file": "plugins/environment-modal-sandbox/providers/register.ts",
-        "note": "The only first-party machine provider: create → checkpoint → bootstrap, plus suspend / resume / reconcileCleanup."
+        "file": "plugins/environment-modal-sandbox/app.tsx",
+        "note": "Registers the inputs control for the Modal sandbox machine provider."
       }
     ],
     "rules": [
@@ -4392,12 +5004,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "drafts",
         "file": "plugins/drafts/app.tsx",
-        "note": "Whole plugin: a send-menu row that submits with experimental_data and a dispatch hook that keeps it queued."
+        "note": "Adds a send-menu row that submits the draft with plugin data. The dispatch hook in server.ts keeps that message queued."
       },
       {
         "plugin": "scheduled-send",
         "file": "plugins/scheduled-send/app.tsx",
-        "note": "Adds a send-menu row that schedules the draft with sendAt."
+        "note": "Adds a send-menu row that opens a time picker and submits the draft with sendAt."
       }
     ],
     "rules": [
@@ -4439,12 +5051,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "PluginContentScriptRegistration",
       "PluginContentScriptContext"
     ],
-    "firstParty": [
-      {
-        "name": "Provider usage",
-        "id": "bb--provider-usage"
-      }
-    ],
+    "firstParty": [],
     "reference": [
       {
         "plugin": "content-script-example",
@@ -4531,7 +5138,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "summary": "Add a tab to the side panel next to a thread. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context, availability, useVisible?, component, run?, params?, experimental_target? })",
+    "registration": "app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context: { kind: \"thread\" } | { kind: \"nav-panel\", panelId } | { kind: \"panel\" }, availability: \"fixed\" | \"action\", useVisible?, component, run?, params?, launcher?, usePresentation?, onClose?, experimental_target? })",
     "propsType": "ExperimentalThreadTabProps | PluginNavPanelProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -4574,12 +5181,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "Registers the Diff tab as a thread fixed tab with useVisible and experimental_target, and toggles it from a command through ctx.experimental_panel."
+        "note": "The Diff tab: a fixed thread tab with useVisible and a target, toggled by a Mod+D command through context.panel."
       },
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/app.tsx",
-        "note": "Registers a thread action tab with layout \"flush\" whose run opens the side chat through context.experimental_panel."
+        "note": "A thread action tab with layout \"flush\" whose run opens a side chat through context.panel. Its message action opens the same tab."
       },
       {
         "plugin": "tasks",
@@ -4614,7 +5221,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "kind": "slot",
     "id": "experimental_threadContextSegment",
     "title": "app.slots.experimental_threadContextSegment",
-    "summary": "Adds a segment to the context row above an open thread's composer, with optional details below it. bb's parent-thread segment and the Git plugin's changed files use the same slot. With this, a plugin can:",
+    "summary": "Adds a segment to the context row above an open thread's composer, with optional details below it. bb's parent thread and the Git plugin's changed files draw the same parts through `experimental_threadContextItem`. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
     "registration": "app.slots.experimental_threadContextSegment({ id, title, group, order?, summary, action?, details?, useVisible? })",
@@ -4630,26 +5237,17 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "experimental_THREAD_CONTEXT_SEGMENT_GROUPS",
       "ExperimentalThreadEnvironment"
     ],
-    "firstParty": [
-      {
-        "name": "Git",
-        "id": "bb--git"
-      },
-      {
-        "name": "GitHub PR Status",
-        "id": "bb--github-pr-status"
-      }
-    ],
+    "firstParty": [],
     "reference": [
       {
         "plugin": "bb--git",
         "file": "plugins/git/ui/segment/ChangedFilesSegment.tsx",
-        "note": "The changed-files segment: summary, action and details parts plus a useVisible hook, registered in plugins/git/app.tsx under experimental_THREAD_CONTEXT_SEGMENT_GROUPS.git."
+        "note": "The changed-files summary, action and details with their useVisible hook. plugins/git/app.tsx registers them as the banner part of a context item, which has the same shape."
       },
       {
         "plugin": "bb--github-pr-status",
         "file": "plugins/github-pr-status/ui/PullRequestContextSegment.tsx",
-        "note": "The pull request segment with a summary and an action, in its own \"2_pullRequest\" group."
+        "note": "The pull request summary and action, registered as the banner part of a context item in the pull request group."
       }
     ],
     "rules": [
@@ -4665,6 +5263,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "Your summary renders in the context row above an open thread's composer, sorted by group then order among bb's own segments",
       "details shows content only while isExpanded, and expanding your segment collapses the one that was open",
       "useVisible returning false hides the segment and leaves it out of every segment's `segments` prop",
+      "The segment shows in every pane. To show the same thing in the thread context card, register an experimental_threadContextItem instead",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4701,7 +5300,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "bb--github-pr-status",
         "file": "plugins/github-pr-status/ui/PullRequestRowMetadata.tsx",
-        "note": "usePullRequestRows loads every listed thread in one experimental_useRpcKeyedQuery; PullRequestRowMetadata is a pure render of the thread and data."
+        "note": "usePullRequestRows loads every listed thread in one keyed read, and PullRequestRowMetadata only renders the thread and data it is given."
       }
     ],
     "rules": [
@@ -4714,7 +5313,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "With the `threadRowMetadata` experiment on and Organize → Rows → Metadata turned on, your item shows on the line under the thread title",
+      "With Organize → Rows → Metadata turned on, your item shows on the line under the thread title",
       "useData fetches all received threads in one batch, so rows that scroll into view already have their final height",
       "Rendering null for a thread shows nothing on that row, and a crash removes only your item for that row",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
@@ -4765,7 +5364,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "bb--git",
         "file": "plugins/git/app.tsx",
-        "note": "Registers branch, merge-base and git-status rows in the git row group and two sections in the changes section group, ordered with order."
+        "note": "Registers branch, merge-base and git-status rows in the git group, two sections in the changes group and a worktrees section in the related group."
       },
       {
         "plugin": "automations",
@@ -4798,10 +5397,10 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "kind": "slot",
     "id": "threadContextCard",
     "title": "app.slots.experimental_threadContextCardRow · experimental_threadContextCardSection",
-    "summary": "Add a row or a titled section to the context card of every thread pane. With this, a plugin can:",
+    "summary": "Add a row or a section to the context card of every thread pane. With this, a plugin can:",
     "entry": "app",
     "manifestEntry": "bb.app",
-    "registration": "app.slots.experimental_threadContextCardRow({ id, group, order?, component }) · app.slots.experimental_threadContextCardSection({ id, title, group, order?, component })",
+    "registration": "app.slots.experimental_threadContextCardRow({ id, group, order?, component }) · app.slots.experimental_threadContextCardSection({ id, group, order?, component })",
     "propsType": "ExperimentalThreadContextCardProps",
     "slotKind": "additive",
     "stability": "experimental",
@@ -4811,8 +5410,6 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "ExperimentalThreadContextCardRowRegistration",
       "ExperimentalThreadContextCardSectionRegistration",
       "ExperimentalThreadContextCardProps",
-      "experimental_useThreadContextKind",
-      "ExperimentalThreadContextKind",
       "experimental_ThreadContextCardRow",
       "ExperimentalThreadContextCardRowProps"
     ],
@@ -4830,12 +5427,12 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "bb--git",
         "file": "plugins/git/ui/context-card/GitChangesContextCardRow.tsx",
-        "note": "The changes row, registered in plugins/git/app.tsx under experimental_THREAD_INFO_ROW_GROUPS.git."
+        "note": "The changes row, drawn with ThreadContextCardRow: line counts as the trailing part and an onClick that opens the Diff tab. plugins/git/app.tsx registers it as the card part of a context item."
       },
       {
         "plugin": "bb--github-pr-status",
         "file": "plugins/github-pr-status/ui/PullRequestContextCardRow.tsx",
-        "note": "The pull request row, the card counterpart of its context segment and Info row."
+        "note": "The pull request row, registered as the card part of the same context item as its banner."
       }
     ],
     "rules": [
@@ -4849,9 +5446,9 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "In a pane whose thread context kind is `card`, your row renders in the card at the pane's upper-right among bb's rows, drawn with experimental_ThreadContextCardRow",
-      "A section shows its title and a divider above its rows, and is hidden while its component renders nothing",
-      "Panes whose thread context kind is `banner` mount none of your card components, and each split pane mounts its own instance",
+      "In a pane that shows the thread context card, your row renders among bb's rows, drawn with experimental_ThreadContextCardRow",
+      "A section renders one experimental_InfoSection with its label, folds when the user clicks the label, and shows nothing while its component returns null",
+      "Panes too narrow for the card show it only in the popover the header button opens, and each split pane mounts its own instance",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4926,7 +5523,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
       "Your action appears in the thread header's menu, the sidebar row's menu and right-click menu and the compact long-press drawer, in its group",
       "item returns null for threads it does not apply to, and a throw from useData or item drops only this registration",
-      "With placement \"header\" the action is a labelled button after the workspace's Open button and folds into the thread menu at compact width",
+      "With placement \"header\" the action is a labelled button after the folder's Open button and folds into the thread menu at compact width",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4981,6 +5578,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "Settings → Appearance → Composer lists your plugin, and picking it draws your box in a thread, on the New thread screen and in queued and sent message editors",
       "The component reads everything through experimental_useComposerRenderer() and useComposer(); the draft, uploads, history and submission stay bb's",
       "The banners, approval cards and queued messages above the box still render, and other plugins' composer actions and plus-menu rows still work inside it",
+      "Your box renders input.destination when bb passes one, and if it crashes bb shows the bundled composer with the same draft",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -4998,7 +5596,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "manifestEntry": "bb.app",
     "registration": "app.slots.experimental_codeFenceRenderer({ id, languages, component })",
     "propsType": "ExperimentalCodeFenceRendererProps",
-    "slotKind": "replacement",
+    "slotKind": "exclusive",
     "stability": "experimental",
     "symbols": [
       "ExperimentalCodeFenceRendererRegistration",
@@ -5015,7 +5613,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "inline-vis",
         "file": "plugins/inline-vis/app.tsx",
-        "note": "InlineVisFence claims the inline-vis language, shows a status line while streaming and renders Original for an unclosed or empty fence."
+        "note": "InlineVisFence claims the inline-vis language, shows a status line while the fence streams, renders Original for an unclosed or empty fence, and has a Show source button."
       }
     ],
     "rules": [
@@ -5031,6 +5629,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "A fence in an assistant reply whose info-string language you claimed renders your component, which keeps its state while the reply streams",
       "status \"streaming\", \"closed\" and \"unclosed\" are all handled, and a fence that does not parse renders Original",
       "Fences in user messages, file previews and plugin Markdown keep bb's code block",
+      "When another plugin claims the same language, Settings → Appearance lets the user pick which one renders it",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
@@ -5057,7 +5656,13 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       "ExperimentalMessageMetadataPlacement"
     ],
     "firstParty": [],
-    "reference": [],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/message-time.tsx",
+        "note": "bb's own message time: an actionRow registration that returns null on touch screens."
+      }
+    ],
     "rules": [
       "message-reference",
       "frontend-no-network",
@@ -5103,7 +5708,7 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
       {
         "plugin": "connect",
         "file": "plugins/connect/app.tsx",
-        "note": "The only caller: registers the remote-access row that core's onboarding Devices step renders through PluginSetupGuideSections."
+        "note": "The only caller: registers the remote-access row of the first-run setup guide."
       }
     ],
     "rules": [
@@ -5119,6 +5724,323 @@ export const SLOT_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object.fre
     "guideAnchor": "slot-internal_DO_NOT_USE_setupGuideSection",
     "mockupHash": null
   },
+  "experimental_threadHeaderRow": {
+    "kind": "slot",
+    "id": "experimental_threadHeaderRow",
+    "title": "app.slots.experimental_threadHeaderRow",
+    "summary": "Adds a full-width row under the header of every thread pane, above the timeline. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadHeaderRow({ id, order?, component })",
+    "propsType": "ExperimentalThreadHeaderRowProps",
+    "slotKind": "additive",
+    "stability": "experimental",
+    "symbols": [
+      "PluginAppSlots.experimental_threadHeaderRow",
+      "ExperimentalThreadHeaderRowRegistration",
+      "ExperimentalThreadHeaderRowProps"
+    ],
+    "firstParty": [
+      {
+        "name": "Conductor layout",
+        "id": "conductor"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "conductor",
+        "file": "plugins/conductor/app.tsx",
+        "note": "Adds a row of tabs, one per thread that shares the workspace."
+      }
+    ],
+    "rules": [
+      "split-instances",
+      "frontend-no-network",
+      "css-scope",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Your row spans the pane under the thread header and above the timeline, sorted by order with other plugins' rows",
+      "Returning null takes no space, and with a split layout each pane's row shows its own thread",
+      "A crash removes only your row for that thread",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "thread-header-row"
+    ],
+    "guideAnchor": "slot-experimental_threadHeaderRow",
+    "mockupHash": "shell,surface=thread-header-row"
+  },
+  "experimental_threadHeaderTitle": {
+    "kind": "slot",
+    "id": "experimental_threadHeaderTitle",
+    "title": "app.slots.experimental_threadHeaderTitle",
+    "summary": "Replaces the thread title text in the header of every thread pane. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadHeaderTitle({ id, component })",
+    "propsType": "ExperimentalThreadHeaderTitleProps",
+    "slotKind": "exclusive",
+    "stability": "experimental",
+    "symbols": [
+      "PluginAppSlots.experimental_threadHeaderTitle",
+      "ExperimentalThreadHeaderTitleRegistration",
+      "ExperimentalThreadHeaderTitleProps"
+    ],
+    "firstParty": [
+      {
+        "name": "Conductor layout",
+        "id": "conductor"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "conductor",
+        "file": "plugins/conductor/app.tsx",
+        "note": "Replaces the title with a breadcrumb of the project and the workspace, beside a header row that shows the threads as tabs."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "split-instances",
+      "frontend-no-network",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Settings → Appearance → Thread header title lists your plugin, and picking it draws your component where the thread title was in every pane",
+      "The thread menu, header buttons and pane controls stay in place, and renaming the thread still shows bb's rename field",
+      "A crash shows bb's own title for that thread",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "thread-header-title"
+    ],
+    "guideAnchor": "slot-experimental_threadHeaderTitle",
+    "mockupHash": "shell,surface=thread-header-title"
+  },
+  "experimental_threadRailOutline": {
+    "kind": "slot",
+    "id": "experimental_threadRailOutline",
+    "title": "app.slots.experimental_threadRailOutline",
+    "summary": "Replaces bb's thread outline at the top of the rail beside a conversation. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadRailOutline({ id, component })",
+    "propsType": "ExperimentalThreadRailOutlineProps",
+    "slotKind": "exclusive",
+    "stability": "experimental",
+    "symbols": [
+      "PluginAppSlots.experimental_threadRailOutline",
+      "ExperimentalThreadRailOutlineRegistration",
+      "ExperimentalThreadRailOutlineProps",
+      "experimental_useConversationOutline",
+      "experimental_useTimelineViewport"
+    ],
+    "firstParty": [],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/thread-outline.tsx",
+        "note": "bb's own outline: experimental_threadRailOutline with a component loaded through experimental_lazy."
+      },
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/components/ThreadOutline.tsx",
+        "note": "The outline component: reads the conversation outline and the messages in view, and jumps to a message on click."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "split-instances",
+      "frontend-no-network",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Settings → Appearance → Thread outline lists your plugin, and picking it draws your outline beside the conversation",
+      "Marks follow the messages in view, and clicking one calls navigate.toThread with its messageSeq to reveal it in place",
+      "A crash shows bb's own outline",
+      "While the pane is too narrow for the rail your component stays mounted with visible false, and it stops its reads",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "thread-rail"
+    ],
+    "guideAnchor": "slot-experimental_threadRailOutline",
+    "mockupHash": "shell,surface=thread-rail"
+  },
+  "experimental_threadRail": {
+    "kind": "slot",
+    "id": "experimental_threadRail",
+    "title": "app.slots.experimental_threadRail",
+    "summary": "Adds an item to the rail beside a conversation, under the outline. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadRail({ id, order?, component })",
+    "propsType": "ExperimentalThreadRailProps",
+    "slotKind": "additive",
+    "stability": "experimental",
+    "symbols": [
+      "PluginAppSlots.experimental_threadRail",
+      "ExperimentalThreadRailRegistration",
+      "ExperimentalThreadRailProps",
+      "experimental_useTimelineViewport"
+    ],
+    "firstParty": [],
+    "reference": [],
+    "rules": [
+      "split-instances",
+      "frontend-no-network",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Your rail item stacks under the outline in its order, and a crash removes only that item",
+      "While the pane is too narrow for the rail your component stays mounted with visible false, and it stops its reads",
+      "With a split layout each pane's rail shows its own thread",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "thread-rail"
+    ],
+    "guideAnchor": "slot-experimental_threadRail",
+    "mockupHash": "shell,surface=thread-rail"
+  },
+  "experimental_threadContextItem": {
+    "kind": "slot",
+    "id": "experimental_threadContextItem",
+    "title": "app.slots.experimental_threadContextItem",
+    "summary": "Adds one piece of thread context and lets bb place it in the row above the composer or in the thread context card. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_threadContextItem({ id, title, group, order?, banner?: { summary, action?, details?, useVisible? }, card?: { row } | { section } })",
+    "propsType": "ExperimentalThreadContextSegmentProps · ExperimentalThreadContextCardProps",
+    "slotKind": "additive",
+    "stability": "experimental",
+    "symbols": [
+      "PluginAppSlots.experimental_threadContextItem",
+      "ExperimentalThreadContextItemRegistration",
+      "ExperimentalThreadContextItemBanner",
+      "ExperimentalThreadContextItemCard",
+      "ExperimentalThreadContextSegmentProps",
+      "ExperimentalThreadContextCardProps"
+    ],
+    "firstParty": [
+      {
+        "name": "Git",
+        "id": "bb--git"
+      },
+      {
+        "name": "GitHub PR Status",
+        "id": "bb--github-pr-status"
+      },
+      {
+        "name": "MCP connections [Early access]",
+        "id": "bb--mcp-gateway"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--core",
+        "file": "apps/app/src/core-contributions/parent-thread.tsx",
+        "note": "bb's parent thread: one item with a banner part and a card row."
+      },
+      {
+        "plugin": "bb--git",
+        "file": "plugins/git/app.tsx",
+        "note": "Changed files as an item with a banner and a card row, and worktrees as an item with only a card section."
+      }
+    ],
+    "rules": [
+      "split-instances",
+      "frontend-no-network",
+      "icons-hugeicons",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "In a pane wide enough for the thread context card, your card part shows in the card and the banner part does not repeat it",
+      "In a narrow pane, on a phone or inside a panel, your banner part shows in the context row above the composer",
+      "An item without a card part keeps its banner in both kinds of pane, and one component's crash leaves the rest working",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "thread-context-card",
+      "composer-banners"
+    ],
+    "guideAnchor": "slot-experimental_threadContextItem",
+    "mockupHash": "shell,surface=thread-context-card"
+  },
+  "experimental_terminalRenderer": {
+    "kind": "slot",
+    "id": "experimental_terminalRenderer",
+    "title": "app.slots.experimental_terminalRenderer",
+    "summary": "Draws the inside of a terminal: its text, cursor, selection and search. With this, a plugin can:",
+    "entry": "app",
+    "manifestEntry": "bb.app",
+    "registration": "app.slots.experimental_terminalRenderer({ id, title, description?, component, preload? })",
+    "propsType": "ExperimentalTerminalRendererProps",
+    "slotKind": "exclusive",
+    "stability": "experimental",
+    "symbols": [
+      "ExperimentalTerminalRendererRegistration",
+      "ExperimentalTerminalRendererProps",
+      "ExperimentalTerminalSession",
+      "ExperimentalTerminalConnection",
+      "ExperimentalTerminalAppearance"
+    ],
+    "firstParty": [
+      {
+        "name": "Terminals",
+        "id": "bb--terminals"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--terminals",
+        "file": "plugins/terminals/app.tsx",
+        "note": "bb's own terminal renderer, with a preload that loads its modules before the first terminal shows."
+      },
+      {
+        "plugin": "bb--terminals",
+        "file": "plugins/terminals/src/TerminalView.tsx",
+        "note": "The component: connects to the session and draws its text, search and selection."
+      }
+    ],
+    "rules": [
+      "exclusive-slot",
+      "frontend-no-network",
+      "shims-devdeps",
+      "crash-boundary",
+      "experimental-churn"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "Settings → Appearance → Terminal lists your renderer, and picking it draws the inside of every terminal while bb keeps the tabs and the shell",
+      "You call connect for the session and close the connection when session.id changes",
+      "dispatchAppCommandKey gets each key first, and a key bb used never reaches the program",
+      "A crash shows bb's own terminal",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [
+      "code-renderers"
+    ],
+    "guideAnchor": "slot-experimental_terminalRenderer",
+    "mockupHash": "shell,surface=code-renderers"
+  }
 });
 
 /** Keyed by the `BbPluginApi` member name. */
@@ -5216,12 +6138,12 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "custom-instructions",
         "file": "plugins/custom-instructions/server.ts",
-        "note": "Defines one setting, migrates a legacy kv value into it with experimental_set and tracks changes with onChange."
+        "note": "Declares one multiline setting with a length schema that takes effect live, and moves a legacy kv value into it with saveSettings."
       },
       {
         "plugin": "github",
         "file": "plugins/github/server.ts",
-        "note": "Validates a string setting with a zod superRefine through experimental_schema."
+        "note": "Validates a string setting with a zod superRefine that names every invalid entry."
       }
     ],
     "rules": [
@@ -5250,7 +6172,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Stores the plugin's data on the bb server. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.storage.kv.* · bb.storage.database() · bb.storage.migrate(db, statements)",
+    "registration": "bb.storage.kv.* · bb.storage.database() · bb.storage.migrate(db, statements) · bb.storage.experimental_directory()",
     "propsType": null,
     "slotKind": null,
     "stability": "stable",
@@ -5308,7 +6230,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "side-chat",
         "file": "plugins/side-chat/server.ts",
-        "note": "Uses namespaced kv with a prefix sweep instead of a database."
+        "note": "A small SQLite table plus kv keys under one prefix, which it lists to drop the stale ones."
       }
     ],
     "rules": [
@@ -5337,7 +6259,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Connects the plugin's own UI, its server code, and outside services. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.http.route(method, path, handler, { auth }) · bb.http.experimental_websocket(path, handler, { auth })",
+    "registration": "bb.http.route(method, path, handler, { auth?, experimental_oauthScope? }) · bb.http.experimental_websocket(path, handler, { auth? }) · bb.http.experimental_caller(context)",
     "propsType": null,
     "slotKind": null,
     "stability": "mixed",
@@ -5403,7 +6325,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "tasks",
         "file": "plugins/tasks/attachments/index.ts",
-        "note": "Token-authenticated upload, download and delete routes; invalidates matching RPC reads after every write."
+        "note": "Upload, download and delete routes. Only the upload route takes a token; the other two keep the default local auth."
       },
       {
         "plugin": "slack-bot",
@@ -5498,18 +6420,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
         "id": "workflows"
       }
     ],
-    "reference": [
-      {
-        "plugin": "tasks",
-        "file": "plugins/tasks/attachments/index.ts",
-        "note": "Token-authenticated upload, download and delete routes; invalidates matching RPC reads after every write."
-      },
-      {
-        "plugin": "slack-bot",
-        "file": "examples/plugins/slack-bot/server.ts",
-        "note": "auth: \"none\" webhook that verifies the Slack signature inside the handler."
-      }
-    ],
+    "reference": [],
     "rules": [
       "frontend-no-network",
       "rpc-strict-json",
@@ -5601,12 +6512,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "Publishes a configuration-changed signal after every write so open windows refetch."
-      },
-      {
-        "plugin": "slack-bot",
-        "file": "examples/plugins/slack-bot/server.ts",
-        "note": "auth: \"none\" webhook that verifies the Slack signature inside the handler."
+        "note": "After every write it refreshes its configuration state and emits a changed event, so open windows read the new values."
       }
     ],
     "rules": [
@@ -5682,7 +6588,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "automations",
         "file": "plugins/automations/src/server.ts",
-        "note": "Startup reconciliation then a loop that sleeps on the abort signal."
+        "note": "A sweep service that reconciles running automations, then sleeps until the next sweep or until it is stopped."
       },
       {
         "plugin": "environment-modal-sandbox",
@@ -5778,7 +6684,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "defineCli + cliCommand with typed options and PluginCliError with a hint."
+        "note": "defineCli and cliCommand with typed options, and a CliError whose hint names the command to run next."
       },
       {
         "plugin": "tasks",
@@ -5794,7 +6700,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "doneWhen": [
       "`bb plugin build` completes without errors",
       "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
-      "`bb <name> --help` renders from metadata without executing plugin code",
+      "With defineCli, `bb <name> --help` and `bb <name> <command> --help` print your options",
       "`bb <name> <command> --json` prints a machine-readable envelope",
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
@@ -5847,12 +6753,17 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "workflows",
         "file": "plugins/workflows/src/server.ts",
-        "note": "Registers two tools with presentation labels and narrows the parameter schema per resolution in configure()."
+        "note": "Registers a run tool and a result tool, and narrows the result tool's parameters when bb asks for the session's configuration."
       },
       {
         "plugin": "ask-user-question",
         "file": "plugins/ask-user-question/src/server.ts",
-        "note": "Drops its tool when the provider answers questions natively."
+        "note": "Leaves its tool out when the provider supports user questions natively."
+      },
+      {
+        "plugin": "agent-enrichment",
+        "file": "examples/plugins/agent-enrichment/server.ts",
+        "note": "bb.agents.registerTool with a bb.agents.configure callback that selects tools per session."
       }
     ],
     "rules": [
@@ -5910,13 +6821,22 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "name": "Pi provider",
         "id": "provider-pi"
+      },
+      {
+        "name": "bb harness",
+        "id": "bb--harness"
       }
     ],
     "reference": [
       {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/server.ts",
+        "note": "Registers one provider with bb.providers.register and pairs it with the bridge exported from host.ts."
+      },
+      {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
-        "note": "Builds one declaration per ACP agent and ships the bridge from the same host artifact."
+        "note": "Builds one declaration per ACP agent. The shared ACP bridge ships from src/host.ts."
       },
       {
         "plugin": "echo-provider",
@@ -5968,13 +6888,29 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "name": "Secrets",
         "id": "secrets"
+      },
+      {
+        "name": "Claude Code provider",
+        "id": "provider-claude-code"
+      },
+      {
+        "name": "Codex provider",
+        "id": "provider-codex"
+      },
+      {
+        "name": "Pi provider",
+        "id": "provider-pi"
+      },
+      {
+        "name": "MCP connections [Early access]",
+        "id": "bb--mcp-gateway"
       }
     ],
     "reference": [
       {
         "plugin": "ask-user-question",
         "file": "plugins/ask-user-question/src/server.ts",
-        "note": "Requests a multiple-choice answer from the backend and renders it with the paired slot."
+        "note": "The tool asks a multiple-choice question with interactions.request and waits for the answer. The plugin's app entry renders the form."
       },
       {
         "plugin": "secrets",
@@ -6009,7 +6945,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Runs server code when a thread changes state. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.events.on(event, handler) — 14 events",
+    "registration": "bb.events.on(event, handler), 19 events",
     "propsType": null,
     "slotKind": null,
     "stability": "mixed",
@@ -6044,12 +6980,17 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "provider-retry",
         "file": "plugins/provider-retry/server.ts",
-        "note": "Retries by reference on turn.failed with bb.sdk.threads.retry."
+        "note": "Listens for a failed turn and retries it by reference: threads.retry with the failed request's id, a send time and a reason."
       },
       {
         "plugin": "tasks",
         "file": "plugins/tasks/lifecycle/index.ts",
-        "note": "Tracks thread lifecycle transitions to update its own rows."
+        "note": "Follows created, active and settled events to update the task linked to a thread."
+      },
+      {
+        "plugin": "slack-bot",
+        "file": "examples/plugins/slack-bot/server.ts",
+        "note": "bb.events.on(\"thread.idle\") posts the agent's last reply back to Slack."
       }
     ],
     "rules": [
@@ -6076,7 +7017,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Answers the admission checkpoint for ordinary sends, eligible queued messages, and retries before they reach a provider. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_hooks.on(\"message.dispatch\", handler) · recheck(hook)",
+    "registration": "bb.experimental_hooks.on(\"message.dispatch\" | \"thread.delete_finalize\", handler) · recheck(\"message.dispatch\")",
     "propsType": null,
     "slotKind": null,
     "stability": "experimental",
@@ -6101,12 +7042,12 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "drafts",
         "file": "plugins/drafts/server.ts",
-        "note": "Shortest complete hook: waits forever on its own submissions until the user sends."
+        "note": "The shortest complete hook: waits on its own submissions until the user presses Send now."
       },
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "Counts running threads, waits with a reason and rechecks when capacity frees up."
+        "note": "Counts running threads, waits with a reason, and asks for a recheck when capacity frees up."
       }
     ],
     "rules": [
@@ -6123,7 +7064,8 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
     ],
     "surfaces": [
-      "dispatch-hook"
+      "dispatch-hook",
+      "delete-finalize-hook"
     ],
     "guideAnchor": "api-experimental_hooks",
     "mockupHash": "headless,surface=dispatch-hook"
@@ -6135,7 +7077,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Offers plugin-provisioned places a thread can run, picked like any environment. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_environments.register(declaration | composition) · recheck()",
+    "registration": "bb.experimental_environments.register({ apiVersion: 2, … } | composition) · recheck()",
     "propsType": null,
     "slotKind": null,
     "stability": "experimental",
@@ -6153,7 +7095,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
         "id": "environment-project-checkout"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -6165,12 +7107,12 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "environment-personal-workspace",
         "file": "plugins/environment-personal-workspace/server.ts",
-        "note": "Tiniest provider: requires projectless, one host call to create and one to remove."
+        "note": "The smallest provider: requires projectless, one host call to create the folder and one to remove it."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/server.ts",
-        "note": "Per-attempt path keys, existing-path adoption and experimental_claimPath."
+        "note": "Per-attempt path keys, locate() for an existing worktree, adopt() for a prebuilt one, and setup(path) before the branch is named."
       }
     ],
     "rules": [
@@ -6221,7 +7163,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "environment-modal-sandbox",
         "file": "plugins/environment-modal-sandbox/providers/register.ts",
-        "note": "The only first-party machine provider: create → checkpoint → bootstrap, plus suspend / resume / reconcileCleanup."
+        "note": "The only bundled machine provider. create allocates a sandbox and bootstraps its daemon; suspend, resume, remove and reconcileCleanup sit beside it, with the composition that puts it in the environment picker."
       }
     ],
     "rules": [
@@ -6250,7 +7192,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Registers server access for enrolment and ongoing machine runtime requests. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_serverAccess.register(declaration) · recheck()",
+    "registration": "bb.experimental_serverAccess.register(declaration) · recheck() · listenOn(addresses)",
     "propsType": null,
     "slotKind": null,
     "stability": "experimental",
@@ -6263,13 +7205,26 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "name": "bb connect",
         "id": "connect"
+      },
+      {
+        "name": "Tailscale",
+        "id": "bb--tailscale"
+      },
+      {
+        "name": "Local network",
+        "id": "bb--local-network"
       }
     ],
     "reference": [
       {
         "plugin": "connect",
         "file": "plugins/connect/src/server-access.ts",
-        "note": "The sole implementation: persists the intent before redeeming a code so release works before enrolment."
+        "note": "Stores the machine code as an intent in kv before redeeming it, so release can settle or revoke an acquisition that was interrupted."
+      },
+      {
+        "plugin": "bb--tailscale",
+        "file": "plugins/tailscale/src/plugin.ts",
+        "note": "Registers the tailnet as a second route, next to connect and the Local network plugin."
       }
     ],
     "rules": [
@@ -6307,22 +7262,18 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "name": "GitHub",
         "id": "github"
-      },
-      {
-        "name": "Workflows",
-        "id": "workflows"
       }
     ],
     "reference": [
       {
         "plugin": "github",
         "file": "plugins/github/server.ts",
-        "note": "Reports needs-configuration when gh auth is missing instead of failing the load."
+        "note": "A background service throws a NeedsConfigurationError when gh is missing or signed out, and bb marks the plugin instead of restarting the service."
       },
       {
-        "plugin": "workflows",
-        "file": "plugins/workflows/src/server.ts",
-        "note": "Reports it from the factory so an unconfigured plugin does not crash-loop."
+        "plugin": "slack-bot",
+        "file": "examples/plugins/slack-bot/server.ts",
+        "note": "Calls bb.status.needsConfiguration from the factory while its tokens are missing."
       }
     ],
     "rules": [
@@ -6348,7 +7299,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "summary": "Calls bb's own API from the plugin's server code. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.server.loopbackBaseUrl · experimental_appUrl · experimental_dataDir",
+    "registration": "bb.server.loopbackBaseUrl · experimental_appUrl · experimental_dataDir · experimental_tunnelMarker",
     "propsType": null,
     "slotKind": null,
     "stability": "mixed",
@@ -6402,18 +7353,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
         "id": "workflows"
       }
     ],
-    "reference": [
-      {
-        "plugin": "side-chat",
-        "file": "plugins/side-chat/server.ts",
-        "note": "Forks hidden threads and lists them back by originPluginId."
-      },
-      {
-        "plugin": "concurrency-limit",
-        "file": "plugins/concurrency-limit/server.ts",
-        "note": "Reads threads.listRunning() and subscribes to host changes."
-      }
-    ],
+    "reference": [],
     "rules": [
       "sdk-bind-gated",
       "backend-full-trust"
@@ -6458,7 +7398,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
         "id": "keep-awake"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -6474,12 +7414,17 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "keep-awake",
         "file": "plugins/keep-awake/server.ts",
-        "note": "Calls the host worker to hold a wake lock and reacts to experimental_onWorkerExit."
+        "note": "Calls its machine service on every connected host to hold a wake lock, and retries when that worker exits unexpectedly."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/host.ts",
-        "note": "Streams progress back with experimental_emitSignal correlated by an operationId."
+        "note": "Streams progress back to the server entry as progress events that carry an operationId."
+      },
+      {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/host.ts",
+        "note": "A host entry built with experimental_defineHostEntry, next to an exported provider bridge."
       }
     ],
     "rules": [
@@ -6626,7 +7571,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "concurrency-limit",
         "file": "plugins/concurrency-limit/server.ts",
-        "note": "Reads threads.listRunning() and subscribes to host changes."
+        "note": "Reads the running threads with listRunning() and listens for host changes."
       }
     ],
     "rules": [
@@ -6740,7 +7685,7 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
       {
         "plugin": "monaco-editor",
         "file": "plugins/monaco-editor/server.ts",
-        "note": "Calls it after a saved file; prompt-library and agent-annotations call it after an inserted prompt and a saved annotation."
+        "note": "Records a use after a saved file. Prompt Library and Agent Annotations do the same after an inserted prompt and a saved annotation."
       }
     ],
     "rules": [
@@ -6754,6 +7699,155 @@ export const NAMESPACE_ANNOTATIONS: Readonly<Record<string, Annotation>> = Objec
     "guideAnchor": "api-internal_DO_NOT_USE_recordPluginUse",
     "mockupHash": null
   },
+  "experimental_experiment": {
+    "kind": "namespace",
+    "id": "experimental_experiment",
+    "title": "bb.experimental_experiment",
+    "summary": "",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.experimental_experiment(key) → boolean",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "symbols": [],
+    "firstParty": [
+      {
+        "name": "Local network",
+        "id": "bb--local-network"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--local-network",
+        "file": "plugins/local-network/server.ts",
+        "note": "Registers nothing while the serverRoutes experiment is off."
+      }
+    ],
+    "rules": [
+      "experimental-churn",
+      "backend-full-trust"
+    ],
+    "doneWhen": [
+      "`bb plugin build` completes without errors",
+      "`bb plugin install .` then `bb plugin dev` loads the plugin — `bb plugin list` shows it `running`",
+      "The factory reads the key and registers nothing while the experiment is off",
+      "Turning it on in Settings → Experiments or with `bb settings experiment <key> true` reloads the plugin, and your surfaces appear",
+      "A key this bb does not know reads as false",
+      "Disabling the plugin (`bb plugin disable <id>`) returns bb to its previous behaviour with no leftovers"
+    ],
+    "surfaces": [],
+    "guideAnchor": "api-experimental_experiment",
+    "mockupHash": null
+  },
+  "internal_DO_NOT_USE_terminalShells": {
+    "kind": "namespace",
+    "id": "internal_DO_NOT_USE_terminalShells",
+    "title": "bb.internal_DO_NOT_USE_terminalShells",
+    "summary": "Internal to bb's first-party plugins, not part of the plugin API: the shells behind bb's terminals, for the plugin that lists them. It is not offered to third-party plugins and may change or disappear in any release, so do not use it in your plugin.",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.internal_DO_NOT_USE_terminalShells — internal to bb's first-party plugins; do not use",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "symbols": [],
+    "firstParty": [
+      {
+        "name": "Terminals",
+        "id": "bb--terminals"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--terminals",
+        "file": "plugins/terminals/server.ts",
+        "note": "The only user: keeps the list of terminals in its own database and runs it on bb's shells."
+      }
+    ],
+    "rules": [
+      "internal-do-not-use",
+      "backend-full-trust"
+    ],
+    "doneWhen": [
+      "Your plugin does not use `bb.internal_DO_NOT_USE_terminalShells`"
+    ],
+    "surfaces": [],
+    "guideAnchor": "api-internal_DO_NOT_USE_terminalShells",
+    "mockupHash": null
+  },
+  "internal_DO_NOT_USE_database": {
+    "kind": "namespace",
+    "id": "internal_DO_NOT_USE_database",
+    "title": "bb.internal_DO_NOT_USE_database",
+    "summary": "Internal to bb's first-party plugins, not part of the plugin API: it opens the calling plugin's tables in bb's own database. It is not offered to third-party plugins and may change or disappear in any release, so do not use it in your plugin.",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.internal_DO_NOT_USE_database — internal to bb's first-party plugins; do not use",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "symbols": [],
+    "firstParty": [
+      {
+        "name": "Prompt history",
+        "id": "bb--prompt-history"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--prompt-history",
+        "file": "plugins/prompt-history/server.ts",
+        "note": "The only user: opens its prompt history table in bb's database."
+      }
+    ],
+    "rules": [
+      "internal-do-not-use",
+      "backend-full-trust"
+    ],
+    "doneWhen": [
+      "Your plugin does not use `bb.internal_DO_NOT_USE_database`"
+    ],
+    "surfaces": [],
+    "guideAnchor": "api-internal_DO_NOT_USE_database",
+    "mockupHash": null
+  },
+  "internal_DO_NOT_USE_onThreadWrite": {
+    "kind": "namespace",
+    "id": "internal_DO_NOT_USE_onThreadWrite",
+    "title": "bb.internal_DO_NOT_USE_onThreadWrite",
+    "summary": "Internal to bb's first-party plugins, not part of the plugin API: it runs a listener inside the transaction that changes a thread. It is not offered to third-party plugins and may change or disappear in any release, so do not use it in your plugin.",
+    "entry": "server",
+    "manifestEntry": "bb.server",
+    "registration": "bb.internal_DO_NOT_USE_onThreadWrite(event, listener) — internal to bb's first-party plugins; do not use",
+    "propsType": null,
+    "slotKind": null,
+    "stability": "experimental",
+    "symbols": [],
+    "firstParty": [
+      {
+        "name": "Prompt history",
+        "id": "bb--prompt-history"
+      }
+    ],
+    "reference": [
+      {
+        "plugin": "bb--prompt-history",
+        "file": "plugins/prompt-history/server.ts",
+        "note": "The only user: records a sent message, and rewinds the history when a thread is rewound."
+      }
+    ],
+    "rules": [
+      "internal-do-not-use",
+      "backend-full-trust"
+    ],
+    "doneWhen": [
+      "Your plugin does not use `bb.internal_DO_NOT_USE_onThreadWrite`"
+    ],
+    "surfaces": [],
+    "guideAnchor": "api-internal_DO_NOT_USE_onThreadWrite",
+    "mockupHash": null
+  }
 });
 
 /** Capabilities that span several surfaces and both entries. */
@@ -6765,7 +7859,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
     "summary": "Adds an agent to bb's model picker and runs the threads started with it. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.providers.register(declaration) + experimental_defineProviderBridge in the bb.host artifact",
+    "registration": "bb.providers.register(declaration) + experimental_defineProviderBridge in the bb.host artifact, or experimental_placement: \"server\" + experimental_serverBridge",
     "propsType": "PluginProviderDeclaration",
     "slotKind": "additive",
     "stability": "experimental",
@@ -6795,13 +7889,22 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "name": "Pi provider",
         "id": "provider-pi"
+      },
+      {
+        "name": "bb harness",
+        "id": "bb--harness"
       }
     ],
     "reference": [
       {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/server.ts",
+        "note": "Registers one provider with bb.providers.register and pairs it with the bridge exported from host.ts."
+      },
+      {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
-        "note": "Builds one declaration per ACP agent and ships the bridge from the same host artifact."
+        "note": "Builds one declaration per ACP agent. The shared ACP bridge ships from src/host.ts."
       },
       {
         "plugin": "echo-provider",
@@ -6872,7 +7975,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
-        "note": "Builds one declaration per ACP agent and ships the bridge from the same host artifact."
+        "note": "Builds one declaration per ACP agent. The shared ACP bridge ships from src/host.ts."
       },
       {
         "plugin": "echo-provider",
@@ -6904,7 +8007,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
     "summary": "Offers plugin-provisioned places a thread can run, picked like any environment. With this, a plugin can:",
     "entry": "server",
     "manifestEntry": "bb.server",
-    "registration": "bb.experimental_environments.register(declaration | composition)",
+    "registration": "bb.experimental_environments.register({ apiVersion: 2, id, displayName, description, icon, requires?, inputs?, policy?, locate?, validate?, create, restore?, remove } | composition)",
     "propsType": "PluginEnvironmentProviderDefinition",
     "slotKind": "additive",
     "stability": "experimental",
@@ -6924,7 +8027,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
         "id": "environment-project-checkout"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -6936,12 +8039,12 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "plugin": "environment-personal-workspace",
         "file": "plugins/environment-personal-workspace/server.ts",
-        "note": "Tiniest provider: requires projectless, one host call to create and one to remove."
+        "note": "The smallest provider: requires projectless, one host call to create the folder and one to remove it."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/server.ts",
-        "note": "Per-attempt path keys, existing-path adoption and experimental_claimPath."
+        "note": "Per-attempt path keys, locate() for an existing worktree, adopt() for a prebuilt one, and setup(path) before the branch is named."
       }
     ],
     "rules": [
@@ -6993,7 +8096,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "plugin": "environment-modal-sandbox",
         "file": "plugins/environment-modal-sandbox/providers/register.ts",
-        "note": "The only first-party machine provider: create → checkpoint → bootstrap, plus suspend / resume / reconcileCleanup."
+        "note": "The only bundled machine provider. create allocates a sandbox and bootstraps its daemon; suspend, resume, remove and reconcileCleanup sit beside it, with the composition that puts it in the environment picker."
       }
     ],
     "rules": [
@@ -7042,7 +8145,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
         "id": "keep-awake"
       },
       {
-        "name": "Personal workspace",
+        "name": "Personal folder",
         "id": "environment-personal-workspace"
       },
       {
@@ -7058,12 +8161,17 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "plugin": "keep-awake",
         "file": "plugins/keep-awake/server.ts",
-        "note": "Calls the host worker to hold a wake lock and reacts to experimental_onWorkerExit."
+        "note": "Calls its machine service on every connected host to hold a wake lock, and retries when that worker exits unexpectedly."
       },
       {
         "plugin": "environment-git-worktree",
         "file": "plugins/environment-git-worktree/host.ts",
-        "note": "Streams progress back with experimental_emitSignal correlated by an operationId."
+        "note": "Streams progress back to the server entry as progress events that carry an operationId."
+      },
+      {
+        "plugin": "echo-provider",
+        "file": "examples/plugins/echo-provider/host.ts",
+        "note": "A host entry built with experimental_defineHostEntry, next to an exported provider bridge."
       }
     ],
     "rules": [
@@ -7267,7 +8375,7 @@ export const ADVANCED_ANNOTATIONS: Readonly<Record<string, Annotation>> = Object
       {
         "plugin": "provider-acp",
         "file": "plugins/provider-acp/src/declaration.ts",
-        "note": "Builds one declaration per ACP agent and ships the bridge from the same host artifact."
+        "note": "Builds one declaration per ACP agent. The shared ACP bridge ships from src/host.ts."
       },
       {
         "plugin": "echo-provider",

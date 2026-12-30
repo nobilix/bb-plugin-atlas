@@ -43,7 +43,7 @@ const headings = [
       container, so the space takes no room, but without it Pagefind reads the
       chips as one word ("The bb app window#9 in groupShow on the zone map"). */}
   <p class="atlas-meta">
-    <StabilityChip experimental={d.experimental} locale={locale} />{' '}
+    <StabilityChip experimental={d.experimental} preview={d.package !== undefined} locale={locale} />{' '}
     <span class="atlas-chip">{titles.get(d.group) ?? d.group}</span>{' '}
     {
       d.number !== null && (
@@ -80,7 +80,7 @@ const headings = [
       <>
         <h2 id="api">{t(locale, 'surface.api')}</h2>
         <p>{t(locale, 'surface.apiNote')}</p>
-        <SymbolList names={d.apiSymbols} />
+        <SymbolList names={d.apiSymbols} package={d.package} />
       </>
     )
   }
