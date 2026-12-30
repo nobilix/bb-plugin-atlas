@@ -1,0 +1,100 @@
+---
+title: "Новый API плагинов (превью)"
+description: "Что меняет @get-bb/plugin: внедряемые сервисы, автоматическая очистка и типизированные контракты между плагинами — и когда его использовать."
+sidebar:
+  order: 8
+sourceSection: "s8"
+sourceHash: "5229b7050ba8804f0959561f12a5b10bd8a74e7e0570effc450f5bb98c19b5de"
+sourcePath: "site/src/content/docs/advanced/new-api.mdx"
+---
+
+`@get-bb/plugin` — превью следующего API плагинов bb. Новые плагины по-прежнему пишут на `@get-bb/plugin-sdk` — остальной сайт описывает именно его. Эта страница пригодится в двух случаях: если вы читаете код плагина из поставки bb или хотите попробовать новый API.
+
+## Какой API выбрать
+
+| Ваш плагин | Что делать |
+|---|---|
+| новый | `bb plugin new <name>`, на `@get-bb/plugin-sdk` |
+| уже на `@get-bb/plugin-sdk` | оставайтесь на нём: ничего менять и пересобирать не нужно |
+| нужен, чтобы попробовать новый API | `bb plugin new <name> --preview-api` |
+| на `@get-bb/plugin-sdk/next` | оставьте как есть: собранные бандлы продолжают работать, но в этот синтаксис новые возможности не добавляют |
+
+В превью имена меняются от релиза к релизу, поэтому плагин на этом API может сломаться после следующего обновления bb. В документации bb текущий API называют V1.
+
+{/* permalink: docs/plugin-sdk-framework/compatibility.md */}
+
+## Как читать плагин из поставки bb
+
+Все плагины в каталоге `plugins/` репозитория bb написаны на `@get-bb/plugin`, а в `examples/plugins/` — на V1. Поведение у них одинаковое, но многие имена различаются:
+
+| V1 | Новый API |
+|---|---|
+| `definePluginApp` | `definePlugin` из `@get-bb/plugin/app` |
+| `bb.agents.registerTool` | `ctx.agents.tool` |
+| `app.slots.navPanel` | `ctx.shell.navPanel.add` |
+| `app.slots.experimental_tab` | `ctx.shell.tab.add` |
+| `bb.rpc` с `useRpc` | сервис, `useService` и `useObserve` |
+| `bb.onDispose` | функция, которую возвращает `ctx.effect` |
+
+Полное соответствие старых и новых имён есть в файле `references/renamed-api-index.md` — он поставляется с bb во встроенном скилле `bb-plugin-authoring`.
+
+## Идея
+
+Плагин — это функция от `ctx`. Он перечисляет нужные сервисы, bb добавляет каждый из них в `ctx`, а когда плагин останавливается, bb убирает всё, что тот сделал.
+
+```ts
+import { Threads } from "@get-bb/plugin";
+import { definePlugin } from "@get-bb/plugin/server";
+
+export default definePlugin({
+  inject: [Threads],
+  settings: { text: { type: "string", label: "Text", default: "Continue" } },
+  apply(ctx) {
+    ctx.on("threads/idle", ({ thread }) =>
+      ctx.threads.send(thread.id, ctx.settings.text));
+  },
+});
+```
+
+- `inject` задаёт сервисы, которых нужно дождаться. Когда меняется поставщик, bb применяет плагин заново.
+- `optional` вместе с `ctx.inject` запускает часть плагина только пока доступен сервис.
+- Настройки объявляют в `settings` рядом с кодом и читают из `ctx.settings`. Когда меняется настройка, bb применяет плагин заново — если только у неё не задано `live: true`. Пока хотя бы у одной настройки с `required: true` нет значения, плагин ждёт.
+- `ctx.on` подписывается на событие или отвечает на хук — например, `threads/beforeDispatch`.
+- `ctx.effect` запускает код, как только эта версия становится активной, и возвращает функцию очистки.
+- Если `apply` выбрасывает ошибку, продолжает работать предыдущая версия.
+
+{/* permalink: packages/plugin/README.md */}
+
+## Сервисы
+
+Сервис — это типизированный контракт, который один плагин предоставляет, а остальные используют. Ваша страница, другие плагины и команда `bb plugin call` работают через один и тот же контракт, поэтому он заменяет и RPC, и realtime-каналы.
+
+```ts
+export const Notes = defineService("notes", {
+  text: state({ id: z.string(), output: z.string() }),
+  write: method({ id: z.string(), input: z.object({ text: z.string() }) }),
+  written: event(z.object({ id: z.string() })),
+});
+```
+
+| Элемент | Что получают вызывающие |
+|---|---|
+| `method` | промис |
+| `state` | значение: его можно дождаться один раз или отслеживать через `useObserve` |
+| `event` | `ctx.on("notes/written", …)` |
+| `hook` | вопрос, на который можно ответить до того, как что-то произойдёт |
+| `slot` | место на вашей странице, которое дополняют другие плагины |
+| `local` | вызов внутри процесса, который никогда не уходит по сети |
+
+Поставщик указывает сервис в `provides` и реализует его через `ctx.provide`. Сервис, объявленный с `{ on: "host" }`, работает на каждой подключённой машине и первым аргументом принимает её идентификатор.
+
+Один сервис могут предоставлять несколько плагинов, но активен из них один. Команда `bb plugin services` выводит их список, а `bb plugin use <service> <plugin-id>` выбирает активный.
+
+## Настройка
+
+- Укажите `@get-bb/plugin` в `dependencies`: установка из Git пропускает `devDependencies`.
+- Задайте в `engines.bbPluginSdk` значение `>=0.6.330` или выше.
+- `bb plugin migrate --api` выводит список вызовов, которые нужно поменять в плагине V1, и для каждого указывает замену. С флагом `--yes` команда также добавляет пакет и переписывает импорты компонентов, у которых изменилось только имя.
+- Сервисы, контракт которых ещё может измениться, лежат в `@get-bb/plugin/experimental`.
+
+Точные имена — на трёх страницах поверхностей: [серверная точка входа](/ru/surfaces/server-entry/), [сервисы](/ru/surfaces/shared-services/) и [клиентская точка входа](/ru/surfaces/app-entry/).

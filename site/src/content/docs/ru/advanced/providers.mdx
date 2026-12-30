@@ -4,15 +4,16 @@ description: "Серверная декларация и мост на маши�
 sidebar:
   order: 1
 sourceSection: "s8"
-sourceHash: "845485a8b122c684df6fd49239b2f6d2c40a766821005776792f725ab9e4237e"
+sourceHash: "d994b04999fe099edf38bd7289b4cf6e2b2e21d6855358180ffa966db69be4f6"
 sourcePath: "site/src/content/docs/advanced/providers.mdx"
 ---
-Провайдер агента позволяет плагину отвечать за самого агента. Он состоит из двух половин в одном артефакте: декларации на сервере и моста на машине. Здесь также разбираются диалекты ACP и режим записи моста. Поверхности [Провайдеры агентов](/ru/surfaces/provider-picker/) и [Мосты провайдеров](/ru/surfaces/provider-bridges/) содержат списки символов SDK для каждой из половин.
 
-| Половина | Импорт | Основные имена |
+Провайдер агента позволяет плагину отвечать за агента. Он состоит из двух частей в одном плагине: декларации на сервере и моста на машине. Агент может работать и в процессе сервера — без хостовой точки входа. Здесь же разобраны диалекты ACP и режим записи моста. Символы SDK для обеих частей перечислены на поверхностях [Провайдеры агентов](/ru/surfaces/provider-picker/) и [Мосты провайдеров](/ru/surfaces/provider-bridges/).
+
+| Часть | Импорт | Основные имена |
 |---|---|---|
 | декларация (сервер) | `@get-bb/plugin-sdk` | `bb.providers.register(declaration)` → `{ dispose() }` · `PluginProviderDeclaration` |
-| мост (хост) | `@get-bb/plugin-sdk/provider-bridge` | `experimental_defineProviderBridge` · `PROVIDER_BRIDGE_EXPORT_NAME` · `BRIDGE_REQUEST_METHODS` · `BRIDGE_JSON_RPC_ERRORS` · `PROVIDER_BRIDGE_PROTOCOL_VERSION` · `THREAD_DELTA_GRAMMAR_V2`/`V3` · `runBridgeRequest` · `createBridgeIo` · `addTokenUsage` · `experimental_spawnPortableProcess` · `experimental_killPortableProcess` · `experimental_scanSkillFiles` |
+| мост (хост) | `@get-bb/plugin-sdk/provider-bridge` | `experimental_defineProviderBridge` · `PROVIDER_BRIDGE_EXPORT_NAME` · `BRIDGE_REQUEST_METHODS` · `BRIDGE_JSON_RPC_ERRORS` · `PROVIDER_BRIDGE_PROTOCOL_VERSION` · `THREAD_DELTA_GRAMMAR_V2`/`V3` · `runBridgeRequest` · `createBridgeIo` · `addTokenUsage` · `experimental_spawnPortableProcess` · `experimental_killPortableProcess` · `experimental_buildProviderCliEnv` · `experimental_scanSkillFiles` · `experimental_normalizeMcpElicitation` |
 | набор ACP | `…/provider-bridge/acp` | `experimental_acpProviderBridge` · `experimental_acpLaunchSpecSchema` · `experimental_probeAcpAgent` · `experimental_registerAcpDialect` |
 | проверка соответствия | `…/provider-bridge/testing` | `experimental_runBridgeConformance` · `experimental_createBridgeJsonRpcTestHarness` · `experimental_captureBridgeJsonRpcOutput` · `experimental_createDeltaAssembler` · `experimental_replayRecording` · `experimental_compareParity` |
 
@@ -38,38 +39,43 @@ const handlers: Record<string, RequestHandler> = {
 export const experimental_providerBridge = experimental_defineProviderBridge({ handleLine, start });
 ```
 
-**Транспорт.** JSON-RPC 2.0 с разделением строк по \n через stdin/stdout процесса моста в обоих направлениях; запросы и ответы различаются по наличию `method`, «never on result shape»; у этих двух направлений независимые пространства идентификаторов. Вывод в stdout не по протоколу игнорируется; мост должен сам следить за своим stdout.
+**Размещение.** По умолчанию `experimental_placement` равно `"host"`: агент работает в мосте `bb.host` на машине треда. Если задать `"server"`, агент запускается в процессе сервера bb через `experimental_serverBridge` — фабрику, которую ядро вызывает один раз на каждую регистрацию. У такого треда нет ни окружения, ни хоста, поэтому `bb.agents.configure` получает для обоих `null`.
 
-**Грамматика.** Ассемблер поддерживает только v3 (`[3, 3]`): мост, диапазон которого не включает 3 (включая мосты, созданные до появления этого поля), отклоняется при запуске с понятной ошибкой. Факт из рукопожатия может только сузить объявленное в декларации, но никогда не расширить.
+**Транспорт.** Построчный JSON-RPC 2.0 поверх stdin/stdout процесса моста в обе стороны; запросы от ответов отличают по наличию `method`, «never on result shape»; у каждого направления своё пространство идентификаторов. Вывод в stdout вне протокола игнорируется; мост сам должен защищать свой stdout.
 
-**Кто чем владеет.** Сервер генерирует `threadId`, провайдер — `providerThreadId`, а ассемблер в демоне — идентификаторы ходов и элементов, так что «a bridge does zero id translation».
+**Грамматика.** Сборщик понимает только v3 (`[3, 3]`): если диапазон моста не включает 3 (в том числе когда мост появился раньше этого поля), при запуске его отклоняют с понятной ошибкой. Сведения из рукопожатия могут только сузить то, что объявила декларация, и никогда — расширить.
 
-**Минимальный корректный ход.** `input.accepted { clientRequestId }` → `turn.open` → дельты элементов → `turn.boundary { status }`. Даже на промпт, который провайдер обрабатывает без какой-либо работы, он обязан выдать пару open+boundary, «or the thread hangs»; правило проверки соответствия `turn/settles-without-activity` это проверяет. После `thread/stop` мост ничего не задерживает: всё, что он ещё должен отправить, прежде всего финальную границу прерванного хода, нужно выдать в канал до ответа.
+**Кто за что отвечает.** Сервер выдаёт `threadId`, провайдер — `providerThreadId`, а сборщик в демоне — идентификаторы ходов и элементов, поэтому «a bridge does zero id translation».
 
-**recovery.** Типизировано, совпадение по тексту не используется: `sessionArchived`, `authRequired`, `restartRecommended`, `staleTurn`, `rateLimited`. Один полезный груз, два способа доставки: подсказка об отклонённом запросе передаётся в `error.data.recovery`, инициативное уведомление — в виде нотификации `provider/recovery`. «Never send both for one event.»
+**Минимально корректный ход.** `input.accepted { clientRequestId }` → `turn.open` → дельты элементов → `turn.boundary { status }`. Даже если при обработке промпта провайдер ничего не делает, он должен отправить пару open+boundary, «or the thread hangs»; это проверяет правило соответствия `turn/settles-without-activity`. После `thread/stop` мост ничего не задерживает: всё, что ему осталось отправить — прежде всего финальная граница прерванного хода, — должно уйти в канал до того, как он ответит.
 
-**Подводные камни.** SDK должен лежать в `dependencies`, а не только в `devDependencies`; приватные пакеты `@bb/*` запрещены; импорт модуля моста не должен ничего запускать (бутстрап демона сам управляет argv, `dataDir`/`tempDir`, фреймингом stdin и сигналами); не генерируйте `providerThreadId` через счётчик внутри процесса; мост, запускающий дочерние процессы, обязан использовать `sanitizeInheritedChildProcessEnv`, а вместо `spawn` для исполняемого файла провайдера — `experimental_spawnPortableProcess`.
+**recovery.** Типизировано, никогда не определяется по тексту: `sessionArchived`, `authRequired`, `restartRecommended`, `staleTurn`, `rateLimited`. Одни данные, два способа доставки: подсказка для отклонённого запроса идёт в `error.data.recovery`, а без запроса — как уведомление `provider/recovery`. «Never send both for one event.»
 
-**Кто поставляет.** `provider-claude-code`, `provider-codex` (его `plugins/provider-codex/src/bridge/bridge.ts` — «the largest worked example»), `provider-pi`, `provider-acp` (собственного моста нет: он реэкспортирует набор ACP) и `examples/plugins/echo-provider` («the smallest»).
+**MCP-серверы и формы.** Другой плагин может добавить в сессию HTTP MCP-серверы через `bb.agents.experimental_contributeMcpServers`. Мост получает их в `mcpServers` при `thread/start`, `thread/resume` и `thread/fork`, но только если в рукопожатии объявил `mcpServers: { http: true }`. Когда MCP-сервер запрашивает ввод у пользователя, `experimental_normalizeMcpElicitation` превращает запрос в данные ожидающего взаимодействия, а `experimental_buildMcpElicitationResult` переводит ответ в результат MCP. Если мост перестаёт ждать ответа, он отправляет `notifications/cancelled` с `requestId`, и bb закрывает карточку.
+
+**Ловушки.** SDK должен быть в `dependencies`, а не только в `devDependencies`; приватные `@bb/*` запрещены; импорт модуля моста не должен ничего запускать (за argv, `dataDir`/`tempDir`, фрейминг stdin и сигналы отвечает загрузчик демона); не создавайте `providerThreadId` из счётчика внутри процесса; каждый запускаемый мостом CLI провайдера получает окружение из `experimental_buildProviderCliEnv(envVars)` и стартует через `experimental_spawnPortableProcess` вместо `spawn`.
+
+**Кто поставляет провайдер.** `provider-claude-code`, `provider-codex` (его `plugins/provider-codex/src/bridge/bridge.ts` — «the largest worked example»), `provider-pi`, `provider-acp` (своего моста нет — он реэкспортирует набор ACP), `bb-harness` (размещён на сервере) и `examples/plugins/echo-provider` («the smallest»).
 
 Справка: `docs/provider-bridge-protocol.md` · `docs/provider-plugin-api.md`.
 
-## Агенты и диалекты ACP
+## ACP-агенты и диалекты
 
-Пять зарегистрированных диалектов, пять агентов в поставке.
+Шесть зарегистрированных диалектов, шесть агентов в поставке.
 
-| provider id | displayName | launch spec |
+| id провайдера | displayName | спецификация запуска |
 |---|---|---|
-| `acp-cursor` | Cursor | `cursor-agent acp` |
 | `acp-opencode` | opencode | `opencode acp` |
 | `acp-omp` | omp | `omp acp` |
 | `acp-grok` | Grok Build | `grok agent stdio` |
 | `acp-hermes-agent` | Hermes Agent | `hermes acp` |
+| `acp-antigravity` | Antigravity | `agy acp` |
+| `acp-fx` | fx | `fx acp` |
 
-Мост поставляет пять диалектов: `acp` (общий), `cursor`, `grok`, `omp` и `opencode`. В собственной документации SDK теперь названы все пять.
+В поставку моста входят шесть диалектов: `acp` (общий), `grok`, `omp`, `opencode`, `fx` и `antigravity`.
 {/* permalink: provider-bridge-acp.ts */}
 
-Выбор происходит в два этапа: приоритет у явного `acpDialect` в опциях моста при регистрации; иначе `basename(launch.command)` сопоставляется с `DIALECT_IDS_BY_COMMAND`, а всё неизвестное откатывается к общему диалекту. Пользовательские агенты берутся из настройки `customAgents`, которую также заполняет официальный реестр ACP (`bb acp add <agent-id>`); они получают префикс `acp-` и значок `"Toolbox"`, а все регистрации ACP делят одно семейство. Плагин добавляет собственный диалект через `experimental_registerAcpDialect({ id, … })`, вызывая его при загрузке модуля в артефакте `bb.host`, который реэкспортирует мост; встроенный id заменить нельзя, реестр существует в одном экземпляре на хостовый артефакт, а хуки диалекта не имеют версий.
+Выбор идёт в два шага: если в опциях моста при регистрации явно указан `acpDialect`, используют его; иначе `basename(launch.command)` сверяют с `DIALECT_IDS_BY_COMMAND`, а всё неизвестное откатывается к общему диалекту. Пользовательские агенты берутся из настройки `customAgents`, которую заполняет и официальный реестр ACP (`bb acp add <agent-id>`); они получают префикс `acp-` и глиф `"Toolbox"`, а все регистрации ACP относятся к одному семейству. Чтобы добавить свой диалект, плагин вызывает `experimental_registerAcpDialect({ id, … })` при загрузке модуля в артефакте `bb.host`, который реэкспортирует мост; встроенный идентификатор заменить нельзя, реестр один на хостовый артефакт, а хуки диалекта не версионируются. Задайте `deferBridgeTools: true` для диалекта, если его агент сохраняет только часть длинного списка инструментов MCP: тогда bb перечислит инструменты с пометкой `experimental_alwaysListed`, а остальные будет отдавать через `bb_search_tools` и `bb_call_tool`.
 
 ## Режим записи моста
 

@@ -1,49 +1,49 @@
 ---
-title: "Анатомия пакета"
-description: "Манифест, правила для зависимостей, шаблон плагина, dist/ и meta.json, определение идентификатора плагина и состояние на диске."
+title: "Устройство пакета"
+description: "Манифест, правило для зависимостей, шаблон плагина, dist/ и meta.json, вычисление идентификатора и состояние на диске."
 sidebar:
   order: 7
 sourceSection: "s2"
-sourceHash: "0428389443a32013ddc79fb4f7f72c1b4fc098d419791c315dd45c4ce210f6c5"
+sourceHash: "6cedfbc5fdeeccc723df190d5dfbef8e23bc55c83e4c31277b2c1a2041cf9885"
 sourcePath: "site/src/content/docs/package.mdx"
 ---
 
-Плагин — это обычный npm-пакет. Здесь подробно разобрано всё, из чего он состоит: манифест, правила разделения зависимостей, шаблон плагина, артефакты сборки с метаданными, логика вычисления идентификатора плагина и состояние на диске. Роль манифеста выполняет `package.json`: его верхний уровень разбирается со схемой `.passthrough()`, а секция `bb` и вложенная `bb.branding` объявлены со `.strict()`, поэтому любой неизвестный ключ внутри `bb` делает манифест невалидным.
-{/* permalink: pluginManifestSchema */}
+Плагин — обычный npm-пакет. Ниже — из чего он состоит: манифест, правило для зависимостей, шаблон плагина, артефакты сборки и их метаданные, вычисление идентификатора и состояние на диске. Манифест плагина — это `package.json`: на верхнем уровне стоит `.passthrough()`, а для блока `bb` и вложенного `bb.branding` — `.strict()`, поэтому неизвестный ключ внутри `bb` ломает манифест.
+{/* permalink: pluginPackageJsonSchema */}
 
 ## Манифест: поля `bb.*` и `engines`
 
-| Поле | Обяз. | За что отвечает | Подводные камни |
+| Поле | Обяз. | Что делает | Подвох |
 |---|---|---|---|
-| `name` | да | npm-имя и единственный источник идентификатора плагина | по соглашению принято `bb-plugin-<x>`; пакеты с областью видимости вроде `@acme/bb-plugin-<x>` тоже подходят; идентификаторы всех плагинов из поставки зарезервированы |
-| `version` | да | вшивается в артефакты | управляемая установка отклоняет `dist/*.meta.json`, если `pluginVersion` не совпадает с манифестом |
-| `engines.bb` | нет | semver-диапазон версий приложения; проверяется в рантайме и при выборе обновления | сборки для разработки (`0.0.0`) не проверяются, но сообщают об этом в результате |
-| `engines.bbPluginSdk` | нет | диапазон SDK; трактуется как нижняя граница, а не верхняя | если поле опущено, манифест считается устаревшим. Установка через `git:` или `npm:` отклонит плагин, если его SDK новее версии на хосте или принадлежит другой мажорной версии; при установке из path во время загрузки плагин получит статус `incompatible` |
-| `bb.name` | да | понятное человеку имя для Settings, каталога и боковой панели | не путать с `name` и идентификатором плагина |
-| `bb.description` | да | одно предложение: карточка во вкладке Browse и первый абзац страницы | укладывайтесь примерно в 140 символов и синхронизируйте текст с `PLUGIN_OVERVIEW.md` |
-| `bb.branding` | да | айдентика плагина; строгий объект | обязательно хотя бы одно из двух полей: `icon` или `logo.light` |
-| `bb.branding.icon` | одно из | имя иконки bb (`"Zap"`) или путь к SVG-файлу плагина (`"./assets/icon.svg"`) | глиф с неймспейсом `"<pluginId>/<name>"` здесь запрещён; путь к файлу плагина обязан заканчиваться на `.svg` |
-| `bb.branding.logo` | нет | `{ light, dark? }`: крупный логотип для свободных мест | `.svg/.png/.webp`; `dark` без `light` вызывает ошибку; `bb plugin build` отклоняет SVG-логотипы со скриптами внутри вектора; автопоиска логотипа в корне нет |
-| `bb.branding.experimental_icons` | нет | `Record<name, "./x.svg">`: собственный набор иконок плагина для строк таймлайна и значков провайдеров | имена должны соответствовать шаблону `[a-z0-9-]` и начинаться с буквы или цифры, ≤48 символов, ≤64 записей; размер файлов ≤32 KiB; валидатор SVG работает только на отказ (запрещены `script/style/iframe/foreignObject/image/a`, обработчики `on*`, href без `#`, `xml:base`); нарушение ломает загрузку плагина с указанием имени иконки |
-| `bb.experimental_providers` | нет | массив объектов `{ kind: "agent", id, displayName }`: объявление провайдеров агента, регистрируемых плагином, ещё до его запуска | позволяет показывать агентов выключенного плагина в списке Settings → Providers; в рантайме никаких возможностей не даёт. Допустим только `kind: "agent"` |
-| `bb.server` | да | серверная точка входа | обязательна даже для чисто интерфейсных плагинов: например, `plugins/scheduled-send/server.ts` сделан намеренной заглушкой. Для установки из path команда `bb plugin build` не нужна: bb сам бандлит TypeScript при загрузке и кэширует результат |
-| `bb.app` | нет | клиентская точка входа → `dist/app.js` + `app.css` + `app.meta.json` | при установке из path и git собирается прямо на месте; npm-пакет обязан поставлять готовую папку `dist/` |
-| `bb.host` | нет, одна | хостовая точка входа под полным доверием в Node 22 ESM → `dist/host.js` | вызывается из собственной серверной точки входа через типизированный host RPC; демон скачивает её лениво и проверяет дайджест |
-| `bb.skills` | нет | переопределяет корни для автоимпорта скиллов | по умолчанию `skills/`; значение `[]` отключает импорт. В репозитории значение буквально задано как `["skills"]` (каталог, а не имена), кроме `plugins/plugin-api-docs`, где импорт отключён через `[]`; 17 плагинов поставляют `skills/` вообще без этого поля |
-| `bb.themes` | нет | массив объектов `{ id, name, description?, css, codeTheme? }` → Settings → Appearance и `bb theme list` | выбираемый id формируется как `plugin:<plugin-id>:<id>`; темы добавляют только загруженные плагины. Ни один плагин из поставки это поле не использует |
+| `name` | да | имя пакета в npm и единственный источник идентификатора плагина | принято писать `bb-plugin-<x>`; пакет со скоупом `@acme/bb-plugin-<x>` тоже подходит; зарезервированы идентификаторы всех плагинов из поставки bb, префикс `bb--`, а также `npm`, `cache`, `runtime` и `snapshots` |
+| `version` | да | записывается в артефакты | управляемая установка отклоняет `dist/*.meta.json`, если `pluginVersion` не совпадает с манифестом |
+| `engines.bb` | нет | semver-диапазон для версии приложения; проверяется в рантайме и при выборе обновления | для dev-сборок (`0.0.0`) проверка пропускается, о чём сообщается в результате |
+| `engines.bbPluginSdk` | нет | диапазон SDK, читается как нижняя граница, а не верхняя | если поля нет, манифест считается устаревшим. Установка из `git:`/`npm:` отклоняет плагин, если его SDK новее, чем у хоста, или отличается мажорной версией; установка по пути при загрузке получает статус `incompatible` |
+| `bb.name` | да | отображаемое название в Settings, магазине и боковой панели | это не `name` и не идентификатор плагина |
+| `bb.description` | да | одно предложение: карточка в Browse и первый абзац страницы | уложитесь в ~140 символов и синхронизируйте с `PLUGIN_OVERVIEW.md` |
+| `bb.branding` | да | оформление плагина; строгий объект | обязательно хотя бы одно поле — `icon` или `logo.light` |
+| `bb.branding.icon` | одно из | имя иконки bb (`"Zap"`) или путь к SVG плагина (`"./assets/icon.svg"`) | глиф с неймспейсом `"<pluginId>/<name>"` здесь запрещён; путь к файлу плагина должен заканчиваться на `.svg` |
+| `bb.branding.logo` | нет | `{ light, dark? }`: крупный логотип для более просторных мест | `.svg/.png/.webp`; `dark` без `light` вызывает ошибку; `bb plugin build` отклоняет SVG-логотип со скриптами; автопоиска логотипа в корне нет |
+| `bb.branding.experimental_icons` | нет | `Record<name, "./x.svg">`: собственный словарь иконок плагина для строк таймлайна и меток провайдеров | имена — `[a-z0-9-]`, начинаются с буквы или цифры, ≤48 символов, ≤64 записей; файлы ≤32 KiB; SVG-валидатор работает только на отклонение (без `script/style/iframe/foreignObject/image/a`, без `on*`, без href, указывающих не на `#`, без `xml:base`); при нарушении загрузка плагина падает и выводит имя иконки |
+| `bb.experimental_providers` | нет | массив `{ kind: "agent", id, displayName }`: объявляет до запуска, каких провайдеров агентов регистрирует плагин | оставляет агентов отключённого плагина в списке Settings → Providers; возможностей в рантайме не даёт. Принимается только `kind: "agent"` |
+| `bb.server` | да | серверная точка входа | обязательна даже для плагина только с UI: `examples/plugins/composer-customization/server.ts` — пустая фабрика. При установке по пути `bb plugin build` не нужен: bb сам собирает TypeScript при загрузке и кеширует результат |
+| `bb.app` | нет | клиентская точка входа → `dist/app.js` + `app.css` + `app.meta.json` | если плагин ставится по пути или из git, она собирается при установке; npm-пакет должен поставляться с готовым `dist/` |
+| `bb.host` | нет, одна | точка входа Node 22 ESM с полным доверием → `dist/host.js` | вызывается из собственной серверной точки входа по типизированному хост-RPC; демон лениво скачивает её и сверяет дайджест |
+| `bb.skills` | нет | меняет корневые каталоги для автоимпорта скиллов | по умолчанию `skills/`; `[]` отключает автоимпорт. В репозитории указано буквально `["skills"]` (каталог, не имена), кроме `plugins/plugin-api-docs`, где автоимпорт отключён через `[]`; большинство плагинов просто используют `skills/`, не задавая это поле |
+| `bb.themes` | нет | массив `{ id, name, description?, css, codeTheme? }` → Settings → Appearance и `bb theme list` | идентификатор для выбора — `plugin:<plugin-id>:<id>`; темы добавляют только загруженные плагины. Ни один плагин из поставки bb это поле не использует |
 
-## `dependencies` против `devDependencies`: асимметричное правило
+## `dependencies` и `devDependencies`: асимметричное правило
 
-**`dependencies`.** Всё, что импортируется во время работы и не шиммируется со стороны bb. Команда `bb plugin build` инлайнит эти зависимости; установка из git резолвит только этот список. Если пакет нужен для сборки, но остался в devDeps, плагин невозможно будет установить из git — в том числе при вызове npm из упакованного CLI, который запускается с `NODE_ENV=production`.
+**`dependencies`.** Всё, что импортируется в рантайме и не подменяется шимами bb. `bb plugin build` встраивает эти пакеты в бандл; установка из git ставит только пакеты из этого списка. Если пакет, нужный для сборки, остался в devDeps, плагин не установится из git — в том числе когда сам упакованный CLI, работающий с `NODE_ENV=production`, запускает npm.
 
-Пакета `zod` намеренно нет в списке шимов: слот для его неймспейса добавил бы +193 KB в несжатом виде / +33 KB brotli к полезной нагрузке загрузки хоста. Поэтому он живёт в `dependencies`. Когда bb собирает клиентский бандл самостоятельно (при установке из path или git), он берёт zod из отдельного версионированного слота (`VERSIONED_RUNTIME_SLOT_BY_SPECIFIER`), который хост подгружает, только если плагин в нём нуждается, и только если мажорная версия zod у плагина совпадает с версией хоста и не новее её; `bb plugin build` бандлит его сам.
+`zod` намеренно не попал в список шимов: слот для его неймспейса добавил бы +193 KB без сжатия / +33 KB в brotli к стартовой загрузке хоста. Поэтому он остаётся в `dependencies`. Когда bb сам собирает клиентский бандл (при установке по пути или из git), он берёт zod из отдельного версионированного слота (`VERSIONED_RUNTIME_SLOT_BY_SPECIFIER`). Хост подгружает этот слот, только когда он нужен плагину, и только если zod у плагина той же мажорной версии, что у хоста, и не новее. `bb plugin build` включает zod в бандл.
 
-Единственное исключение: в плагинах провайдеров `@get-bb/plugin-sdk` остаётся в `dependencies`, поскольку хостовая сборка бандлит субпуть `/provider-bridge` из локальной установки плагина.
+Одно исключение: плагин-провайдер держит `@get-bb/plugin-sdk` в `dependencies`, потому что хостовая сборка включает подпуть `/provider-bridge` из установки самого плагина. Плагин на [новом API плагинов](/ru/advanced/new-api/) держит `@get-bb/plugin` в `dependencies` и требует в `engines.bbPluginSdk` `>=0.6.330` или выше.
 
-**`devDependencies`.** Типы, инструментарий и все шиммируемые пакеты. Единственным источником правды служит `RUNTIME_SLOT_BY_SPECIFIER`. Если отправить шиммируемый пакет в `dependencies`, появится вторая копия синглтона рядом с версией хоста.
+**`devDependencies`.** Типы, инструменты и все пакеты из списка шимов. Единственный источник правды — `RUNTIME_SLOT_BY_SPECIFIER`. Если пакет из списка шимов попадёт в `dependencies`, рядом с копией хоста появится вторая копия синглтона.
 {/* permalink: RUNTIME_SLOT_BY_SPECIFIER */}
 
-Команда `bb plugin types` повторно закрепляет SDK и devDeps, нужные только для типов, за версиями запущенного bb; `bb plugin types --check` служит проверкой в CI: она ничего не пишет на диск и завершается с ненулевым кодом при любых расхождениях.
+`bb plugin types` фиксирует SDK и чисто типовые devDeps на версиях запущенного bb и переносит на место пакет, оказавшийся не в том поле; `bb plugin types --check` — проверка для CI: ничего не записывает и при расхождении завершается с ненулевым кодом.
 
 ```
 // packages/plugin-build/src/runtime-shims.mjs — the full shim list
@@ -53,18 +53,19 @@ react · react-dom · react-dom/client · react/jsx-runtime · react/jsx-dev-run
 @radix-ui/react-{alert-dialog, context-menu, dialog, dropdown-menu, hover-card,
                  menubar, navigation-menu, popover, select, tooltip}
 sonner · vaul · clsx · tailwind-merge · class-variance-authority
-@bb/shared-ui/icon · @bb/shared-ui/question-form-host · @bb/shared-ui/voice-input-textarea
+@bb/shared-ui/icon · @bb/shared-ui/voice-input-textarea
 ```
 
-В тот же файл заложены два правила допуска: (1) семантика синглтона — то есть один React, единое пространство порталов radix, вызов `toast()` должен попадать в тостер хоста, `vaul` мутирует `document.body`, а `@pierre/diffs` требует идентичности контекста; (2) библиотеки, которые иначе дублировал бы каждый плагин: `tailwind-merge ^3`, `clsx ^2`, `cva ^0.7` и `Icon` из shared-ui (~110 KB карты hugeicons на каждую копию).
+В том же файле записаны два правила отбора: (1) семантика синглтона — один React, единое пространство порталов radix, вызов `toast()` должен попадать в тостер хоста, `vaul` мутирует `document.body`, а `@pierre/diffs` требует совпадения контекста; (2) библиотеки, которые иначе дублировал бы каждый плагин: `tailwind-merge ^3`, `clsx ^2`, `cva ^0.7` и `Icon` из shared-ui (~110 KB карты hugeicons на каждую копию).
 
 ## Шаблон `bb plugin new <name>`
 
-У команды нет никаких флагов: ни `--app`, ни `--headless`, ни `--yes`. Шаблон всегда включает клиентскую часть; в README объясняется, что для создания headless-плагина нужно удалить `bb.app`, `app.tsx`, `components/`, `hooks/`, `lib/`. Каталог всегда получает имя `bb-plugin-<derived-id>`, независимо от области видимости.
+Единственный флаг — `--preview-api`: он создаёт шаблон на [новом API плагинов](/ru/advanced/new-api/) с другим набором файлов — не тем, что показан ниже. Шаблон всегда включает фронтенд; в README сказано, что для плагина без интерфейса нужно удалить `bb.app`, `app.tsx`, `components/`, `hooks/`, `lib/`. Каталог всегда называется `bb-plugin-<derived-id>`, независимо от скоупа.
 
 ```
 bb-plugin-<id>/
-├── package.json        # manifest: version 0.1.0, type module, engines {bb, bbPluginSdk}
+├── package.json        # manifest: version 0.1.0, type module, engines {bb, bbPluginSdk},
+│                       #   keywords ["bb-plugin"], an empty bbMarketplace block
 ├── server.ts           # server entry: a todo store on bb.storage.kv → RPC + CLI + skill
 ├── app.tsx             # app entry: definePluginApp + one navPanel
 ├── tsconfig.json       # strict, ES2022, moduleResolution bundler, paths {"@/*": ["./*"]}
@@ -81,8 +82,8 @@ bb-plugin-<id>/
 └── lib/ portal-scope.ts · utils.ts
 ```
 
-:::note[Чего нет в шаблоне]
-Каталог `types/` (SDK берётся из npm, и тесты проверяют его отсутствие), конфиг vitest с файлом теста, `app.css`, `dist/`. Строка из changelog 0.41 «scaffold with a test that runs» текущему шаблону не соответствует.
+:::note[Чего шаблон не создаёт]
+Каталог `types/` (SDK приходит из npm, а его отсутствие проверяет тест), конфиг vitest и файл с тестом, `app.css`, `dist/`. Строка «scaffold with a test that runs» из changelog версии 0.41 не соответствует текущему шаблону.
 {/* permalink: scaffoldPlugin */}
 :::
 
@@ -90,11 +91,11 @@ bb-plugin-<id>/
 
 | Артефакт | Файлы |
 |---|---|
-| сервер (всегда) | `dist/server.js`, `server.js.map`, `server.meta.json` |
-| клиент (если есть `bb.app`) | `dist/app.js`, `app.css`, `app.meta.json` |
-| хост (если есть `bb.host`) | `dist/host.js`, `host.js.map`, `host.meta.json` |
+| серверный (всегда) | `dist/server.js`, `server.js.map`, `server.meta.json` |
+| клиентский (если есть `bb.app`) | `dist/app.js`, `app.css`, `app.meta.json`, а также `chunks/*.js`, если в коде есть `import()` или `experimental_lazy` |
+| хостовый (если есть `bb.host`) | `dist/host.js`, `host.js.map`, `host.meta.json` |
 
-Все три артефакта собираются через esbuild во временную папку `mkdtemp` внутри `dist/` и переименовываются на месте.
+Все три собираются через esbuild в каталог `mkdtemp` внутри `dist/`, после чего переименованием переносятся на место.
 
 ```jsonc
 // packages/plugin-build/src/plugin-artifact-meta.ts
@@ -108,20 +109,22 @@ bb-plugin-<id>/
 }
 // host.meta.json adds a seventh field:
 // "artifactDigest": "<sha256 hex of host.js>"
-// app.meta.json adds "runtimeSlots": the shimmed host modules the bundle imports
+// app.meta.json adds "runtimeSlots": the shimmed host modules the bundle imports.
+// With chunks its artifactFormatVersion is 2, and it also adds "chunks",
+// "entryChunks" and "chunkRuntimeSlots"
 ```
 
-На принимающей стороне `validatePluginArtifactMeta` требует, чтобы `sdkMajor` совпадал с текущим `PLUGIN_SDK_MAJOR`, а `pluginId` и `pluginVersion` — с манифестом; поле `builtWith.pluginSdkVersion` должно содержать корректный semver и совпадать с `sdkVersion`. Пока `PLUGIN_SDK_MAJOR` равен 0, предварительно собранный `dist/server.js` используется только тогда, когда его `sdkVersion` совпадает с работающим SDK; в противном случае bb игнорирует его и собирает серверную точку входа заново из исходников.
+На принимающей стороне `validatePluginArtifactMeta` требует, чтобы `sdkMajor` совпадал с текущим `PLUGIN_SDK_MAJOR`, а `pluginId`/`pluginVersion` — с манифестом; `builtWith.pluginSdkVersion` должен быть корректным semver и равняться `sdkVersion`. Пока `PLUGIN_SDK_MAJOR` равен 0, bb использует предсобранный `dist/server.js`, только если его `sdkVersion` совпадает с запущенным SDK; иначе игнорирует его и собирает серверную точку входа из исходников.
 {/* permalink: validatePluginArtifactMeta */}
 
-## Определение идентификатора плагина
+## Вычисление идентификатора плагина
 
 ```
 // packages/domain/src/plugin-id.ts — derivePluginId
 1. if the package name is scoped, take the segment after "/"
 2. strip the leading "bb-plugin-"
 3. lowercase; any character outside [a-z0-9-] → "-"; trim "-" at the edges
-4. an empty result throws
+4. an empty result throws, and so do npm, cache, runtime and snapshots
 
 pluginIdSchema = /^[a-z0-9][a-z0-9-]*$/u
 
@@ -132,13 +135,15 @@ bb-plugin-bb--git      → bb--git        // directory plugins/git
 
 {/* permalink: derivePluginId */}
 
-Идентификатор служит неймспейсом для маршрутов, хранилища, настроек и команд CLI. Он не обязан совпадать с именем каталога: в именах пакетов у более новых плагинов из поставки используется префикс `bb--`, поэтому каталог `plugins/git` получает идентификатор `bb--git`. Команда `bb plugin new` также отклоняет зарезервированные имена встроенных команд core.
+Идентификатор служит неймспейсом для маршрутов, хранилища, настроек и CLI-команд. Он не обязан совпадать с именем каталога: у более новых плагинов из поставки bb в имени пакета стоит префикс `bb--`, поэтому у `plugins/git` идентификатор — `bb--git`. Команда `bb plugin new` дополнительно отклоняет зарезервированные имена команд ядра.
 
 ## Состояние на диске
 
 ```
 <dataDir>/plugins/<id>/data.db          its own SQLite (WAL, busy_timeout 5000, incremental auto-vacuum)
 <dataDir>/plugins/<id>/secrets/         secret settings, one file per key, + .http-token
+<dataDir>/plugins/<id>/files/           bb.storage.experimental_directory(), mode 0700; in the rollback copy,
+                                        deleted on uninstall
 <dataDir>/plugins/<id>/logs/plugin.log  JSONL, rotated into plugin.log.1 at 5 MiB
 <dataDir>/plugins/git/ · npm/           managed installs
 <dataDir>/plugins/snapshots/<id>/       the state copy taken before an update, for rollback
@@ -151,5 +156,5 @@ bb-plugin-bb--git      → bb--git        // directory plugins/git
 <daemonDataDir>/plugin-host-artifacts/<encoded id>/<sha256>/host.mjs   the artifact cache
 ```
 
-В упакованном приложении `dataDir` по умолчанию указывает на `~/.bb/`, а `pnpm dev` переносит его в `~/.bb-dev/<checkout-instance>/`. Именно поэтому существует `bb.server.experimental_dataDir` вместо «guess `~/.bb`».
+У упакованного приложения `dataDir` по умолчанию — `~/.bb/`, а `pnpm dev` переносит его в `~/.bb-dev/<checkout-instance>/`. Именно для этого существует `bb.server.experimental_dataDir`: чтобы не приходилось «угадывать `~/.bb`». Считайте этот каталог доступным только для чтения, а собственные файлы пишите в `bb.storage.experimental_directory()`.
 {/* permalink: bb.server.experimental_dataDir */}

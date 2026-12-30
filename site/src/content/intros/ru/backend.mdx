@@ -1,38 +1,41 @@
 ---
-title: "Серверный API: BbPluginApi"
-description: "Единственный объект, который получает серверная точка входа: 22 неймспейса, onDispose, onInstall, один внутренний метод и числовые лимиты."
-sourceHash: "301d5171c514bb7de4266364c4ff4ea691563947a34a010c131412d68931d3c5"
+title: "Бэкенд-API: BbPluginApi"
+description: "Единственный объект, который получает серверная точка входа (22 поля плюс experimental_experiment, onDispose, onInstall и четыре внутренних свойства), и его числовые лимиты."
+sourceHash: "8945dd77a155eb02ef7d581c115a49230e629ca3739d24c3db37cda1880c632d"
 sourcePath: "site/src/content/intros/backend.mdx"
 ---
-Здесь описан единственный объект, который получает серверная точка входа: 22 его неймспейса, методы `onDispose` и `onInstall`, а также внутренний `internal_DO_NOT_USE_recordPluginUse` — по порядку объявления, вместе со сводкой числовых лимитов. Префикс `experimental_` есть ровно у пяти корневых полей; у `hosts` и `sdk` его нет, хотя их основные члены его содержат.
+
+Здесь — единственный объект, который получает серверная точка входа, и таблица числовых лимитов. У него 22 публичных поля, методы `experimental_experiment`, `onDispose` и `onInstall`, а ещё четыре свойства с префиксом `internal_DO_NOT_USE_`. Ниже они идут в порядке объявления. Ровно шесть корневых свойств начинаются с `experimental_`; у `hosts` и `sdk` этого префикса нет, хотя у их основных свойств он есть.
 {/* permalink: BbPluginApi */}
 
-:::note[Несуществующие неймспейсы]
-Частые ошибочные догадки: `bb.info`, `bb.ws`, `bb.threads`, `bb.dispatch`, `bb.metadata`, `bb.commands`, `bb.schedules`, `bb.services`, `bb.machines` (на самом деле `bb.experimental_machines`), `bb.ai`, `bb.browsers`, `bb.host` в единственном числе, `bb.db`, `bb.defineCli` (это свободная функция).
-Веб-сокеты находятся в `bb.http.experimental_websocket`, браузеры — в `bb.sdk.experimental_desktopBrowsers`, cron — в `bb.background.schedule`, а метаданные тредов — в `bb.sdk.threads.getPluginMetadata`.
+:::note[Неймспейсы, которых нет]
+Часто ищут по ошибке: `bb.info`, `bb.ws`, `bb.threads`, `bb.dispatch`, `bb.metadata`, `bb.commands`, `bb.schedules`, `bb.services`, `bb.machines` (на самом деле `bb.experimental_machines`), `bb.ai`, `bb.browsers`, `bb.host` (в единственном числе), `bb.db`, `bb.defineCli` (это отдельная функция).
+WebSocket лежит в `bb.http.experimental_websocket`, браузеры — в `bb.sdk.experimental_desktopBrowsers`, cron — в `bb.background.schedule`, а метаданные треда — в `bb.sdk.threads.getPluginMetadata`.
 :::
 
 ## Числовые лимиты
 
 | Лимит | Значение | Где |
 |---|---|---|
-| значение `kv` | 256 KB | `host-policy.ts` |
-| неймспейс метаданных треда | 256 KiB | `backend-contract.ts` |
-| вывод CLI (stdout + stderr) | 32 MiB, отклоняется целиком | `backend-contract.ts` |
-| `requestInput` | пейлоуд 64 KiB · заголовок 160 символов · таймаут 10 мин по умолчанию, потолок 7 дней | `plugin-interaction-limits.ts` |
-| подписи строк отображения | 80 символов | `host-policy.ts` |
+| значение `kv` | 256 КБ | `host-policy.ts` |
+| неймспейс метаданных треда | 256 КиБ | `backend-contract.ts` |
+| вывод CLI (stdout + stderr) | 32 МиБ, отклоняется целиком | `backend-contract.ts` |
+| `requestInput` | пейлоад 64 КиБ · заголовок 160 символов · таймаут по умолчанию 10 мин, максимум 7 дней | `plugin-interaction-limits.ts` |
+| подписи строк в представлении | 80 символов | `host-policy.ts` |
 | собственные инструкции инструмента | 4096 символов | `host-policy.ts` |
-| инструкции из `configure` и `contributeInstructions` | 32 768 символов; более длинный текст обрезается | `host-policy.ts` |
-| выбор `configure` | 256 id | `host-policy.ts` |
-| переопределение параметров инструмента | 128 KiB | `host-policy.ts` |
-| `experimental_bridgeOptions` | 64 KiB, валидируются и замораживаются при регистрации | `host-policy.ts` |
-| записи переменных окружения провайдера | 32 имени, `[A-Z_][A-Z0-9_]*` | `host-policy.ts` |
-| фабрика плагина | 30 с | `plugin-runtime.ts` |
-| хук диспетчеризации | 10 с, fail-closed | `plugin-hook-registry.ts` |
-| `search` упоминаний | 2 с, изолирован от сбоев | `backend-contract.ts` |
-| `resource` окружения | 16 KiB | `backend-events.md` |
-| хостовый RPC | 32 MiB на вход / 8 MiB на выход, 30 с по умолчанию, потолок 30 минут | `plugin-host-rpc.ts` |
-| хостовый артефакт | 256 MiB, проверен по sha256 | `host-daemon-contract/src/protocol.ts` |
+| инструкции из `configure` и `contributeInstructions` | 32 768 символов; текст сверх лимита обрезается | `host-policy.ts` |
+| выборка `configure` | 256 идентификаторов | `host-policy.ts` |
+| переопределение параметра инструмента | 128 КиБ | `host-policy.ts` |
+| источник инструментов (`experimental_registerToolSource`) | 128 инструментов, 128 неймспейсов | `host-policy.ts` |
+| добавленные MCP-серверы на сессию | 16 | `host-policy.ts` |
+| `experimental_bridgeOptions` | 64 КиБ, проверяются и замораживаются при регистрации | `host-policy.ts` |
+| переменные среды провайдера | 32 имени, `[A-Z_][A-Z0-9_]*` | `host-policy.ts` |
+| фабрика плагина | 30 с; перед этим до 60 с на чтение и сборку файлов | `plugin-runtime.ts` |
+| хук диспетчеризации | 10 с, при сбое — запрет; у `thread.delete_finalize` тот же лимит, но при сбое — ожидание | `plugin-hook-registry.ts` |
+| `search` для упоминаний | 2 с, сбои изолируются | `backend-contract.ts` |
+| `resource` окружения | 16 КиБ | `backend-events.md` |
+| хостовый RPC | 32 МиБ на вход / 8 МиБ на выход, по умолчанию 30 с, максимум 30 минут | `plugin-host-rpc.ts` |
+| хостовый артефакт | 256 МиБ, с проверкой sha256 | `host-daemon-contract/src/protocol.ts` |
 | остановка сервиса | 5 с → `degraded` | `plugin-runtime.ts` |
 
 {/* permalink: host-policy.ts */}

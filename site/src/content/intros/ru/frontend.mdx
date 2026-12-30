@@ -1,10 +1,10 @@
 ---
 title: "Клиентский API: definePluginApp"
-description: "Билдер и шесть его поверхностей регистрации, 32 метода-слота, хуки, встраиваемые компоненты хоста, стилизация и изоляция сбоев."
-sourceHash: "0098b4f750bddd651b133cd44c221e3335ae5b19b4b05ca9cd35cb8fdd17beb9"
+description: "Билдер и шесть его поверхностей регистрации, 39 методов-слотов, хуки, встраиваемые компоненты хоста, стилизация и изоляция сбоев."
+sourceHash: "8f56f76968bc777897947d5e719cdc464a9824a73fe9b9e198d525845326f0dc"
 sourcePath: "site/src/content/intros/frontend.mdx"
 ---
-Справочник по клиентскому API: билдер и шесть его поверхностей регистрации, 32 метода-слота, хуки, встраиваемые компоненты хоста, стилизация и изоляция сбоев. У `@get-bb/plugin-sdk/app` нет собственного рантайма: пакет читает `globalThis.__bbPluginRuntime.pluginSdkApp`, а при сборке спецификатор импорта заменяется шимом на этот же глобальный объект. Поэтому бандл плагина работает только внутри bb, а импорт пакета за пределами хоста возвращает `undefined`, не роняя загрузку модуля.
+Справочник по клиентскому API: билдер и шесть его поверхностей регистрации, 39 методов-слотов, контекст колбэков, хуки, встраиваемые компоненты хоста, стилизация и изоляция сбоев. У `@get-bb/plugin-sdk/app` нет собственного рантайма: пакет читает `globalThis.__bbPluginRuntime.pluginSdkApp`, а при сборке спецификатор импорта заменяется шимом на этот же глобальный объект. Поэтому бандл плагина работает только внутри bb, а импорт пакета за пределами хоста возвращает `undefined`, не роняя загрузку модуля.
 {/* permalink: @get-bb/plugin-sdk/app */}
 
 ## Билдер: шесть поверхностей регистрации
@@ -17,7 +17,7 @@ export function definePluginApp(setup: PluginAppSetup): PluginAppDefinition;
 
 app.experimental_icons        // ExperimentalAppIcons        experimental
 app.commands                  // PluginAppCommands           stable
-app.slots                     // PluginAppSlots — 32 methods stable
+app.slots                     // PluginAppSlots — 39 methods stable
 app.composer                  // PluginAppComposer           stable
 app.contentScripts            // PluginAppContentScripts     stable
 app.experimental_sidebarFooter// ExperimentalSidebarFooter   experimental
@@ -36,13 +36,28 @@ app.experimental_sidebarFooter// ExperimentalSidebarFooter   experimental
 - `messageDirective.id`: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 - `timelineRenderer.kind`: `/^(tool|[a-z0-9-]+\/[a-z0-9-]+)$/u`
 - `navPanel.path`: тот же шаблон, что и для идентификатора («it becomes a URL segment»)
-- `fileOpener.extensions`: каждое значение `/^[a-z0-9]+$/`, в нижнем регистре и без точки
+- `fileOpener.extensions`: каждое значение `/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/`, в нижнем регистре и без точки; `experimental_filenames` принимает точные имена или шаблоны с `*`, например `.env.*`
 - Неизвестные поля регистрации отклоняются; переименованные ключи nav-panel отклоняются с подсказкой о новом имени
 - Идентификаторы уникальны внутри вида слота; команды делят единый неймспейс между `app.commands.register` и устаревшим `app.slots.commandPaletteAction`
 - `layout` принимает только значения `"padded"` или `"flush"`; `run`/`isAvailable`/`mount`/`onActivate` обязаны быть функциями
 
-Собранная структура — `CollectedPluginAppRegistrations`, те же 38 корзин, которые тестовый harness возвращает как `CapturedPluginApp`.
+Собранная структура — `CollectedPluginAppRegistrations`, те же 45 групп регистраций, которые тестовый harness возвращает как `CapturedPluginApp`.
 {/* permalink: CollectedPluginAppRegistrations */}
+
+## Контекст колбэков
+
+Колбэки не могут вызывать хуки, поэтому bb передаёт им те же инструменты аргументами. Команды, действия с сообщениями, действия с тредами, действия панелей, действия футера боковой панели и колбэки композера получают `{ sdk, navigate, panel, composer, threadRequests }` вместе со своими полями:
+
+- `sdk` — клиент `useSdk()` вашего плагина, а `navigate` — его `useBbNavigate()`.
+- `panel` — контроллер боковой панели, тот же объект, который возвращает `experimental_useAppPanel()`. Раньше поле называлось `experimental_panel`; в собранных плагинах старое имя по-прежнему работает.
+- `composer` — композер, с которым работает колбэк, или null.
+- `threadRequests` запускает собственные сценарии bb Archive и Delete, с их подтверждением и Undo.
+
+`navigate`, `panel` и `composer` действуют на той поверхности, которая вызвала колбэк.
+
+### Загрузка интерфейса по требованию
+
+При запуске bb загружает `app.js` каждого включённого плагина, поэтому держите эту точку входа небольшой. `experimental_lazy(() => import("./Panel.js"))` возвращает компонент, который передают прямо в слот; компонентом служит экспорт модуля по умолчанию. Вызывайте его один раз на уровне модуля. bb скачивает чанк, когда запуск завершится, а чанк, который не удалось загрузить, роняет только свой слот.
 
 ## Хуки
 
@@ -52,18 +67,23 @@ app.experimental_sidebarFooter// ExperimentalSidebarFooter   experimental
 | `useRealtime(channel, handler)` | `void`, активен, пока компонент смонтирован | stable |
 | `useRealtimeConnectionState()` | `"connecting" \| "connected" \| "reconnecting"` | stable |
 | `useSettings()` | `{ values: Record<string, string\|number\|boolean> \| undefined; isLoading }` (только несекретные) | stable |
-| `useBbContext()` | `{ projectId: string \| null; threadId: string \| null }`: полный контекст маршрута, треда и проекта | stable |
-| `useBbNavigate()` | `toThread` · `toProject` · `toPluginPanel` · `toCompose` · `openUrl` · `experimental_openFilePreview` · `experimental_openFileExternally` · `experimental_openTerminal`; каждое булево значение означает «the host accepted», а не «the I/O finished» | stable |
+| `useBbContext()` | `{ projectId: string \| null; threadId: string \| null; experimental_pluginPanel }`: это весь контекст маршрута, треда и проекта; `experimental_pluginPanel` называет страницу плагина на экране или равен null | stable |
+| `useBbNavigate()` | `toThread` · `toProject` · `toPluginPanel` · `toCompose` · `openUrl` · `experimental_openFilePreview` · `experimental_openFileExternally` · `experimental_openTerminal` · `experimental_toSettings` · `experimental_toPluginManagement` · `experimental_threadHref` · `experimental_settingsHref`. `toThread` принимает `{ split, messageSeq }`, чтобы открыть сплит или показать одно сообщение; каждое булево значение означает «the host accepted», а не «the I/O finished» | stable |
 | `experimental_useAppPanel()` | контроллер боковой панели: `openTab` · `toggleTab` · `close` · `getTabs` · `selectTab` · `closeTab`; заменяет `openThreadPanel`, `openFixedTab` и `ctx.openPanel` | `experimental_` |
 | `experimental_usePanelTabs()` | `{ open, selectedKey, tabs }`: все открытые вкладки (bb и других плагинов) в порядке полосы вкладок | `experimental_` |
 | `experimental_useTabVisible()` | `boolean`: true, пока вызвавшая вкладка выбрана, а боковая панель открыта | `experimental_` |
 | `experimental_useFixedTabTarget(tab)` | `{ sequence, target, clear() } \| null` | `experimental_` |
 | `useComposer()` | см. ниже: запись черновика, блокировка, упоминания, отправка, выбор параметров | stable |
 | `useComposers()` | все композеры на экране, куда монтируются кастомизации композера, начиная с самого раннего | stable |
-| `useComposerView()` | `{ scope, layout: "expanded"\|"compact"\|"zen", draft:{text,isEmpty,attachmentCount}, run:{isRunning,isSubmitting} }` | stable |
+| `experimental_useActiveComposer()` | активный композер поверхности в фокусе или null; для оверлеев и страниц плагина | `experimental_` |
+| `useComposerView()` | `{ scope, layout, draft, run }`; заменён на `useComposer()` и оставлен для старых плагинов | stable |
+| `experimental_useThread(threadId)` · `experimental_useEnvironment(id)` | один тред или одно окружение в актуальном состоянии: `status` равен `loading`, `ready`, `notFound` или `error` | `experimental_` |
+| `experimental_useConversationOutline(threadId, role)` · `experimental_useTimelineViewport()` | промпты или ответы треда; сообщения, которые сейчас видны | `experimental_` |
 | `experimental_useSidebarThreads(options?)` | `{ status, threads, projects, sections }`; читает кэш хоста и подписки realtime без дополнительных запросов; длина списка не ограничена, а идентичность объектов стабильна, поэтому используйте виртуализацию (windowing) для строк | `experimental_` |
 | `experimental_useThreadActions(thread, options?)` | все действия меню для одного треда (сначала из bb) в порядке меню; хуки `useData` из регистраций выполняются один раз для приложения | `experimental_` |
-| `experimental_useSidebarThreadActions()` | `open` · `openNewThread` · `setPinned` · `setRead` · `rename` (без диалога) · `archive` (с дочерними) · `requestDelete` (открывает подтверждение bb; тихое удаление намеренно отсутствует); заменён на `experimental_useThreadActions` и оставлен для старых плагинов | `experimental_` |
+| `experimental_useSidebarThreadActions()` | `open` · `openNewThread` · `setPinned` · `setRead` · `rename` (без диалога) · `archive` (с дочерними) · `requestDelete` (открывает подтверждение bb; тихое удаление намеренно отсутствует); заменён на `experimental_useThreadActions` и `experimental_useThreadRequests` и оставлен для старых плагинов | `experimental_` |
+| `experimental_useThreadRequests()` | `requestArchive(ids)` · `requestDelete(ids)`: собственные сценарии bb | `experimental_` |
+| `experimental_useCommandShortcut(commandId)` | сочетание клавиш, назначенное вашей команде, в формате платформы, или null | `experimental_` |
 | `experimental_useSidebarThreadSplit(threadId)` | `{ splitProps, isAvailable, layout }` | `experimental_` |
 | `experimental_useProviders()` | `{ status, providers }`: закэшированный список провайдеров на хосте, чтобы плагину не приходилось вендорить их имена и иконки | `experimental_` |
 | `experimental_useCodeTheme()` | `{ mode, name, theme }`: настоящий документ темы VS Code; используйте его, только если рендерите код своим движком (Monaco, CodeMirror), и не аппроксимируйте палитру из `--canvas`/`--ink` | `experimental_` |
@@ -73,7 +93,7 @@ app.experimental_sidebarFooter// ExperimentalSidebarFooter   experimental
 
 {/* permalink: app-contract.ts */}
 
-Хуков `useTheme`, `useThread`, `useProject` и `useRoute` не существует. Хук `experimental_useSidebarThreadPullRequest` упразднён: кастомная строка плагина отображает состояние пулреквеста через `experimental_ThreadRowMetadata`. `PluginSidebarThreadIndicator` — это уже вычисленный тип статуса (`"unread-error" | "waiting-for-input" | "working-draft" | "workflow" | "background-agent" | "background-command" | "plan-mode" | "runtime" | "queued-failed" | "draft" | "unread-success" | "queued-waiting" | "none"`). В SDK нет готового компонента для статуса: отрисуйте собственный глиф, а незнакомые значения воспринимайте как `"none"`, поскольку bb со временем добавляет новые типы.
+Хуков `useTheme`, `useProject` и `useRoute` не существует. Хук `experimental_useSidebarThreadPullRequest` упразднён: кастомная строка плагина отображает состояние пулреквеста через `experimental_ThreadRowMetadata`. `PluginSidebarThreadIndicator` — это уже вычисленный тип статуса (`"unread-error" | "waiting-for-input" | "working-draft" | "workflow" | "background-agent" | "background-command" | "plan-mode" | "runtime" | "queued-failed" | "draft" | "unread-success" | "queued-waiting" | "none"`). Отрисовывайте его через `experimental_ThreadStatusGlyph`: он использует иконки, цвета и подписи самого bb.
 
 ### `useComposer()`: куда попадают записи
 
@@ -100,13 +120,16 @@ experimental_openPopup · experimental_closePopup
 
 | Экспорт | Пропсы | Стабильность |
 |---|---|---|
-| `ThreadChat` | `{ threadId, variant?: "full"\|"compact"\|"timeline", layout?: "contained"\|"document", focusRequest?, permissionPolicy?: "inherit"\|"editable", className?, leadingContent?, messageActions? }` | stable |
-| `Markdown` | `{ content, className?, experimental_document?: { threadId, rootPath, target } }` | stable |
+| `ThreadChat` | `{ threadId, variant?: "full"\|"compact"\|"timeline", layout?: "contained"\|"document", focusRequest?, permissionPolicy?: "inherit"\|"editable", className?, leadingContent?, experimental_messageActions? }` | stable |
+| `Markdown` | `{ content, className?, experimental_document?: { threadId, rootPath, target }, experimental_message? }` | stable |
 | `UrlLink` | `{ href }` плюс пропсы ссылки | stable |
 | `experimental_FileLink` | `{ target: ExperimentalLiveFileTarget, location?: ExperimentalFileLocation \| null }` | `experimental_` |
 | `experimental_NewThreadComposer` | `{ onSubmit, default*…, initialPrompt?, placeholder?, layout?, focusRequest?, draftKey? }` | `experimental_` |
-| `experimental_ProviderModelPicker` | `{ value: { providerId, model, reasoningLevel, serviceTier? }, onChange, routing?, allowProviderChange?, align?, disabled? }` | `experimental_` |
-| `experimental_PermissionModePicker` | `{ providerId, value, onChange, routing?, align? }` | `experimental_` |
+| `experimental_FollowUpComposer` | `{ threadIds, projectId, environmentId, providerId, onSubmit, destination?, executionControls?, … }`: одно сообщение в существующие треды | `experimental_` |
+| `experimental_ProviderModelPicker` | `{ value: { providerId, model, reasoningLevel, serviceTier? }, onChange, routing?, allowProviderChange?, align?, disabled?, mixed?, className? }` | `experimental_` |
+| `experimental_PermissionModePicker` | `{ providerId, value, onChange, routing?, align?, disabled?, className? }` | `experimental_` |
+| `experimental_ThreadInfo` | `{ threadId, … }`: всё содержимое вкладки Info, для вашей собственной вкладки треда | `experimental_` |
+| `experimental_WideBlock` | позволяет блоку в сообщении выйти за ширину текстовой колонки | `experimental_` |
 | `experimental_BranchPicker` | `{ hostId, projectId, value, onChange, label?, placeholder?, disabled? }` | `experimental_` |
 | `experimental_SourceCode` | `{ content, path, overflow?, highlightedLines?, className? }` | `experimental_` |
 | `experimental_Diff` | `{ patch, path, view?, overflow?, showLineNumbers?, experimental_fullFileContents? }` | `experimental_` |
@@ -116,10 +139,10 @@ experimental_openPopup · experimental_closePopup
 | `experimental_ProviderIcon` | `{ providerKind, provider: { id, logoUrl?, icon?, strings? }, fallback? (Code), className? }` | `experimental_` |
 
 - Для компонентов `experimental_*` обязателен алиас в JSX: JSX воспринимает имена со строчной буквы как встроенные HTML-элементы, и `<experimental_Diff />` просто не скомпилируется. Переименовывайте их при импорте: `import { experimental_Diff as Diff, experimental_FileLink as FileLink } from "@get-bb/plugin-sdk/app"`.
-- `ThreadChat` — сознательное исключение из правила «the SDK ships no UI kit»: хост сам управляет загрузкой таймлайна, стримингом, черновиками, отправкой/очередью/управлением/остановкой (send/queue/steer/stop), вложениями, элементами управления выполнением, ожидающими взаимодействиями (pending interactions) и отметками о прочтении. Не проксируйте данные треда через собственный RPC. Значение `permissionPolicy: "inherit"` (по умолчанию) привязывает отправку к разрешённому для треда дефолту и отключает пикер, поэтому поверхность плагина не может расширить права доступа.
+- `ThreadChat` — это собственный чат bb, а не часть UI-кита: UI-кит в SDK не входит. Хост сам управляет загрузкой таймлайна, стримингом, черновиками, отправкой/очередью/управлением/остановкой (send/queue/steer/stop), вложениями, элементами управления выполнением, ожидающими взаимодействиями (pending interactions) и отметками о прочтении. Не проксируйте данные треда через собственный RPC. Значение `permissionPolicy: "inherit"` (по умолчанию) привязывает отправку к разрешённому для треда дефолту и отключает пикер, поэтому поверхность плагина не может расширить права доступа.
 - `experimental_Diff` получает общий пул воркеров подсветки синтаксиса из контекста React: в панелях треда и навигационных панелях он есть, а в секциях главной страницы и настроек — нет, поэтому код там рендерится без подсветки, но не падает с ошибкой.
 - `experimental_NewThreadComposer` позволяет выбрать параметры, но тред создаёт ваш плагин. Черновик очищается после успешного завершения `onSubmit` и сохраняется, если возникла ошибка. Пропсы `default*` служат начальными значениями и сравниваются по значению при каждом рендере: изменение любого из них после монтирования сбрасывает весь выбор заново, включая то, что пользователь настроил вручную.
-- Удалено: старые компоненты `EmptyState`, `PageBody` и `Spinner` убраны. Пишите свои; примеры реализации есть в `plugins/github/components/`.
+- SDK не экспортирует `EmptyState`, `PageBody` и `Spinner`. Вендорите `@bb/empty-state` и `@bb/activity-motion` из реестра bb, а тело страницы напишите сами.
 
 ## Стилизация: изолирование скоупа, шимы, токены
 
@@ -131,13 +154,12 @@ export function pluginScopeRoots(pluginId: string): string {
 // the effective selector:
 // :where([data-bb-plugin=<id>],[data-bb-plugin-root]:not([data-bb-plugin]))
 // :where() keeps the scoping from adding specificity.
-// The host wrapper sets the attributes: PluginSlotMount.tsx renders
-// <div data-bb-plugin-root="" data-bb-plugin={pluginId} className="contents">
+// The host wrapper sets the attributes: PluginSlotMount.tsx spreads
+// pluginRootProps(pluginId) from portal-scope.ts onto its wrapper <div>
 ```
 
 - Переписывается только блок `@layer utilities`, и каждое правило получает две ветки: селектор-потомок `${scope} ${selector}` и составной селектор `${scope}${selector}`; для `+`/`~` остаётся только ветка потомка. Правило класса вне слоя utilities приводит к сбою сборки, поскольку оно утекло бы на страницу хоста.
-- Директива `@scope` намеренно не используется из-за накладных расходов на пересчёт стилей (style-recalc) в WebKit; правило репозитория в `AGENTS.md` напрямую ссылается на этот файл.
-- bb отдаёт стили плагина без второй ветки (`dropAnonymousPluginRootScope`), поэтому они соответствуют только собственному UI плагина. Файл `app.js`, который устанавливает `data-bb-plugin-root` без `data-bb-plugin`, сохраняет более медленный устаревший скоуп, о чём сборка выдаёт предупреждение.
+- bb отдаёт стили плагина, заменив этот скоуп одним атрибутом, `data-bb-plugin-scope-<id>` (`keyPluginScopeOnAttribute`), поэтому они применяются только к интерфейсу самого плагина. Файл `app.js`, который устанавливает `data-bb-plugin-root` без `data-bb-plugin`, сохраняет более медленный устаревший скоуп, о чём сборка выдаёт предупреждение.
 - Собственный `app.css` плагина конкатенируется после изолированного вывода и не изолируется скоупом.
 - Время жизни таблицы стилей: тег `<link rel="stylesheet" data-bb-plugin-css="<id>">` в `document.head` управляется подсчётом ссылок с задержкой в 1500 мс при освобождении, а `usePluginCss` вызывается внутри `useInsertionEffect`. Это не глобальный хук для стилей приложения: общесистемные палитры объявляются через `bb.themes` в манифесте.
 - Цвета: только классы токенов Tailwind от хоста (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-destructive`). Никаких кастомных цветов `@theme`, написанных вручную `oklch(...)` или литералов серого цвета: проход Tailwind при сборке генерирует утилитарные классы только для темы по умолчанию, а захардкоженные цвета ломают пользовательские палитры. Каждый режим задаёт два якоря — `--canvas` и `--ink`, а остальные нейтральные оттенки вычисляются через `color-mix`; вам не нужно читать их напрямую.
@@ -150,7 +172,7 @@ export function pluginScopeRoots(pluginId: string): string {
 |---|---| 
 | исключение при рендере аддитивного слота | плашка crash chip «plugin `<id>` crashed» или ваш собственный `crashFallback` |
 | исключение в слоте замены | откат к собственному компоненту bb через `crashFallback={<PluginOwnerRenderer />}` |
-| исключение в списке тредов или навигации боковой панели | интерфейс bb плюс toast |
+| исключение в списке тредов, композере или навигации боковой панели | вместо него собственный компонент bb плюс toast |
 | исключение внутри `messageDirective` | исходный текст директивы |
 | не удалось загрузить бандл | `status: "failed"`, зафиксированная генерация деактивируется, регистрации и CSS отзываются |
 | исключение в `setup` | предыдущая генерация деактивируется, регистрации и CSS не публикуются |
@@ -158,8 +180,12 @@ export function pluginScopeRoots(pluginId: string): string {
 
 {/* permalink: PluginSlotMount.tsx */}
 
-Граница ошибок (boundary) индексируется ключом `${pluginId}/${slotKind}/${slotId}[/${instanceId}]`, и ключ со сбоем попадает в карту уровня модуля `crashedSlotInstances` вместе с ключом сброса слота. Слот остаётся неактивным до конца сессии, пока не изменится его ключ сброса или пока `resetCrashedPluginSlots(pluginId)` не очистит его при перезагрузке. Диагностика публикуется как `lastFailure.phase: "load" | "setup" | "mount" | "dispose"`. Сбой одного плагина не может сорвать активацию другого. Чтобы не падать с ошибкой, у каждого слота замены есть привязанный к конкретному вызову компонент `Original`: слот может делегировать ему отрисовку, не входя повторно в цикл разрешения замен; `experimental_Original` был устаревшим алиасом, удалённым в bb 0.42.
+Граница ошибок (boundary) индексируется ключом `${pluginId}/${slotKind}/${slotId}[/${instanceId}]`, и ключ со сбоем попадает в карту уровня модуля `crashedSlotInstances` вместе с ключом сброса слота. Слот остаётся неактивным до конца сессии, пока не изменится его ключ сброса или пока `resetCrashedPluginSlots(pluginId)` не очистит его при перезагрузке. Диагностика публикуется как `lastFailure.phase: "load" | "setup" | "mount" | "dispose"`. Сбой одного плагина не может сорвать активацию другого. Чтобы не падать с ошибкой, у каждого слота замены есть привязанный к конкретному вызову компонент `Original`: слот может делегировать ему отрисовку, не входя повторно в цикл разрешения замен.
+
+## Какой слот выбрать для контекста треда
+
+Чтобы показать одну единицу контекста треда, например пулреквест, зарегистрируйте `app.slots.experimental_threadContextItem({ id, title, group, order?, banner?, card? })`. `banner` отрисовывается в строке над композером, а `card` — это `{ row }` или `{ section }` в карточке контекста треда. В каждой панели bb выбирает одно место, поэтому одно и то же никогда не показывается дважды. Более узкие слоты по-прежнему работают: `experimental_threadContextSegment` — только для баннера, а `experimental_threadContextCardRow` и `experimental_threadContextCardSection` — только для карточки.
 
 ## Слоты: карточка для каждого
 
-Виды слотов: **аддитивные** (располагаются рядом с другими плагинами и интерфейсом bb), **заменяющие** (замещают компонент bb и откатываются к нему при сбое), **эксклюзивные** (один плагин на всю область) и **хостовое обрамление** (плагин не передаёт компонент, bb отрисовывает его сам).
+Виды слотов: **аддитивные** (располагаются рядом с другими плагинами и интерфейсом bb), **заменяющие** (замещают компонент bb и откатываются к нему при сбое), **эксклюзивные** (один плагин на всю область, его выбирает пользователь в Settings → Appearance) и **хостовое обрамление** (плагин не передаёт компонент, bb отрисовывает его сам).

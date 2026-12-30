@@ -1,14 +1,14 @@
 ---
 title: "Хост-воркеры"
-description: "Собственный код на Node на зарегистрированной машине: файлы, wake lock, процессы."
+description: "Ваш Node-код на зарегистрированной машине: файлы, wake lock, процессы."
 sidebar:
   order: 4
 sourceSection: "s8"
-sourceHash: "884b775116e01a8680366855168449fcce92fd811d6c469f74c8db846a91f8fb"
+sourceHash: "774c5c49b2ceda846ad46497a13dae83517ef84a2970d54a87bc1a29f4d86ac2"
 sourcePath: "site/src/content/docs/advanced/host-workers.mdx"
 ---
 
-Хост-воркер выполняет собственный код на Node на зарегистрированной машине: файлы, wake lock, процессы. В примере ниже объявляется один обработчик, а из того же артефакта реэкспортируется мост провайдера.
+Хост-воркер запускает ваш Node-код на зарегистрированной машине: файлы, wake lock, процессы. В примере ниже задан один обработчик, а из того же артефакта реэкспортируется мост провайдера.
 
 ```ts
 // examples/plugins/echo-provider/host.ts — one artifact, both halves
@@ -27,12 +27,12 @@ export default experimental_defineHostEntry({
 
 {/* permalink: experimental_defineHostEntry */}
 
-**Контекст обработчика.** `signal` (прерывается при отмене запроса или при dispose воркера), `lifecycle.signal` (прерывается один раз за всё время жизни процесса воркера), `experimental_paths.{dataDir,tempDir}`, `experimental_emitSignal(name, payload)`, `experimental_watch(options, listener)` поверх нативного вотчера демона и `experimental_retainWorker()` с disposable lease.
+**Контекст обработчика.** `signal` (срабатывает, когда запрос отменяют или выполняется dispose воркера), `lifecycle.signal` (срабатывает один раз за время жизни процесса воркера), `experimental_paths.{dataDir,tempDir}`, `experimental_emitSignal(name, payload)`, `experimental_watch(options, listener)` поверх нативного вотчера демона и `experimental_retainWorker()` с арендой, которую можно освободить.
 
-**watch.** События: `{kind:"changed", changes}`, `{kind:"rescan-required"}`, `{kind:"watch-error", message}`; по умолчанию: `debounceMs` — 75, `maxWaitMs` — 500; лимиты: 4096 изменённых путей и 1 МиБ на пачку, 4096 записей ignore и путь не длиннее 16 КиБ.
+**watch.** События: `{kind:"changed", changes}`, `{kind:"rescan-required"}`, `{kind:"watch-error", message}`. По умолчанию `debounceMs` — 75, `maxWaitMs` — 500. Лимиты: 4096 изменённых путей и 1 МиБ на батч, 4096 исключений, путь не длиннее 16 КиБ.
 
-**Что ещё есть в `/host`.** Контракт нативных корней (`experimental_nativeRootsHostContract`, `experimental_filterResolvedNativeRoots`), функции чтения корней сторонних плагинов (`experimental_resolveClaudePluginRoots`, `experimental_resolveVendorPluginRoots`), `experimental_killProcessesWithCwdUnder` (SIGTERM, затем SIGKILL для каждого процесса, чей cwd находится внутри любого из указанных каталогов), `experimental_readProcessIdentity` (командная строка процесса и время старта, чтобы подтвердить сохранённый PID перед отправкой сигнала), `experimental_sanitizeInheritedChildProcessEnv`, `experimental_spawnPortableOutputProcess` и `experimental_runVcsProcess`. Модуль `@get-bb/plugin-sdk/process` запускает процессы хоста так же, как сам bb: `experimental_hostToolchain`, `experimental_spawnHostProcess`, `experimental_forkHostProcess`, `experimental_execHostFile`.
+**Что ещё есть в `/host`.** Контракт нативных корней (`experimental_nativeRootsHostContract`, `experimental_filterResolvedNativeRoots`), чтение корней вендорских плагинов (`experimental_resolveClaudePluginRoots`, `experimental_resolveVendorPluginRoots`), `experimental_killProcessesWithCwdUnder` (SIGTERM, затем SIGKILL для каждого процесса с cwd внутри любого из указанных каталогов), `experimental_readProcessIdentity` (командная строка и время запуска процесса, чтобы сверить записанный PID перед отправкой сигнала), `experimental_sanitizeInheritedChildProcessEnv`, `experimental_spawnPortableOutputProcess` и `experimental_runVcsProcess`. `@get-bb/plugin-sdk/process` запускает процессы на хосте так же, как bb: `experimental_hostToolchain`, `experimental_spawnHostProcess`, `experimental_forkHostProcess`, `experimental_execHostFile`.
 
-**Паттерн для прогресса выполнения.** Сервер передаёт хосту `operationId` вида `create#${pathKey}#${attempt}`, хост помечает им свои сигналы, а сервер перенаправляет каждый сигнал в нужный `report` и удаляет запись в `finally`.
+**Паттерн передачи прогресса.** Сервер передаёт хосту `operationId` вида `create#${pathKey}#${attempt}`. Хост помечает им свои сигналы, а сервер направляет каждый сигнал в нужный `report` и удаляет запись в `finally`.
 
-**Окружение.** Хост-воркер получает «a normalized user `PATH` without the daemon-owned `BB_*` variables». Это мера гигиены, а не граница безопасности. Для `stdin`/`stdout` задан режим `ignore`, наружу уходит только stderr через логи предупреждений демона с ограничением по частоте (16 КиБ на строку, 1000 строк).
+**Окружение.** Хост-воркер получает «normalized user `PATH` without daemon-owned `BB_*` variables». Это гигиена, а не граница безопасности. Для `stdin` и `stdout` задано `ignore`, а наружу выходит только stderr — через warn-логи демона с ограничением частоты (16 КиБ на строку, 1000 строк).

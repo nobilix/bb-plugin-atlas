@@ -1,20 +1,23 @@
 ---
-title: "Провайдеры машин, доступ к серверу, bootstrap"
-description: "Плагин выделяет вычислительные ресурсы; ядро отвечает за регистрацию и установку демона."
+title: "Провайдеры машин, доступ к серверу, бутстрап"
+description: "Плагин выделяет вычислительные ресурсы, а ядро отвечает за регистрацию и установку демона."
 sidebar:
   order: 3
 sourceSection: "s8"
-sourceHash: "1d08d5399f352093b9323e07d29f011724cdd78be2f8706b9acae5028e77eb4f"
+sourceHash: "96e3d88358306500e86b693240e535dc1ff0968b79edeceb39bec42fe2a8c6f0"
 sourcePath: "site/src/content/docs/advanced/machines.mdx"
 ---
-Провайдер машины позволяет плагину выделять вычислительные ресурсы. Обязанности между плагином и ядром строго разграничены: «Core owns enrollment, durable launches, cleanup retries and lifecycle transitions. Plugins own allocation, filesystem preservation and idle policy.» и «Machine plugins do not clone projects.»
 
-Когда новая машина подключена, ядро само настраивает git remote проекта и регистрирует его источник, и только после этого вызывает провайдер окружения, которому нужен `projectCheckout`. К проекту машина не привязана: «nothing about creation names one, and projects reach a machine later through project sources».
+Через провайдер машин плагин выделяет вычислительные ресурсы. Обязанности плагина и ядра разделены строго: «Core owns enrollment, durable launches, cleanup retries and lifecycle transitions. Plugins own allocation, filesystem preservation and idle policy.» И ещё: «Machine plugins do not clone projects.»
 
-**Порядок.** `validate`/`availability` (оба опциональны) → `create` (идемпотентен по ключу) → `await checkpoint(resource)` → `bootstrap({ key, executor, report, signal })` → возврат `{ status:"created", name, resource }`. Задавайте `ephemeral: true` только для временных вычислительных ресурсов: тогда ядро удалит машину, как только она перестанет быть нужна активным тредам.
+Как только новая машина подключается, ядро само настраивает git remote проекта, регистрирует его источник и только потом вызывает провайдер окружений, которому нужен `projectCheckout`. Машина не привязана к проекту: «nothing about creation names one, and projects reach a machine later through project sources».
 
-**Удаление.** `remove({ hostId, resource, … })`, когда чекпоинт существует; `reconcileCleanup({ key, … })`, когда его нет: «Reconcile and remove an uncertain allocation by durable key without creating or bootstrapping. Return failed while allocation intent remains unresolved.» Неудачная очистка сохраняется и повторяется каждую минуту, пока не завершится успехом. При удалении постоянной машины ядро сначала удаляет её окружения через их провайдеры; при удалении эфемерной машины очистка через провайдеры окружений пропускается, а приостановленные вычислительные ресурсы никогда не возобновляются.
+Если у вычислительных ресурсов нет доступа к вашей сети, задайте `reachableServerRouteKinds` (например, `["relay", "custom"]` для облачной песочницы): тогда при установке машины ядро будет использовать только маршруты этих типов.
 
-**Простой.** За временем простоя следите вы, а не ядро: продлевайте дедлайн через `experimental_thread.events` + `experimental_terminal.input`, очищайте ресурсы через `bb.background.schedule` со сверкой при запуске и вызывайте `bb.sdk.hosts.experimental_suspend({ hostId })` по истечении срока. Ядро ждёт завершения активной работы до пяти минут, прежде чем вызвать ваш `suspend`. «A dispatch hook can help communicate status but is bypassable and does not protect terminal/file RPCs.»
+**Порядок.** `validate`/`availability` (оба необязательны) → `create` (идемпотентен по ключу) → `await checkpoint(resource)` → `bootstrap({ key, executor, report, signal })` → вернуть `{ status:"created", name, resource }`. Указывайте `ephemeral: true` только для одноразовых вычислительных ресурсов: тогда ядро удалит машину, как только не останется живых тредов, которым она нужна.
 
-**availability.** Каждая проверка выполняется в пределах таймаута решений плагина (по умолчанию `DEFAULT_PLUGIN_HOOK_TIMEOUT_MS`, 10 с); некорректный вывод, исключение или таймаут считаются недоступностью.
+**Удаление.** `remove({ hostId, resource, … })` — когда чекпоинт есть; `reconcileCleanup({ key, … })` — когда его нет: «Reconcile and remove an uncertain allocation by durable key without creating or bootstrapping. Return failed while allocation intent remains unresolved.» Если очистка не удалась, запись о ней сохраняется, и ядро повторяет попытки через 1, 2, 4 и 8 минут, а затем каждый час, пока очистка не завершится успешно. Перед удалением постоянной машины ядро сначала удаляет её окружения через их провайдеры, а при удалении эфемерной пропускает очистку через провайдеры окружений и никогда не возобновляет приостановленные вычислительные ресурсы.
+
+**Простой.** Время простоя отслеживаете вы, а не ядро: `experimental_thread.events` и `experimental_terminal.input` — чтобы продлевать срок; `bb.background.schedule` и сверка при запуске — для обхода машин; `bb.sdk.hosts.experimental_suspend({ hostId })` — когда срок истёк. Перед тем как вызвать ваш `suspend`, ядро даёт активной работе до пяти минут на завершение. «A dispatch hook can help communicate status but is bypassable and does not protect terminal/file RPCs.»
+
+**availability.** Каждая проверка ограничена таймаутом на решение плагина (по умолчанию `DEFAULT_PLUGIN_HOOK_TIMEOUT_MS`, 10 с). Некорректный вывод, исключение и таймаут одинаково означают недоступность.

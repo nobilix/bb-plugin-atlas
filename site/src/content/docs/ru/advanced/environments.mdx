@@ -1,13 +1,14 @@
 ---
-title: "Провайдеры окружения"
-description: "Где находится рабочий каталог треда, переходы жизненного цикла, claimPath, availability и специфика ворктри."
+title: "Провайдеры окружений"
+description: "Где лежит рабочий каталог треда: переходы жизненного цикла, шаги создания, подготовленные окружения, доступность и особенности worktree."
 sidebar:
   order: 2
 sourceSection: "s8"
-sourceHash: "0dd8f0f1946857bd74300f8a50416a7b7c72972aac3ce06ae8e93efbd59d17cb"
+sourceHash: "ef47d5c90b90c0bfd9e38c53e77183a24aff3e053cca557b95904befee0269bd"
 sourcePath: "site/src/content/docs/advanced/environments.mdx"
 ---
-С помощью провайдера окружения плагин управляет тем, где находится рабочий каталог треда, а ядро отвечает за перемещение по нему. Ниже описаны переходы жизненного цикла, что добавляет создание, claimPath, availability и специфика ворктри.
+
+Провайдер окружений позволяет плагину отвечать за место, где лежит рабочий каталог треда, а ядро управляет жизненным циклом окружения. Ниже — его переходы, затем контекст создания, закрепление пути, подготовленные окружения, доступность и особенности worktree.
 
 ```
 // docs/lifecycle-diagrams.md — the transitions (source packages/domain/src/environment-lifecycle.ts)
@@ -15,18 +16,26 @@ start        ──▶ creating
 creating     ──provision.requested──▶ provisioning
 creating     ──provision.failed | provision.cancelled──▶ error
 creating     ──destroy.recorded──▶ destroyed
-provisioning ──provision.succeeded | provision.cancelled (workspace on disk)──▶ ready
+provisioning ──provision.succeeded | provision.cancelled (folder on disk)──▶ ready
 provisioning ──provision.failed──▶ error
-provisioning ──provision.cancelled (no workspace)──▶ destroyed
+provisioning ──provision.cancelled (no folder)──▶ destroyed
 ready | error ──provision.requested──▶ provisioning
 ready | error ──destroy.recorded──▶ destroyed
-// A MISSING edge = the event is a no-op in that status (the writer returns illegal-transition)
+// An absent edge means the move is not available from that status
 ```
 
-**Что добавляет создание.** Пять колонок в `environments`: `ownerThreadId`, `attempt`, `claimPath`, `statusMessage`, `pendingLog`. Ошибки создания окончательны, автоматического повтора нет; явный повтор очищает предыдущую попытку и переиспользует строку.
+**Контекст создания.** Укажите `apiVersion: 2`: этого требует тип, иначе bb запустит провайдер через старые контексты, привязанные к треду. `create` и `restore` получают `environment: { id, name, projectId }` вместо треда — ядро может создать окружение ещё до появления треда. Ещё они получают функции для шагов ядра:
 
-**claimPath.** В контекстах создания и восстановления `experimental_claimPath` возвращает false, если путь на этом хосте занят другим непривязанным запуском, если попытка уже не в `creating` или если для неё уже был занят другой путь; повторный запрос того же пути завершается успешно. «Check existing attached threads after claiming and before mutating a shared checkout.»
+- `branchName()` резолвится, когда устоится заголовок треда, поэтому дожидайтесь результата как можно позже.
+- `setup(path)` закрепляет путь и запускает `.bb-env-setup.sh`, пока выполняется остальная часть `create`. Без этого вызова ядро запустит настройку после завершения `create`.
+- `adopt(environmentId, resource)` передаёт окружение, которое плагин подготовил заранее.
 
-**availability.** Проверяется в фоне для списков выбора и повторно при создании треда, в пределах таймаута принятия решений, только для выбранных провайдера и машины. **Не проверено:** в документации есть разногласия о том, можно ли использовать кешированный ответ во время создания.
+Ошибка при создании — конечное состояние, автоматических повторов нет; явный повтор очищает предыдущую попытку и переиспользует запись окружения. Результат `created` может содержать `additionalPaths` — каталоги за пределами `path`, доступные тредам этого окружения на чтение и запись, например worktree соседних репозиториев.
 
-**Специфика ворктри.** Ворктри находятся в `<BB_DATA_DIR>/plugins/environment-git-worktree/host-data/worktrees/<thread-id>/<repo-name>`; `.worktreeinclude` (синтаксис gitignore) копирует неотслеживаемые локальные файлы после создания и до `.bb-env-setup.sh`; bb именно копирует файлы, а не создаёт симлинки, никогда не перезаписывает то, что уже есть в ворктри, и пропускает симлинки в источнике. Архивирование последнего треда запускает пятиминутный льготный период, а не удаление.
+**Закрепление пути.** Ядро закрепляет каталог через `locate` или `setup(path)`. Необязательный `locate({ host, projectCheckout, inputs })` выполняется до `create` и возвращает `{ path, reuse }` или null. При `reuse: true` тред подключается к окружению, которое записано по этому пути. Иначе ядро отклоняет запуск, пока окружением по этому пути пользуется другой живой тред. Если вернуть путь другого окружения без предварительного locate, это приведёт к ошибке.
+
+**Подготовленные окружения.** `bb.sdk.environments.experimental_create({ projectId, hostId, provider: { id }, hold: "plugin" })` запускает ваш `create` и настройку без треда — треды к такому окружению подключиться не могут. Когда появляется реальный тред, найдите готовое окружение через `bb.sdk.environments.list({ heldBy: "plugin:<id>", limit })`, вызовите `adopt` и верните `created` с его путём. Именно так плагин Worktree хранит прогретые worktree (`plugins/environment-git-worktree/warm-pools.ts`).
+
+**availability.** Для списков выбора ответ кешируется по проекту и машине. Каждый раз при создании треда ядро запрашивает его заново — в пределах таймаута решения плагина и только для выбранных провайдера и машины.
+
+**Особенности worktree.** Worktree лежат в `<BB_DATA_DIR>/plugins/environment-git-worktree/host-data/worktrees/<thread-id>/<repo-name>`. По `.worktreeinclude` (синтаксис gitignore) bb копирует неотслеживаемые локальные файлы после создания и до `.bb-env-setup.sh`: именно копирует, а не создаёт симлинки, никогда не перезаписывает то, что уже есть в worktree, и пропускает симлинки в источнике. Архивация последнего треда запускает пятиминутную отсрочку, а не удаление.

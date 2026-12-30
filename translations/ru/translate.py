@@ -330,7 +330,7 @@ def prose_fixes(text: str) -> str:
     return re.sub(r"<([^<>\n]+)>", r"&lt;\1&gt;", text)
 
 
-def check(page: Page, russian: dict) -> tuple[dict, list[str]]:
+def check(model: str, page: Page, russian: dict) -> tuple[dict, list[str]]:
     """The third pass: the English and the Russian page side by side, meaning fixed where they part."""
     class Edit(BaseModel):
         before: str
@@ -341,7 +341,7 @@ def check(page: Page, russian: dict) -> tuple[dict, list[str]]:
         edits: list[Edit]
 
     english = {"title": page.title, "description": page.description, "body": page.body}
-    edits = ask(MODEL, STYLE, CHECK, {"english": english, "russian": russian}, Edits)["edits"]
+    edits = ask(model, STYLE, CHECK, {"english": english, "russian": russian}, Edits)["edits"]
     notes = []
     for edit in edits:
         field = next((f for f in ("title", "description", "body") if russian[f].count(edit["before"]) == 1), None)
@@ -374,7 +374,7 @@ def translate(model: str, context: str, page: Page) -> tuple[str, list[str]]:
         else:
             notes.append("kept the first pass: the second kept breaking the page")
             second = first
-        checked, fixes = check(page, second)
+        checked, fixes = check(model, page, second)
         return render(page, **checked), notes + fixes
     raise RuntimeError("; ".join(notes))
 
@@ -438,7 +438,7 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--selftest", action="store_true")
     parser.add_argument("--report", action="store_true", help="only the consistency report, no model calls")
-    parser.add_argument("--check", action="store_true", help=f"only the third pass ({MODEL}), on the Russian pages as they are")
+    parser.add_argument("--check", action="store_true", help="only the third pass, on the Russian pages as they are")
     args = parser.parse_args()
     if args.selftest:
         return selftest()
@@ -454,7 +454,7 @@ def main() -> int:
         # Links as the English page has them; rendering puts the locale back.
         russian = {"title": front_value(front, "title"), "description": front_value(front, "description"),
                    "body": re.sub(r"\]\(/ru(?=/)", "](", mask(body)[0])}
-        checked, notes = check(page, russian)
+        checked, notes = check(args.model, page, russian)
         return render(page, **checked), notes
 
     def run(source: Path) -> bool:
@@ -470,7 +470,7 @@ def main() -> int:
         print(f"✓ {name}" + "".join(f"\n    {n}" for n in notes), flush=True)
         return True
 
-    print(f"{len(sources)} pages with {MODEL if args.check else args.model}", flush=True)
+    print(f"{len(sources)} pages with {args.model}", flush=True)
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(run, sources))
     print(f"{sum(results)} written, {len(results) - sum(results)} failed")
