@@ -59,13 +59,13 @@ test.describe("zone map", () => {
         ["headless", 0],
         ["home", 2],
         ["palette", 1],
-        ["plugins", 1],
+        ["plugins", 2],
         ["settings", 2],
-        ["shell", 22],
+        ["shell", 25],
       ].sort(),
     );
     expect(groups).toHaveLength(7);
-    expect(surfaces).toHaveLength(54);
+    expect(surfaces).toHaveLength(64);
     expect(groupById.get("headless")?.fixtureKind).toBe("capability-grid");
   });
 

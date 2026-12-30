@@ -167,7 +167,7 @@ const surfaceById = new Map(
     <!-- main column -->
     <div class="main">
       <div class="thead">
-        <span class="ttitle">Fix flaky checkout tests</span>
+        <span class="ttitle" data-zone="thread-header-title" data-badge="tl" style="display:inline-flex;align-items:center;gap:6px"><svg class="ic s"><use href="#i-plug"/></svg>checkout › flaky-tests</span>
         <span class="iconbtn hot" data-zone="thread-actions" data-badge="tr"><svg class="ic s"><use href="#i-moreh"/></svg></span>
         <span class="hactions">
           <span class="hbtn"><svg class="ic s"><use href="#i-folder"/></svg>Open</span>
@@ -178,7 +178,17 @@ const surfaceById = new Map(
         </span>
       </div>
 
+      <div data-zone="thread-header-row" data-badge="side" style="display:flex;align-items:center;gap:4px;height:32px;padding:0 16px;border-bottom:1px solid var(--border-hairline);font-size:var(--t-xs);color:var(--muted-foreground)">
+        <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--border);border-radius:6px;color:var(--foreground)"><svg class="ic xs"><use href="#i-plug"/></svg>Fix flaky checkout tests</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px"><svg class="ic xs"><use href="#i-plug"/></svg>Review retries</span>
+      </div>
+
       <div class="tlwrap" style="position:relative">
+        <div data-zone="thread-rail" data-badge="side" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:24px;padding:8px 0">
+          {[12, 12, 20, 12, 12, 12].map((width) => (
+            <span style={`width:${width}px;height:3px;border-radius:2px;background:${width === 20 ? 'var(--muted-foreground)' : 'var(--border)'}`}></span>
+          ))}
+        </div>
         <div data-zone="thread-context-card" data-badge="tl" style="position:absolute;top:12px;right:16px;width:184px;z-index:1;border:1px solid var(--border);border-radius:6px;background:var(--popover);box-shadow:var(--shadow-md);padding:4px;font-size:var(--t-xs);color:var(--muted-foreground)">
           <div style="display:flex;align-items:center;gap:8px;height:26px;padding:0 6px"><svg class="ic s"><use href="#i-pr"/></svg><span style="color:var(--foreground)">PR #482</span></div>
           <div style="display:flex;align-items:center;gap:8px;height:26px;padding:0 6px"><svg class="ic s"><use href="#i-diff"/></svg><span style="color:var(--foreground)">Changes</span><span class="spacer"></span><span style="font-family:var(--font-mono);font-size:var(--t-2xs)"><span style="color:var(--success)">+12</span> <span style="color:var(--destructive-text)">-3</span></span></div>
@@ -692,7 +702,7 @@ const surfaceById = new Map(
           <div class="phead">
             <span class="plogo"><svg class="ic lg"><use href="#i-plug"/></svg></span>
             <span style="min-width:0;flex:1">
-              <h1 class="h1">bb-plugin-hello</h1>
+              <h1 class="h1" data-zone="plugin-management" data-badge="tr" style="width:fit-content">bb-plugin-hello</h1>
               <span class="sub mono">~/.bb/plugins/bb-plugin-hello</span>
             </span>
             <span class="switch"><i></i></span>
@@ -918,8 +928,10 @@ const surfaceById = new Map(
                     <div class="gcard">
                       <div class="gt">
                         {surface.title}
-                        {surface.experimental && (
-                          <span class="lexp">{t(locale, 'zonemap.experimentalShort')}</span>
+                        {(surface.preview || surface.experimental) && (
+                          <span class="lexp">
+                            {t(locale, surface.preview ? 'zonemap.preview' : 'zonemap.experimentalShort')}
+                          </span>
                         )}
                       </div>
                       <div class="gtag">{surface.tagline ?? plainText(surface.summary)}</div>

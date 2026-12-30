@@ -49,6 +49,7 @@ export interface ZoneSurface {
   bullets: string[];
   tagline: string | null;
   experimental: boolean;
+  preview: boolean;
   apiSymbols: string[];
   firstParty: { name: string; id: string | null }[];
   /** The reference page on this site. */
@@ -813,9 +814,9 @@ export default function ZoneMap({ groups, strings, children }: ZoneMapProps) {
                   </h2>
                   {surface.tagline && <div className="sub">{rich(surface.tagline)}</div>}
                 </div>
-                {surface.experimental && (
+                {(surface.preview || surface.experimental) && (
                   <span className="lexp" style={{ margin: '3px 0 0' }}>
-                    {tr('zonemap.experimental')}
+                    {tr(surface.preview ? 'zonemap.preview' : 'zonemap.experimental')}
                   </span>
                 )}
                 <button
@@ -959,8 +960,8 @@ export default function ZoneMap({ groups, strings, children }: ZoneMapProps) {
                       <span className="lnum">{item.number ?? '·'}</span>
                       <span className="ltitle">
                         {item.title}
-                        {item.experimental && (
-                          <span className="lexp">{tr('zonemap.experimental')}</span>
+                        {(item.preview || item.experimental) && (
+                          <span className="lexp">{tr(item.preview ? 'zonemap.preview' : 'zonemap.experimental')}</span>
                         )}
                       </span>
                     </button>
