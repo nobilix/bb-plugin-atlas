@@ -6,7 +6,7 @@ sidebar:
 sourceSection: "s7, s12"
 ---
 
-A surface is one place a plugin appears or acts: a page in the sidebar, a button beside the prompt box, a tool in the agent's session. bb names 54 surfaces in seven groups. To choose, start from what the person or the agent should experience, open a first-party plugin that already does it, and then read the surface's reference page for the exact API. The tables below cover the common goals; all 54 surfaces are on [Surfaces](/surfaces/), and the [UI zone map](/map/) shows the window surfaces in place.
+A surface is one place a plugin appears or acts: a page in the sidebar, a button beside the prompt box, a tool in the agent's session. bb names 64 surfaces in seven groups. To choose, start from what the person or the agent should experience, open a first-party plugin that already does it, and then read the surface's reference page for the exact API. The tables below cover the common goals; all 64 surfaces are on [Surfaces](/surfaces/), and the [UI zone map](/map/) shows the window surfaces in place.
 
 ## Four questions
 
@@ -24,6 +24,9 @@ A plugin can answer yes to several of these; the scaffold in [Your first plugin]
 | a page of your own, opened from the sidebar | [Full-page panels](/surfaces/nav-panel/) | `tasks`, `github`; the smallest is `plugin-api-tester` |
 | a tab in the panel beside a thread | [Thread side-panel tabs](/surfaces/thread-panel/) | `side-chat`, `github` |
 | a button in the header of an open thread | [Thread header buttons](/surfaces/thread-header/) | `git` |
+| your own title in the header of an open thread | [Thread header title](/surfaces/thread-header-title/) | `conductor` |
+| a row between a thread's header and its messages | [Rows under the thread header](/surfaces/thread-header-row/) | `conductor` |
+| your own outline of the conversation, or a strip beside it | [Thread outline and rail](/surfaces/thread-rail/) | no first-party plugin uses it; bb's own outline does |
 | an action in every thread menu | [Thread menu actions](/surfaces/thread-actions/) | `push-notifications`, `thread-list` |
 | a row or a section in the context card of a thread pane | [Thread context card](/surfaces/thread-context-card/) | `git`, `github-pr-status` |
 | a row or a section in a thread's Info tab | [Thread Info rows and sections](/surfaces/thread-info/) | `automations`, `github-pr-status` |
@@ -34,7 +37,7 @@ A plugin can answer yes to several of these; the scaffold in [Your first plugin]
 | a form that pauses the agent to ask the person | [In-thread forms](/surfaces/pending-interaction/) | `ask-user-question`, `secrets` |
 | an action on a single message | [Message actions](/surfaces/message-actions/) | `side-chat` |
 | a viewer or an editor for a file type | [File viewers & editors](/surfaces/file-opener/) | `pdf-preview`, the smallest; `monaco-editor` |
-| an item at the bottom of the sidebar | [Sidebar footer items](/surfaces/sidebar-footer/) | `provider-usage` |
+| an item at the bottom of the sidebar | [Sidebar footer items](/surfaces/sidebar-footer/) | `provider-usage`, `server-switcher` |
 | rows in the + menu or the send menu of the prompt box | [The + and send menus](/surfaces/composer-plus-menu/) | `drafts`, `scheduled-send` for the send menu; `prompt-library` for the + menu |
 | a banner above the prompt box | [Banners](/surfaces/composer-banners/) | `workflows`, `scheduled-send` |
 | a prompt box of your own in place of bb's | [The composer box](/surfaces/composer-replacement/) | `composer` |
@@ -44,9 +47,11 @@ A plugin can answer yes to several of these; the scaffold in [Your first plugin]
 | a replacement for the thread list | [The thread list](/surfaces/thread-list/) | `thread-list`; the examples `replacement-lab-alpha` with `replacement-lab-beta`, installed together |
 | settings the person fills in | [Settings fields](/surfaces/declarative-settings/) | `custom-instructions`, `github` |
 | your own component on the settings page | [Custom settings section](/surfaces/settings-section/) | `keep-awake`, `memory` |
-| a notice that the plugin needs configuring before it can run | [Configuration status](/surfaces/plugin-status/) | `github`, `workflows` |
+| a notice that the plugin needs configuring before it can run | [Configuration status](/surfaces/plugin-status/) | `github`; the `slack-bot` example |
+| a link to the page where a person manages an installed plugin | [Installed plugin management](/surfaces/plugin-management/) | no first-party plugin uses it |
+| UI code that downloads only after startup | [Lazy components](/surfaces/lazy-components/) | `automations`, `git` |
 
-Your UI shares the window with bb's own in one of four ways. On an additive surface your component sits next to bb's components and those of other plugins. A replacement surface swaps out a bb component and falls back to it if yours crashes. The thread list is exclusive: one plugin replaces the whole list. And for host chrome such as sidebar footer items, bb draws the control from data your plugin supplies. The four kinds are defined on [Frontend slots](/frontend/).
+Your UI shares the window with bb's own in one of four ways. On an additive surface your component sits next to bb's components and those of other plugins. A replacement surface swaps out a bb component and falls back to it if yours crashes. An exclusive surface, such as the thread list or the thread title, shows one plugin at a time, and the person picks which; [Exclusive slots](/surfaces/exclusive-slots/) has the rule for the pick. And for host chrome such as sidebar footer items, bb draws the control from data your plugin supplies. The four kinds are defined on [Frontend slots](/frontend/).
 
 ## For the agent
 
@@ -64,6 +69,7 @@ Your UI shares the window with bb's own in one of four ways. On an additive surf
 |---|---|---|
 | a long-running service or a cron schedule | [Background work](/surfaces/background/) | `automations`, `keep-awake` |
 | code when a thread starts, finishes or fails | [Lifecycle events](/surfaces/thread-events/) | `push-notifications`, `provider-retry` |
+| a copy of a deleted thread, made before bb removes its history | [Delete finalize hook](/surfaces/delete-finalize-hook/) | `storage-retention` |
 | a webhook endpoint with signature checking | [HTTP, WebSocket, RPC & realtime](/surfaces/wire/) | `slack-bot`, an example with no dependencies |
 | your own SQLite database with migrations | [Storage](/surfaces/storage/) | `memory`, `github`, `tasks` |
 | code that creates threads and projects | [The bb SDK](/surfaces/bb-sdk/) | `automations`, `tasks` |
@@ -78,4 +84,4 @@ Your UI shares the window with bb's own in one of four ways. On an additive surf
 | a machine to run threads on | [Machine providers](/surfaces/machine-providers/) | `environment-modal-sandbox` |
 | your own code on the agent's machine | [Host workers](/surfaces/host-workers/) | `keep-awake`, `environment-personal-workspace` |
 
-Plugins are named here by their directory under `plugins/` or `examples/plugins/`; some plugin ids differ (the `git` directory holds `bb--git`). The fullest first-party reference is `tasks`. The [catalog](/plugins/) lists every first-party plugin with its entries and source directory.
+Plugins are named here by their directory under `plugins/` or `examples/plugins/`; some plugin ids differ (the `git` directory holds `bb--git`). Everything under `plugins/` is written on the preview plugin API, so its registration calls have other names: `app.slots.experimental_tab` is `ctx.shell.tab.add` there. The `examples/plugins/` directories use the API this site teaches, and [The new plugin API](/advanced/new-api/) helps you read the rest. The fullest first-party reference is `tasks`. The [catalog](/plugins/) lists every first-party plugin with its entries and source directory.

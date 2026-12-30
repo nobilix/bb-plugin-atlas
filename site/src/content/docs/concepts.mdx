@@ -16,8 +16,7 @@ The server is a Node process with SQLite as the source of truth. It stores every
 
 The app window is a client of the server: the web client, the desktop application or the mobile client. It asks the server for data over HTTP and receives changes as pushes over the WebSocket. The `bb` CLI is a client of the same server, and so is the agent, which reaches bb through the CLI and through the tools and skills bb hands it. When an agent runs `bb hello add`, the command travels the same path as one typed by a person.
 
-The host daemon runs on each machine that executes work, including the server's own machine. It starts the agent's process, which bb calls the agent provider, holds the workspace directories threads work in, and keeps a WebSocket session with the server. A machine created by a machine provider runs its own installed daemon, which enrolls with the server.
-{/* permalink: system-overview.md */}
+The host daemon runs on each machine that executes work, including the server's own machine. It starts the agent's process, which bb calls the agent provider, holds the workspace directories threads work in, and keeps a WebSocket session with the server. A machine created by a machine provider runs its own installed daemon, which enrolls with the server. One kind of agent needs no daemon: a provider declared with `experimental_placement: "server"` runs its agent inside the server process.
 
 ## What bb manages
 
@@ -25,7 +24,7 @@ A **project** groups work around a repository and carries its `gitRemoteUrl`. Wo
 
 A **thread** is the unit of work. It holds one conversation with an agent provider and produces an append-only stream of events that the app window renders as the timeline. A **turn** is one exchange inside a thread, from the message the user sends to the end of the agent's answer. A standard thread does the work itself; a manager thread coordinates other threads.
 
-An **environment** is where a thread runs: a workspace directory bound to one host. An unmanaged environment points at a directory that already exists; a managed one, such as a git worktree, is created for the thread and removed once no unarchived thread uses it.
+An **environment** is where a thread runs: a workspace directory bound to one host. An unmanaged environment points at a directory that already exists; a managed one, such as a git worktree, is created for the thread and removed once no unarchived thread uses it. A thread whose agent runs inside the server has no environment.
 
 A **host** is the long-lived identity of one machine's daemon. The server's own machine is `primaryHostId`. A **machine** is what a machine provider provisions; once its daemon enrolls, it appears as a host.
 
@@ -33,9 +32,9 @@ These objects are the vocabulary of the plugin API. An environment provider prep
 
 ## bb's own features are plugins
 
-Almost everything visible in the app window, and almost everything the agent can do, is a plugin on the same public SDK a third-party plugin uses. The agent providers for Claude Code, Codex, Pi and the ACP agents are plugins; so are git worktree environments, the Diff tab and the Commit button, the composer, task tracking, the GitHub integration and the multiple-choice questions an agent asks in a thread. bb ships 48 first-party plugins and 8 examples, listed in the [catalog](/plugins/).
+Almost everything visible in the app window, and almost everything the agent can do, is a plugin on the public plugin API a third-party plugin uses. The agent providers for Claude Code, Codex, Pi and the ACP agents are plugins; so are git worktree environments, the Diff tab and the Commit button, the composer, the terminals, task tracking, the GitHub integration and the multiple-choice questions an agent asks in a thread. The repository holds 60 first-party plugins and 8 examples, listed in the [catalog](/plugins/).
 
-The repository's design documents state the rule behind this: core owns the minimum, and "every special case is a public primitive or is deleted". Core "never branches on a provider id".
+The repository's design documents state the rule behind this: core owns the minimum, and "Every special case is a public primitive or is deleted". Core "never branches on a provider id".
 {/* permalink: docs/provider-plugin-api.md */}
 
 Two consequences follow for a plugin author. Any feature you see in bb is evidence that a plugin can do something similar, through an API you can read. And the fastest way to learn an API is to open the first-party plugin that uses it; [Choosing a surface](/choose/) maps ideas to those plugins.

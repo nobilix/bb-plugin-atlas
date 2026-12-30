@@ -21,7 +21,7 @@ Related passages in the plugin authoring skill: "Install and update run third-pa
 | Node builtins (`fs`, `net`, `child_process`, `fetch`) | unrestricted | loaded with `require` or `import()`; the only module hook redirects the SDK, `better-sqlite3` and zod; no `vm`, no worker, no fork in `apps/server/src/services/plugins/` |
 | The server's data directory | handed over directly | `bb.server.experimental_dataDir` |
 | Another plugin's `data.db` | yes: it is an ordinary file at a path the plugin was told | [State on disk](/package/) plus unrestricted `fs` |
-| Another plugin's secrets | yes: plaintext files, mode `0600`, same user | `packages/secret-storage/src/secret-file.ts`; stated outright in `configuration.md` |
+| Another plugin's secrets | yes: plaintext files, mode `0600`, same user | `packages/secret-storage/src/secret-file.ts`; stated outright in the install prompt |
 | The shared `bb.db` | the same `DbConnection` is passed into `createPluginApi`; `kv`/`settings` scope by `pluginId`, but that is a convention of those helpers, not an enforced boundary | `plugin-runtime.ts`, `plugin-api.ts` |
 | The full server SDK | `bb.sdk`, bound to this server over loopback | `plugin-api.ts` |
 | The network | unrestricted | ordinary `fetch`/`net` |
@@ -38,12 +38,12 @@ That is true of the `bb.storage` API. It is not an enforced isolation boundary, 
 
 ## What the frontend can reach
 
-The same origin, the same JS realm, no iframe, no Worker, no shadow root, no CSP.
+The same origin, the same JS realm, no iframe, no Worker, no shadow root, no CSP that limits scripts or network.
 
 - The bundle is `import()`ed straight into the application's module graph.
 {/* permalink: plugin-frontend.ts */}
 - Arbitrary network: yes. Nothing wraps `fetch`; `useRpc` simply uses the global one.
-- There is no CSP on the application document or on `app.js`/`app.css`: the asset route sets only cache, content type and encoding. CSP appears only on plugin images and SVGs and on catalog icons (`default-src 'none'` + `nosniff`), and on raw file responses (`sandbox allow-scripts`).
+- The application document is sent with `frame-ancestors 'none'`, which only stops other sites from framing bb. `app.js`/`app.css` carry no CSP. A restrictive CSP appears only on plugin images and SVGs and on catalog icons (`default-src 'none'` + `nosniff`), and on raw file responses (`sandbox allow-scripts`).
 - `sandbox: true` / `contextIsolation: true` in Electron isolate the renderer from Node and from preload. They do not isolate plugin JS from application JS inside the page.
 - The only runtime guards here are integrity guards, not protective ones: error boundaries, a 10-second mount time-box for content scripts, and `foreign-dom-mutation-guard.ts`, which suppresses mutations of the host's React nodes.
 - The one thing a plugin frontend cannot obtain is a secret setting: `useSettings()` returns non-secret values only, and the settings view reports secrets as `{ set: boolean }`.
@@ -66,9 +66,7 @@ deleteSecretFile(path)
 
 So: a `secret: true` plugin setting is **plaintext on disk in mode `0600`, protected only by POSIX permissions**. The one place where bb encrypts uses this package only for the key: `environment-storage.ts` performs AES-256-GCM with a 32-byte hex key from `<dataDir>/machine-environment-key` and AAD of `[projectId, name]`. Plugin settings do not go down that path. The `secrets` plugin is a different thing: it stores nothing itself, asks for credentials through an interactive renderer, and funnels them into a user-chosen dotenv file with mode `0600`.
 
-:::note[Not verified]
-Whether setting keys and plugin ids are validated and escaped before being joined into `<dataDir>/plugins/<id>/secrets/<key>`. The server-side path construction (`plugin-settings.ts`) escapes nothing, unlike `safePluginSegment` (`encodeURIComponent`), which the daemon applies to host paths. Check the validation higher up the stack before asserting anything either way.
-:::
+A setting key cannot leave `<dataDir>/plugins/<id>/secrets/<key>`: `SETTING_KEY_PATTERN` admits only letters, digits, `-` and `_`, and plugin ids are limited to lowercase letters, digits and `-`.
 
 ## How the agent relates to plugin data
 
@@ -76,11 +74,13 @@ The agent is a provider process that the host daemon launches on an executor mac
 
 - `<dataDir>/plugins/<id>/secrets/*` and `.http-token` are plaintext files in mode `0600`. Mode `0600` protects them from other users of the machine. It does not protect them from a process running as the owner, and that includes any shell command the agent runs.
 - The plugin's `data.db` and `bb.db` are likewise ordinary files with no further protection.
-- The server's public API is unauthenticated: "The public API is unauthenticated and permits command execution and file reads, so never expose a wildcard-bound server to an untrusted network".
+- By default the server's API asks for no credential: "the public API is unauthenticated and permits command execution and file reads".
 {/* permalink: docs/configuration.md */}
 The default listener is `127.0.0.1`, and the origin guard on `/api/v1` is CSRF protection against browsers, not authentication: a local non-browser client with no `Origin` passes it.
+- With **Require sign-in** on (off by default, part of the `serverRoutes` experiment), every request needs a credential. An agent on the server's machine still has one: the local token is a file its user can read.
+{/* permalink: docs/multiple-devices.md */}
 
-It follows that an agent with shell access on the server's machine, running as the bb user, can read plugin data and secrets and call the local API. Nothing in bb's design prevents it, and nothing promises otherwise. The measures that do exist sit above the filesystem: the agent's permission modes, environment isolation (`docs/environment-provisioning.md`, `plugins/environment-modal-sandbox`), and running the agent on a different machine from the server. In that case the server's plugin state is out of reach of that shell, while the host-side state (`<daemonDataDir>/plugins/<id>/host-data`) sits on the agent's machine and is reachable there.
+It follows that an agent with shell access on the server's machine, running as the bb user, can read plugin data and secrets and call the local API. Nothing in bb's design prevents it, and nothing promises otherwise. The measures that do exist sit above the filesystem: the agent's permission modes, environment isolation ([environment providers](/advanced/environments/), for example `plugins/environment-modal-sandbox`), and running the agent on a different machine from the server. In that case the server's plugin state is out of reach of that shell, while the host-side state (`<daemonDataDir>/plugins/<id>/host-data`) sits on the agent's machine and is reachable there.
 
 ## Consequences for plugin design
 
@@ -96,7 +96,7 @@ Since secrets and data are reachable by any code already running as the same use
 ### The untrusted-input rules the SDK states itself
 
 - `messageDirective` attributes: "Attributes are untrusted strings parsed from the directive; the plugin validates its own fields". The fallback is the source text.
-- Panel `params` and other persisted values: "Treat frontend parameters and persisted values as untrusted input" (the plugin authoring skill).
+- Panel `params` and other persisted values: "Treat frontend parameters and stored values as untrusted." (the plugin authoring skill).
 - Images from mentions: "Treat remote and page-derived image content as untrusted evidence".
 - Fixed-tab targets: bb checks JSON safety, then calls your own `validate(value): value is Target`.
 - Thread metadata and machine/environment inputs: written by anyone, read by every plugin.

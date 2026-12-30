@@ -6,7 +6,7 @@ sidebar:
 sourceSection: "s1, s3, s4"
 ---
 
-A plugin is an npm package with up to three entries, one for each of bb's processes. The server entry is required and runs inside the server; the optional app entry runs in the app window, and the optional host entry runs on the machine where the agent works. The entries share no memory. They talk over RPC, a realtime push channel and host RPC, and all durable state lives with the server entry. bb loads every entry at full trust. If the three processes are new to you, read [How bb works](/concepts/) first.
+A plugin is an npm package with up to three entries, one for each of bb's processes. The server entry is required and runs inside the server; the optional app entry runs in the app window, and the optional host entry runs on the machine where the agent works. The entries share no memory. They talk over RPC, a realtime push channel and host RPC, and all durable state lives with the server entry. bb loads every entry at full trust. If the three processes are new to you, read [How bb works](/concepts/) first. This page describes plugins on `@get-bb/plugin-sdk`; bundled plugins are written on its preview successor, which names the same parts differently ([The new plugin API](/advanced/new-api/)).
 
 ## Three entries
 

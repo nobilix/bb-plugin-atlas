@@ -7,13 +7,13 @@ sourceSection: "s2"
 ---
 
 A plugin is an ordinary npm package, and this page covers its parts: the manifest, the dependency rule, the scaffold, the build artifacts and their metadata, how the plugin id is derived, and state on disk. Its manifest is its `package.json`: the top level is `.passthrough()`, while the `bb` block and the nested `bb.branding` are `.strict()`, so an unknown key inside `bb` breaks the manifest.
-{/* permalink: pluginManifestSchema */}
+{/* permalink: pluginPackageJsonSchema */}
 
 ## The manifest: `bb.*` fields and `engines`
 
 | Field | Req. | What it does | The catch |
 |---|---|---|---|
-| `name` | yes | npm identity and the only source of the plugin id | the convention is `bb-plugin-<x>`; scoped `@acme/bb-plugin-<x>` works too; the ids of all bundled plugins are reserved |
+| `name` | yes | npm identity and the only source of the plugin id | the convention is `bb-plugin-<x>`; scoped `@acme/bb-plugin-<x>` works too; the ids of all bundled plugins, the `bb--` prefix, and `npm`, `cache`, `runtime` and `snapshots` are reserved |
 | `version` | yes | stamped into the artifacts | a managed install rejects a `dist/*.meta.json` whose `pluginVersion` disagrees with the manifest |
 | `engines.bb` | no | a semver range against the application version; checked at runtime and when choosing an update | dev builds (`0.0.0`) are not checked, but say so in the result |
 | `engines.bbPluginSdk` | no | the SDK range, read as a floor, not a ceiling | absent means a legacy manifest. `git:`/`npm:` installs refuse a plugin whose SDK is newer than the host or of another major; a path install reports status `incompatible` at load |
@@ -24,10 +24,10 @@ A plugin is an ordinary npm package, and this page covers its parts: the manifes
 | `bb.branding.logo` | no | `{ light, dark? }`: the larger identity for roomier places | `.svg/.png/.webp`; `dark` without `light` fails; `bb plugin build` rejects an SVG logo with a scripted vector; there is no auto-detection of a logo in the root |
 | `bb.branding.experimental_icons` | no | `Record<name, "./x.svg">`: the plugin's own icon dictionary for timeline rows and provider marks | names are `[a-z0-9-]` starting with a letter or digit, ≤48 chars, ≤64 entries; files ≤32 KiB; a reject-only SVG validator (no `script/style/iframe/foreignObject/image/a`, no `on*`, no non-`#` href, no `xml:base`); a violation fails the plugin load and names the icon |
 | `bb.experimental_providers` | no | an array of `{ kind: "agent", id, displayName }`: the agent providers the plugin registers, declared before it runs | keeps a disabled plugin's agents listed in Settings → Providers; grants no runtime capability. Only `kind: "agent"` is accepted |
-| `bb.server` | yes | the server entry | required even for a UI-only plugin: `plugins/scheduled-send/server.ts` is a deliberate stub. A path install needs no `bb plugin build`: bb bundles the TypeScript itself on load and caches the result |
+| `bb.server` | yes | the server entry | required even for a UI-only plugin: `examples/plugins/composer-customization/server.ts` is an empty factory. A path install needs no `bb plugin build`: bb bundles the TypeScript itself on load and caches the result |
 | `bb.app` | no | the app entry → `dist/app.js` + `app.css` + `app.meta.json` | path and git installs build it at install time; an npm package must ship a ready `dist/` |
 | `bb.host` | no, one | a full-trust Node 22 ESM entry → `dist/host.js` | called from its own server entry over typed host RPC; the daemon downloads it lazily and verifies the digest |
-| `bb.skills` | no | moves the roots of auto-imported skills | the default is `skills/`; `[]` opts out. In the repository the value is literally `["skills"]` (a directory, not names), except `plugins/plugin-api-docs`, which opts out with `[]`; 17 plugins ship `skills/` with no field at all |
+| `bb.skills` | no | moves the roots of auto-imported skills | the default is `skills/`; `[]` opts out. In the repository the value is literally `["skills"]` (a directory, not names), except `plugins/plugin-api-docs`, which opts out with `[]`; most plugins ship `skills/` with no field at all |
 | `bb.themes` | no | an array of `{ id, name, description?, css, codeTheme? }` → Settings → Appearance and `bb theme list` | the selectable id is `plugin:<plugin-id>:<id>`; only loaded plugins contribute. No first-party plugin uses this field |
 
 ## `dependencies` versus `devDependencies`: an asymmetric rule
@@ -36,12 +36,12 @@ A plugin is an ordinary npm package, and this page covers its parts: the manifes
 
 `zod` is deliberately not in the shim list: a slot for its namespace would cost +193 KB raw / +33 KB brotli in the host's boot payload. It lives in `dependencies` instead. When bb builds an app bundle itself (a path or git install), it takes zod from a separate versioned slot (`VERSIONED_RUNTIME_SLOT_BY_SPECIFIER`) that the host loads only when a plugin needs it, and only if the plugin's zod has the host's major and is not newer; `bb plugin build` bundles it.
 
-One exception: a provider plugin keeps `@get-bb/plugin-sdk` in `dependencies`, because the host build bundles the `/provider-bridge` subpath from the plugin's own installation.
+One exception: a provider plugin keeps `@get-bb/plugin-sdk` in `dependencies`, because the host build bundles the `/provider-bridge` subpath from the plugin's own installation. A plugin on [the new plugin API](/advanced/new-api/) keeps `@get-bb/plugin` in `dependencies` and needs `engines.bbPluginSdk` of `>=0.6.330` or later.
 
 **`devDependencies`.** Types, tooling, and every shimmed package. The single source of truth is `RUNTIME_SLOT_BY_SPECIFIER`. A shimmed package in `dependencies` means a second copy of a singleton next to the host's.
 {/* permalink: RUNTIME_SLOT_BY_SPECIFIER */}
 
-`bb plugin types` re-pins the SDK and the type-only devDeps to the versions of the running bb; `bb plugin types --check` is the CI check: it writes nothing and exits non-zero on a mismatch.
+`bb plugin types` re-pins the SDK and the type-only devDeps to the versions of the running bb and moves a misplaced one to the right field; `bb plugin types --check` is the CI check: it writes nothing and exits non-zero on a mismatch.
 
 ```
 // packages/plugin-build/src/runtime-shims.mjs — the full shim list
@@ -51,18 +51,19 @@ react · react-dom · react-dom/client · react/jsx-runtime · react/jsx-dev-run
 @radix-ui/react-{alert-dialog, context-menu, dialog, dropdown-menu, hover-card,
                  menubar, navigation-menu, popover, select, tooltip}
 sonner · vaul · clsx · tailwind-merge · class-variance-authority
-@bb/shared-ui/icon · @bb/shared-ui/question-form-host · @bb/shared-ui/voice-input-textarea
+@bb/shared-ui/icon · @bb/shared-ui/voice-input-textarea
 ```
 
 Two admission rules are written into the same file: (1) singleton semantics, meaning one React, one radix portal universe, `toast()` must reach the host's toaster, `vaul` mutates `document.body`, and `@pierre/diffs` needs context identity; (2) libraries every plugin would otherwise duplicate, namely `tailwind-merge ^3`, `clsx ^2`, `cva ^0.7` and the shared-ui `Icon` (~110 KB of the hugeicons map per copy).
 
 ## The `bb plugin new <name>` scaffold
 
-The command has no flags at all: no `--app`, no `--headless`, no `--yes`. The scaffold always includes the frontend; the README explains that a headless plugin means deleting `bb.app`, `app.tsx`, `components/`, `hooks/`, `lib/`. The directory is always named `bb-plugin-<derived-id>`, regardless of scope.
+The one flag is `--preview-api`, which scaffolds on [the new plugin API](/advanced/new-api/) with other files than the ones below. The scaffold always includes the frontend; the README explains that a headless plugin means deleting `bb.app`, `app.tsx`, `components/`, `hooks/`, `lib/`. The directory is always named `bb-plugin-<derived-id>`, regardless of scope.
 
 ```
 bb-plugin-<id>/
-├── package.json        # manifest: version 0.1.0, type module, engines {bb, bbPluginSdk}
+├── package.json        # manifest: version 0.1.0, type module, engines {bb, bbPluginSdk},
+│                       #   keywords ["bb-plugin"], an empty bbMarketplace block
 ├── server.ts           # server entry: a todo store on bb.storage.kv → RPC + CLI + skill
 ├── app.tsx             # app entry: definePluginApp + one navPanel
 ├── tsconfig.json       # strict, ES2022, moduleResolution bundler, paths {"@/*": ["./*"]}
@@ -89,7 +90,7 @@ A `types/` directory (the SDK comes from npm, and a test asserts its absence), a
 | Artifact | Files |
 |---|---|
 | server (always) | `dist/server.js`, `server.js.map`, `server.meta.json` |
-| app (if `bb.app`) | `dist/app.js`, `app.css`, `app.meta.json` |
+| app (if `bb.app`) | `dist/app.js`, `app.css`, `app.meta.json`, and `chunks/*.js` when the code uses `import()` or `experimental_lazy` |
 | host (if `bb.host`) | `dist/host.js`, `host.js.map`, `host.meta.json` |
 
 All three are built with esbuild into an `mkdtemp` stage inside `dist/` and renamed in place.
@@ -106,7 +107,9 @@ All three are built with esbuild into an `mkdtemp` stage inside `dist/` and rena
 }
 // host.meta.json adds a seventh field:
 // "artifactDigest": "<sha256 hex of host.js>"
-// app.meta.json adds "runtimeSlots": the shimmed host modules the bundle imports
+// app.meta.json adds "runtimeSlots": the shimmed host modules the bundle imports.
+// With chunks its artifactFormatVersion is 2, and it also adds "chunks",
+// "entryChunks" and "chunkRuntimeSlots"
 ```
 
 On the consuming side, `validatePluginArtifactMeta` requires `sdkMajor` to equal the current `PLUGIN_SDK_MAJOR`, and `pluginId`/`pluginVersion` to match the manifest; `builtWith.pluginSdkVersion` must be valid semver and equal to `sdkVersion`. While `PLUGIN_SDK_MAJOR` is 0, a prebuilt `dist/server.js` is used only if its `sdkVersion` equals the running SDK; otherwise bb ignores it and builds the server entry from source.
@@ -119,7 +122,7 @@ On the consuming side, `validatePluginArtifactMeta` requires `sdkMajor` to equal
 1. if the package name is scoped, take the segment after "/"
 2. strip the leading "bb-plugin-"
 3. lowercase; any character outside [a-z0-9-] → "-"; trim "-" at the edges
-4. an empty result throws
+4. an empty result throws, and so do npm, cache, runtime and snapshots
 
 pluginIdSchema = /^[a-z0-9][a-z0-9-]*$/u
 
@@ -137,6 +140,8 @@ The id is the namespace for routes, storage, settings and CLI commands. It need 
 ```
 <dataDir>/plugins/<id>/data.db          its own SQLite (WAL, busy_timeout 5000, incremental auto-vacuum)
 <dataDir>/plugins/<id>/secrets/         secret settings, one file per key, + .http-token
+<dataDir>/plugins/<id>/files/           bb.storage.experimental_directory(), mode 0700; in the rollback copy,
+                                        deleted on uninstall
 <dataDir>/plugins/<id>/logs/plugin.log  JSONL, rotated into plugin.log.1 at 5 MiB
 <dataDir>/plugins/git/ · npm/           managed installs
 <dataDir>/plugins/snapshots/<id>/       the state copy taken before an update, for rollback
@@ -149,5 +154,5 @@ The id is the namespace for routes, storage, settings and CLI commands. It need 
 <daemonDataDir>/plugin-host-artifacts/<encoded id>/<sha256>/host.mjs   the artifact cache
 ```
 
-`dataDir` defaults to `~/.bb/` for the packaged application; `pnpm dev` moves it to `~/.bb-dev/<checkout-instance>/`, which is exactly why `bb.server.experimental_dataDir` exists instead of "guess `~/.bb`".
+`dataDir` defaults to `~/.bb/` for the packaged application; `pnpm dev` moves it to `~/.bb-dev/<checkout-instance>/`, which is exactly why `bb.server.experimental_dataDir` exists instead of "guess `~/.bb`". Treat that directory as read-only, and write your own files under `bb.storage.experimental_directory()`.
 {/* permalink: bb.server.experimental_dataDir */}

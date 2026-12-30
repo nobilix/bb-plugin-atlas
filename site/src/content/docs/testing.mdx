@@ -42,7 +42,7 @@ try {
 
 ### What `harness.behavior` can do
 
-`callRpc(method, input?, { experimental_caller?, signal? }?)` · `experimental_watchRpc(method, read)` · `runCli(argv, ctx?)` · `fetchHttp(...)` · `experimental_openWebSocket(...)` · `runService(name)` · `runSchedule(name)` · `emitThreadEvent(event, payload)` · `callAgentTool(...)` · `resolveAgentConfiguration(context)` · `resolveProviderEnv(...)` / `resolveProviderEnvHealth(...)` · `setSettings(values)` · `submitInteraction(id, value)` / `cancelInteraction(id)` · `experimental_emitHostSignal(...)` / `experimental_emitHostWorkerExit(hostId)`.
+`callRpc(method, input?, { experimental_caller?, experimental_user?, signal? }?)` · `experimental_watchRpc(method, read)` · `runCli(argv, ctx?)` · `fetchHttp(...)` · `experimental_openWebSocket(...)` · `runService(name)` · `runSchedule(name)` · `emitThreadEvent(event, payload)` · `callAgentTool(...)` · `resolveAgentConfiguration(context)` · `resolveProviderEnv(...)` / `resolveProviderEnvHealth(...)` · `setSettings(values)` · `submitInteraction(id, value)` / `cancelInteraction(id)` · `experimental_emitHostSignal(...)` / `experimental_emitHostWorkerExit(hostId)`.
 {/* permalink: createFakePluginHost */}
 
 `harness.lifecycle` gives `reload(factory)`, `dispose()` and `install()`, which runs the `bb.onInstall` handlers as bb does after a fresh install; `harness` itself inherits inspection, behavior and lifecycle, so `harness.callRpc(...)` and `harness.behavior.callRpc(...)` are the same thing.
@@ -59,51 +59,50 @@ The two remaining harnesses. `createFakeSdk({ pluginId, overrides })` is a separ
 ## Frontend: `loadPluginApp` and `renderSlot`
 
 ```tsx
-// plugins/tasks/app.test.tsx (abridged) — a nav panel badge refreshed by RPC invalidation
+// app.test.tsx beside the scaffold's app.tsx: the page follows the server's signal
 // @vitest-environment jsdom
-import { cleanup, waitFor } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { loadPluginApp, renderSlot } from "@get-bb/plugin-sdk/testing/app";
-import { projectTasksChangedTags, taskChangedTags } from "./shared/tags";
+import { afterEach, expect, it } from "vitest";
 
-const app = await loadPluginApp(() => import("./app"));   // THE THUNK FORM ONLY!
-const useBadge = app.navPanels[0]!.experimental_useBadge!;
-function Badge() {
-  const badge = useBadge();
-  return badge === null ? null : <span>{badge.count ?? "dot"}|{badge.label}</span>;
-}
 afterEach(cleanup);
 
-const slot = renderSlot({ component: Badge }, {}, {
-  rpc: { sidebarOpenTaskCount: () => ({ openTaskCount }) },
+it("reads the list again when todos-changed arrives", async () => {
+  const todo = (title: string) => ({ id: title, title, done: false, createdAt: "2026-01-01" });
+  let todos = [todo("Ship it")];
+  const app = await loadPluginApp(() => import("./app"));
+  const slot = renderSlot(app.navPanels[0]!, { subPath: "" }, {
+    rpc: { todos_list: () => ({ todos }) },
+  });
+  expect(await slot.findByText("Ship it")).toBeDefined();
+
+  todos = [...todos, todo("Write docs")];
+  await slot.behavior.emitRealtime("todos-changed", { count: 2 });
+  expect(await slot.findByText("Write docs")).toBeDefined();
+  expect(slot.inspection.rpcCalls.at(-1)?.method).toBe("todos_list");
 });
-expect(await slot.findByText("12|12 open tasks")).toBeDefined();
-openTaskCount = 13;
-await slot.behavior.experimental_invalidateRpc(taskChangedTags({ id: "…", projectId: "…" }));
-await waitFor(() => expect(slot.getByText("13|13 open tasks")).toBeDefined());
-openTaskCount = 7;
-await slot.behavior.experimental_invalidateRpc(projectTasksChangedTags("…"));
-await waitFor(() => expect(slot.getByText("7|7 open tasks")).toBeDefined());
-expect(slot.inspection.rpcCalls.filter(({ method }) => method === "sidebarOpenTaskCount"))
-  .toHaveLength(3);
 ```
+
+The scaffold imports its components through the `@/` alias and creates no vitest config, so add one that maps `@` to the plugin directory.
 
 ### The three steps of the frontend harness
 
-- `installTestPluginRuntime()` fills `globalThis.__bbPluginRuntime.pluginSdkApp`. It must run before `app.tsx` is evaluated, because that module binds the runtime on import.
-- `loadPluginApp(source)` installs the runtime, resolves the definition, checks the `__bbPluginApp` brand and runs the same validating collector the host runs, with the same error texts. Pass the thunk `() => import("./app")` so the plugin module is evaluated after the installer.
-- `renderSlot(registration, props, options?)` takes `{ component, experimental_usePageTitle? }`, so any component works, including a small wrapper around a registration's hook, the way the Tasks test wraps `navPanels[0].experimental_useBadge`.
+- `installTestPluginRuntime()` fills `globalThis.__bbPluginRuntime.pluginSdkApp`. It must run before the first SDK hook runs or component renders. `loadPluginApp` and `renderSlot` call it for you.
+- `loadPluginApp(source)` installs the runtime, resolves the definition, checks the `__bbPluginApp` brand and runs the same validating collector the host runs, with the same error texts. It takes the imported module, its default export or a thunk such as `() => import("./app")`, and waits for the chunks of `experimental_lazy` components.
+- `renderSlot(registration, props, options?)` takes `{ component, experimental_usePageTitle? }`, so any component works, including a small wrapper around a registration's hook such as `navPanels[0].experimental_useBadge`.
 
 `RenderSlotOptions` includes `rpc` (input and results travel through strict JSON, as they would over the wire; a method with no handler rejects with "no rpc handler for …"), `settings`, `context`, `realtimeConnectionState`, `composer`, `sidebarThreads`, `providers`, `codeTheme`, `branchesState`, `checkoutState`, `sdk`, `experimental_panel`, `experimental_panelTabs`, `experimental_fixedTabTarget`, `openUrl`, `openFilePreview`, `openFileExternally`, `openTerminal` and `servers`; the `RenderSlotOptions` type lists the rest.
 
 ### What the harness hands back
 
 - `behavior`: `experimental_invalidateRpc(tags, pluginId?)` (refreshes matching reads, as `bb.rpc.experimental_invalidate` does), `emitRealtime` (wrapped in `act`, with the payload passed through JSON exactly as `bb.realtime.publish` does), `setRealtimeConnectionState`, `setComposerText`, `setComposerScope`.
-- `inspection`: `rpcCalls`, `navigateCalls` (a discriminated union over all eight `BbNavigate` methods), `experimental_panelCalls`, `sidebarNavigationCalls`, `sdkCalls`, `experimental_clipboardWrites`, `experimental_pageTitle`, `composer` (text, draft, scope, selection, attachment count, effects, locks, quotes, mentions, focuses, submits).
+- `inspection`: `rpcCalls`, `navigateCalls` (a discriminated union over every `BbNavigate` method), `experimental_panelCalls`, `sidebarNavigationCalls`, `sdkCalls`, `experimental_clipboardWrites`, `experimental_errorToasts`, `experimental_pageTitle`, `composer` (text, draft, scope, selection, attachment count, effects, locks, quotes, mentions, focuses, submits).
 - `lifecycle`: `rerender(ui)`, `unmount()`.
 - Content scripts get their own harness, `mountPluginContentScripts(app, { pluginId, generation?, omitExperimentalThreadRowStatus? })`; the last flag simulates an older host with no row-status API. Mount order is host-exact: a mount that throws unwinds the already-mounted ones in reverse and rethrows.
 
 :::caution[Limits of fidelity]
-The host components in the harness are stubs that record their props into data attributes, not the real engines: `bb-thread-chat`, `bb-markdown`, `bb-new-thread-composer`, `bb-provider-model-picker`, `bb-branch-picker`, `bb-permission-mode-picker`, `bb-source-code`, `bb-diff`.
-`useComposerView()` reports `layout: "expanded"` and a composer that is neither running nor submitting unless the `composer` option sets `layout`, `isRunning` or `isSubmitting`; `experimental_useSidebarThreadSplit` always reports `isAvailable: true` and `layout: null`; and the harness composer has no send pipeline, so `submit` only records the options and clears the draft.
+The host components in the harness are stubs that record their props into data attributes, not the real engines: `bb-thread-chat`, `bb-markdown`, `bb-new-thread-composer`, `bb-provider-model-picker`, `bb-branch-picker`, `bb-permission-mode-picker`, `bb-source-code`, `bb-diff`, `bb-follow-up-composer`, `bb-file-preview`.
+`useComposerView()` reports `layout: "expanded"` and a composer that is neither running nor submitting unless the `composer` option sets `layout`, `isRunning` or `isSubmitting`; `experimental_useSidebarThreadSplit` reports `isAvailable: true`, and `layout: null` unless the `sidebarSplitLayout` option holds a pane for the thread; and the harness composer has no send pipeline, so `submit` only records the options and clears the draft.
+The backend harness records the `auth` of an HTTP route but does not enforce it.
 Bridges have their own kit: `experimental_runBridgeConformance` + `experimental_captureBridgeJsonRpcOutput().takeMessages`, with working examples in `examples/plugins/echo-provider/provider-bridge.{conformance,stream,parity}.test.ts`.
 :::

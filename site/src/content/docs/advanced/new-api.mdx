@@ -1,0 +1,98 @@
+---
+title: The new plugin API (preview)
+description: "What @get-bb/plugin changes: injected services, automatic cleanup and typed contracts between plugins, and when to use it."
+sidebar:
+  order: 8
+sourceSection: "s8"
+---
+
+`@get-bb/plugin` is a preview of bb's next plugin API. New plugins still use `@get-bb/plugin-sdk`, which the rest of this site describes. You need this page in two cases: you read the code of a bundled plugin, or you want to try the new API.
+
+## Which API to use
+
+| Your plugin | What to do |
+|---|---|
+| is new | `bb plugin new <name>`, on `@get-bb/plugin-sdk` |
+| already uses `@get-bb/plugin-sdk` | stay on it; it needs no changes and no rebuild |
+| should try the new API | `bb plugin new <name> --preview-api` |
+| uses `@get-bb/plugin-sdk/next` | leave it as it is; built bundles keep working, and that syntax gets no new features |
+
+Names in the preview change between releases, so a plugin on it can break with the next bb update. bb's documentation calls the current API V1.
+
+{/* permalink: docs/plugin-sdk-framework/compatibility.md */}
+
+## Reading a bundled plugin
+
+Every plugin under `plugins/` in bb's repository is written on `@get-bb/plugin`. The plugins under `examples/plugins/` are on V1. Behavior is the same in both, but many names differ:
+
+| V1 | New API |
+|---|---|
+| `definePluginApp` | `definePlugin` from `@get-bb/plugin/app` |
+| `bb.agents.registerTool` | `ctx.agents.tool` |
+| `app.slots.navPanel` | `ctx.shell.navPanel.add` |
+| `app.slots.experimental_tab` | `ctx.shell.tab.add` |
+| `bb.rpc` with `useRpc` | a service, `useService` and `useObserve` |
+| `bb.onDispose` | the function returned from `ctx.effect` |
+
+The full map from old names to new ones, `references/renamed-api-index.md`, ships with bb in the built-in `bb-plugin-authoring` skill.
+
+## The idea
+
+A plugin is a function of `ctx`. It lists the services it needs, bb puts each one on `ctx`, and bb removes everything the plugin did when it stops.
+
+```ts
+import { Threads } from "@get-bb/plugin";
+import { definePlugin } from "@get-bb/plugin/server";
+
+export default definePlugin({
+  inject: [Threads],
+  settings: { text: { type: "string", label: "Text", default: "Continue" } },
+  apply(ctx) {
+    ctx.on("threads/idle", ({ thread }) =>
+      ctx.threads.send(thread.id, ctx.settings.text));
+  },
+});
+```
+
+- `inject` names the services to wait for. When a provider changes, bb applies the plugin again.
+- `optional` with `ctx.inject` runs a part of the plugin only while a service is available.
+- `settings` are declared next to the code and read from `ctx.settings`. A change applies the plugin again, unless the setting has `live: true`. A plugin waits until every `required: true` setting has a value.
+- `ctx.on` listens to an event, or answers a hook such as `threads/beforeDispatch`.
+- `ctx.effect` starts work once this version is live and returns its cleanup.
+- If `apply` throws, the previous version keeps running.
+
+{/* permalink: packages/plugin/README.md */}
+
+## Services
+
+A service is a typed contract that one plugin provides and others use. Your own page, other plugins and the `bb plugin call` command all go through the same contract, so it replaces both RPC and realtime channels.
+
+```ts
+export const Notes = defineService("notes", {
+  text: state({ id: z.string(), output: z.string() }),
+  write: method({ id: z.string(), input: z.object({ text: z.string() }) }),
+  written: event(z.object({ id: z.string() })),
+});
+```
+
+| Member | What callers get |
+|---|---|
+| `method` | a promise |
+| `state` | a value to await once, or to follow with `useObserve` |
+| `event` | `ctx.on("notes/written", …)` |
+| `hook` | a question they can answer before something happens |
+| `slot` | a place in your page that other plugins add to |
+| `local` | an in-process call that is never sent over the network |
+
+The provider lists the service in `provides` and implements it with `ctx.provide`. A service declared with `{ on: "host" }` runs on each connected machine and takes the machine's id first.
+
+Several plugins can provide one service, and one of them is active. `bb plugin services` lists them, and `bb plugin use <service> <plugin-id>` chooses.
+
+## Setup
+
+- Declare `@get-bb/plugin` in `dependencies`: Git installs leave out `devDependencies`.
+- Set `engines.bbPluginSdk` to `>=0.6.330` or higher.
+- `bb plugin migrate --api` lists the calls to change in a V1 plugin, each with its replacement. With `--yes` it also adds the package and rewrites component imports that only changed name.
+- Services whose shape can still change come from `@get-bb/plugin/experimental`.
+
+The exact names are on three surface pages: [server entry](/surfaces/server-entry/), [services](/surfaces/shared-services/) and [app entry](/surfaces/app-entry/).

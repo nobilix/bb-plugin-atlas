@@ -9,7 +9,7 @@ sourceSection: "s8"
 The desktop browsers namespace gives a plugin a real browser window on the host, for automation that needs a logged-in profile.
 
 ```ts
-// plugins/browser-automation/server.ts (abridged) — the full cycle
+// after plugins/browser-automation/server.ts (abridged), which writes ctx.desktopBrowsers — the full cycle
 const desktop = bb.sdk.experimental_desktopBrowsers;
 const { instances } = await desktop.listInstances({ hostId: selection.hostId });
 const instance = instances.find((c) => c.instanceId === selection.instanceId);

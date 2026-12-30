@@ -6,7 +6,7 @@ sidebar:
 sourceSection: "s0"
 ---
 
-This site explains how bb plugins work and documents every surface a plugin can occupy. **bb** ([getbb.app](https://getbb.app)) is an open "agentic IDE that builds itself". It runs as a Node server with SQLite as the source of truth, a host daemon on every executor machine, a client application (web, Electron, mobile) and the `bb` CLI. Almost everything visible in its interface and almost everything its agent does is a plugin on one public SDK, and that SDK is the subject of this site.
+This site explains how bb plugins work and documents every surface a plugin can occupy. **bb** ([getbb.app](https://getbb.app)) is an open "agentic IDE that builds itself". It runs as a Node server with SQLite as the source of truth, a host daemon on every executor machine, a client application (web, Electron, mobile) and the `bb` CLI. Almost everything visible in its interface and almost everything its agent does is a plugin, and the SDK for writing one is the subject of this site. The site teaches `@get-bb/plugin-sdk`, the API `bb plugin new` scaffolds; [The new plugin API](/advanced/new-api/) covers the preview of its successor, `@get-bb/plugin`.
 
 ## Reading path
 
@@ -28,10 +28,10 @@ Then keep the reference open while you build. It is generated from a pinned rele
 
 | | |
 |---|---|
-| Version | `@get-bb/plugin-sdk` 0.6.132, application 0.49.0 |
-| Release | the shipped tag `desktop-v0.49.0`; every generated link on this site resolves against that commit |
+| Version | `@get-bb/plugin-sdk` 0.6.343, application 0.52.1 |
+| Release | the shipped tag `desktop-v0.52.1`; every generated link on this site resolves against that commit |
 | Contracts | `packages/plugin-sdk/src/backend-contract.ts` · `app-contract.ts` · `host-contract.ts` |
-| Count | 25 `BbPluginApi` members · 32 `app.slots.*` methods · 54 surfaces in 7 groups · 48 first-party plugins + 8 examples |
+| Count | 29 `BbPluginApi` members · 39 `app.slots.*` methods · 64 surfaces in 7 groups · 60 first-party plugins + 8 examples |
 
 {/* permalink: BbPluginApi */}
 

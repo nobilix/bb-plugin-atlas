@@ -14,6 +14,9 @@ This page gives one definition per term for plugin anatomy, frontend surfaces an
 |---|---|
 | manifest | the plugin's `package.json` under the `bb` key. Not a separate file |
 | plugin id | derived from the package name (last segment minus `bb-plugin-`, lowercased, non-alphanumerics → `-`). The namespace for routes, storage, settings and the CLI |
+| V1 | bb's name for `@get-bb/plugin-sdk`, the API with `bb.*` and `app.slots.*`. `bb plugin new` scaffolds it, and this site teaches it |
+| new plugin API | the preview package `@get-bb/plugin`, where an entry is `definePlugin({ inject, apply(ctx) })`. The bundled plugins use it; see [The new plugin API](/advanced/new-api/) |
+| service | in the new plugin API, a typed contract one plugin provides and others use, made with `defineService`. In V1 the word means a background service, `bb.background.service` |
 | server entry | `bb.server`; the required server entry, a default-exported `(bb: BbPluginApi) => void` |
 | host entry | `bb.host`; the optional, single, full-trust Node 22 ESM entry on the host daemon |
 | host worker | the forked child process on the daemon that runs one plugin's host entry for one generation |
@@ -28,13 +31,13 @@ This page gives one definition per term for plugin anatomy, frontend surfaces an
 
 ## Names that do not exist
 
-Three names that readers expect and bb does not have:
+Three names that readers expect and do not find:
 
 - There is no `bb-plugin.json` file. The manifest is the plugin's `package.json`, under the `bb` key.
 {/* permalink: pluginManifestSchema */}
 - `packages/plugin-registry` is not a registry of plugins but a shadcn component registry. The registry of installed plugins is the `plugins` table in SQLite.
 {/* permalink: plugins table */}
-- There is no `definePlugin` helper. The server entry is a default-exported function.
+- `@get-bb/plugin-sdk` has no `definePlugin` at its root: a server entry is a default-exported function. `definePlugin` belongs to the [new plugin API](/advanced/new-api/).
 
 [Backend namespaces](/backend/) lists the namespace names people guess and bb does not have.
 
@@ -43,15 +46,15 @@ Three names that readers expect and bb does not have:
 | Term | Meaning |
 |---|---|
 | surface | the product grouping used by the built-in Plugin Guide: `PluginSurface { id, title, summary, bullets, apiSymbols, … }` inside seven `SurfaceGroup` objects (`app-shell`, `command-palette`, `composer`, `home`, `settings`, `extensions`, `headless`) |
-| slot | a registration point in code, `app.slots.*`. There are 32 of them; the full list is in [Frontend API](/frontend/) |
-| additive / replacement / exclusive | additive slots sit side by side; replacement slots fall back to bb's renderer on a crash; an exclusive slot has one active registration, which the user can pin in Settings → Appearance: `experimental_threadList`, `experimental_sidebarNavigation`, `experimental_composer`, `experimental_sourceCodeRenderer` and `experimental_diffRenderer` |
+| slot | a registration point in code, `app.slots.*`. There are 39 of them; the full list is in [Frontend API](/frontend/) |
+| additive / replacement / exclusive | additive slots sit side by side; replacement slots fall back to bb's renderer on a crash; an exclusive slot has one active registration, which the user can pin in Settings → Appearance: `experimental_threadList`, `experimental_sidebarNavigation`, `experimental_composer`, `experimental_sourceCodeRenderer`, `experimental_diffRenderer`, `experimental_terminalRenderer`, `experimental_threadHeaderTitle` and `experimental_threadRailOutline`. File openers, code fence renderers and message directives are picked per extension or file name, language and directive name |
 | content script | trusted same-origin JS/TS, mounted once per active frontend generation per window or tab, with no React slot. Explicitly not a sandbox |
 | nav panel | the slot that owns the whole `/plugins/<pluginId>/<path>/*` route and gets its own entry in the sidebar navigation; the component receives `{ subPath }` |
-| tab | a page in a side panel, registered with `app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context, availability, useVisible?, component })`. `context` is `{ kind: "thread" }` or `{ kind: "nav-panel", panelId }`; `availability: "fixed"` is one pinned, non-closable tab, `"action"` a launcher for closable instances. It replaces `threadPanelAction` and the nav panel's `fixedTabs` |
+| tab | a page in a side panel, registered with `app.slots.experimental_tab({ id, title, icon, tooltip?, layout?, context, availability, useVisible?, component })`. `context` is `{ kind: "thread" }`, `{ kind: "nav-panel", panelId }` or `{ kind: "panel" }` (every panel); `availability: "fixed"` is one pinned, non-closable tab, `"action"` a launcher for closable instances. It replaces `threadPanelAction` and the nav panel's `fixedTabs` |
 | message directive | a leaf embed inside the assistant's Markdown; the `id` is the directive name, so `inline-vis` matches `::inline-vis{file="demo.html"}`. The attributes are untrusted |
 | timeline entry / row | the persistent rows the transcript is made of. A renderer receives a `PluginTimelineRendererRow`, whose `kind` is `"tool"` or `"<pluginId>/<name>"` and whose status is `"pending" \| "completed" \| "error" \| "interrupted"`. `ThreadChatMessageReference` is explicitly NOT an internal timeline row |
 | interaction | a form in the thread that the backend requests with `bb.ui.requestInput` and the `pendingInteraction` slot draws. bb stores only the plugin's own `PluginInteractionDescription`, never the payload and never the submitted value |
-| composer | the chat input. "Composer customization" is `{ id, scopes?, actions?, banners?, plusMenu?, sendMenu?, richText?, experimental_popups? }`; `scope` is `"thread" \| "queued-message" \| "new-thread"` |
+| composer | the chat input. "Composer customization" is `{ id, scopes?, actions?, banners?, plusMenu?, sendMenu?, richText?, experimental_popups? }`; `scope` is `"thread" \| "queued-message" \| "new-thread" \| "threads"` |
 | crash chip | the "plugin `<id>` crashed" pill an additive slot renders after its boundary fires |
 
 ## Backend and domain
@@ -60,8 +63,8 @@ Three names that readers expect and bb does not have:
 |---|---|
 | thread | the unit of work; holds one conversation with a provider, has lifecycle state and produces an append-only stream of events. A standard thread does the work itself, a manager thread coordinates others |
 | turn | one exchange of "message sent → provider". A retry is requested by reference (`bb.sdk.threads.retry`), not by resending the message |
-| dispatch | the checkpoint a message passes on its way to the provider. `bb.experimental_hooks` answers it: proceed, queue with a reason, or reject. The user's send-now bypasses it by design. `PluginDispatchAttemptKind = "start-turn" \| "join-turn"` |
-| event vs hook | events are announcements core makes, and the handler's return value is ignored; hooks are questions core acts on. "The same split git draws between post-commit and pre-commit hooks" |
+| dispatch | the checkpoint a message passes on its way to the provider. A `message.dispatch` handler on `bb.experimental_hooks` answers it: proceed, queue with a reason, or reject. The user's send-now bypasses it by design. `PluginDispatchAttemptKind = "start-turn" \| "join-turn"` |
+| event vs hook | events are announcements core makes, and the handler's return value is ignored; hooks are questions core acts on. "the same split git draws between its post-commit and pre-commit hooks" |
 | environment | a thread's execution context, binding a workspace directory to a host. An unmanaged one points at an existing directory; a managed one is removed once no unarchived thread uses it |
 | host | the long-lived identity of the daemon of the machine that does the work. The server's own host is `primaryHostId` |
 | machine | what a machine provider provisions: an executor machine, distinct from the `host` record that identifies its daemon |
@@ -76,7 +79,7 @@ Three names that readers expect and bb does not have:
 
 - `packages/plugin-sdk/src/backend-contract.ts`: `BbPluginApi`
 - `…/app-contract.ts`: the frontend · `host-contract.ts` · `rpc-contract.ts`
-- `plugins/plugin-api-docs/src/surfaces.ts`: 7 groups, 54 surfaces; `product-map.tsx` (the surface numbers), `wireframes.tsx`, `anatomy-manifest.json`
+- `plugins/plugin-api-docs/src/surfaces.ts`: 7 groups, 64 surfaces; `product-map.tsx` (the surface numbers), `wireframes.tsx`, `anatomy-manifest.json`
 - `docs/api_to_audit.md`: the registry of experimental members and the rule for dropping the prefix
 
 **Runtime and build**
@@ -88,16 +91,16 @@ Three names that readers expect and bb does not have:
 
 **bb's own skills (the authoring documentation inside the repository)**
 
-- `plugins/bb-guide/skills/bb-plugin-authoring/`, with `SKILL.md` and `references/`: `quickstart.md`, `backend-foundation.md`, `backend-events.md`, `backend-cli-agents.md`, `backend-sdk.md`, `backend-ui-lifecycle.md`, `backend-machines.md`, `frontend-core-slots.md`, `frontend-registration.md`, `frontend-components.md`, `frontend-hooks-and-ui.md`, `frontend-renderer-slots.md`, `frontend-panel-tabs.md`, `frontend-thread-context-card.md`, `frontend-thread-row-metadata.md`, `frontend-pull-requests.md`, `frontend-sidebar-navigation.md`, `frontend-collapsible-stack-card.md`, `git-reads.md`, `providers.md`, `distribution.md`, `testing.md`
+- `plugins/bb-guide/skills/bb-plugin-authoring/`, with `SKILL.md` and `references/`: `quickstart.md`, `common-jobs.md`, `plugin-api.md` (the new plugin API), `backend-foundation.md`, `backend-events.md`, `backend-cli-agents.md`, `backend-sdk.md`, `backend-ui-lifecycle.md`, `backend-machines.md`, `frontend-core-slots.md`, `frontend-registration.md`, `frontend-components.md`, `frontend-hooks-and-ui.md`, `frontend-renderer-slots.md`, `frontend-panel-tabs.md`, `frontend-navigation.md`, `exclusive-slots.md`, `frontend-thread-header-row.md`, `frontend-thread-rail.md`, `frontend-thread-list.md`, `frontend-thread-context-card.md`, `frontend-thread-row-metadata.md`, `frontend-pull-requests.md`, `frontend-sidebar-navigation.md`, `frontend-collapsible-stack-card.md`, `git-reads.md`, `providers.md`, `distribution.md`, `testing.md`
 - `plugins/bb-guide/skills/bb-cli/`: `SKILL.md`, `references/command-index.md`
-- `plugins/bb-guide/skills/submit-a-plugin/`: how to submit a plugin to the community marketplace
+- `plugins/bb-guide/skills/publish-a-plugin/`: how to publish a plugin to the community marketplace
 
 **Documents and generated types**
 
-- `docs/system-overview.md` · `lifecycle-diagrams.md` · `environment-provisioning.md` · `provider-bridge-protocol.md` · `provider-plugin-api.md` · `configuration.md` · `worktrees.md`
+- `docs/lifecycle-diagrams.md` · `provider-bridge-protocol.md` · `provider-plugin-api.md` · `configuration.md` · `worktrees.md`
 - `bundled-types`: after `npm install`, the authoritative surface sits at `node_modules/@get-bb/plugin-sdk/bundled-types/bb-plugin-sdk.d.ts` (with doc comments), plus `-app.d.ts` and `-host.d.ts`. It is generated with rollup + rollup-plugin-dts and is not committed to git; if a plugin cannot resolve the SDK, run `pnpm exec turbo run build:types --filter=@get-bb/plugin-sdk`.
 - Never answer a question about the API from a built bundle: the app bundle is minified, server and host have sourcemaps, but the contract is the declarations and the sources.
 
 :::note[Facts marked "not verified"]
-No fact here was obtained by running code: all of it is static reading at the pinned release. Marked separately: the absence of a byte limit on plugin RPC; the spelling of `bb.sdk.hosts.experimental_*` and the presence of `threads.listRunning()` in the documentation; the behavior of `experimental_contributeEnv` and `experimental_contributeEnvHealth` (not one call site in the bundled plugins); `experimental_environments.recheck()` and `PLUGIN_CLI_OUTPUT_MAX_BYTES` (zero call sites); `bb.http.experimental_websocket` (server tests only); the ordering of the dispatch hook chain and the "single server lock" (a contract comment, not a read implementation); the escaping of secret keys in the path; the number of ACP dialects against the documentation; the caching of environment `availability`; the absolute path of the `bb` binary in the macOS build; and how (or whether) the mobile client loads plugin app bundles at all.
+No fact here was obtained by running code: all of it is static reading at the pinned release. Marked separately: the absence of a byte limit on plugin RPC; the spelling of `bb.sdk.hosts.experimental_*` and the presence of `threads.listRunning()` in the documentation; `experimental_environments.recheck()` (no call site in the bundled plugins); `bb.http.experimental_websocket` (server tests only); the ordering of the dispatch hook chain and the "single server lock" (a contract comment, not a read implementation); the escaping of secret keys in the path; the absolute path of the `bb` binary in the macOS build; and how (or whether) the mobile client loads plugin app bundles at all.
 :::

@@ -1,12 +1,12 @@
 ---
 title: Environment providers
-description: Where a thread's workspace lives, the lifecycle edges, claimPath, availability, and worktree specifics.
+description: Where a thread's workspace lives, the lifecycle edges, the create steps, prepared environments, availability, and worktree specifics.
 sidebar:
   order: 2
 sourceSection: "s8"
 ---
 
-An environment provider lets a plugin own the place where a thread's workspace lives, while core owns the passage through it. Below are the lifecycle transitions, then what creation adds, claimPath, availability and worktree specifics.
+An environment provider lets a plugin own the place where a thread's workspace lives, while core owns the passage through it. Below are the lifecycle transitions, then the create context, claiming a path, prepared environments, availability and worktree specifics.
 
 ```
 // docs/lifecycle-diagrams.md — the transitions (source packages/domain/src/environment-lifecycle.ts)
@@ -14,18 +14,26 @@ start        ──▶ creating
 creating     ──provision.requested──▶ provisioning
 creating     ──provision.failed | provision.cancelled──▶ error
 creating     ──destroy.recorded──▶ destroyed
-provisioning ──provision.succeeded | provision.cancelled (workspace on disk)──▶ ready
+provisioning ──provision.succeeded | provision.cancelled (folder on disk)──▶ ready
 provisioning ──provision.failed──▶ error
-provisioning ──provision.cancelled (no workspace)──▶ destroyed
+provisioning ──provision.cancelled (no folder)──▶ destroyed
 ready | error ──provision.requested──▶ provisioning
 ready | error ──destroy.recorded──▶ destroyed
-// A MISSING edge = the event is a no-op in that status (the writer returns illegal-transition)
+// An absent edge means the move is not available from that status
 ```
 
-**What creation adds.** Five columns in `environments`: `ownerThreadId`, `attempt`, `claimPath`, `statusMessage`, `pendingLog`. Creation failures are terminal and there is no automatic create retry; an explicit retry cleans the previous attempt and reuses the row.
+**The create context.** Declare `apiVersion: 2`: the type requires it, and bb runs a provider without it through the older thread-based contexts. `create` and `restore` receive `environment: { id, name, projectId }` instead of a thread, because core can create an environment before any thread exists. They also receive core's steps as calls:
 
-**claimPath.** `experimental_claimPath`, on the create and the restore contexts, returns false if the path on this host is held by another unattached launch, if the attempt is no longer in `creating`, or if it has already claimed a different path; repeating the same claim succeeds. "Check existing attached threads after claiming and before mutating a shared checkout."
+- `branchName()` resolves once the thread's title settles, so await it as late as possible.
+- `setup(path)` claims the path and starts `.bb-env-setup.sh` while the rest of `create` runs. Without the call, core runs setup after `create` returns.
+- `adopt(environmentId, resource)` hands over an environment your plugin prepared earlier.
 
-**availability.** Probed in the background for the pickers and again at thread creation, inside the decision timeout, for the selected provider and machine only. **Not verified:** the documents disagree on whether a cached answer may be used at creation time.
+A failed create is terminal, with no automatic retry; an explicit retry cleans the previous attempt and reuses the environment row. A `created` result may list `additionalPaths`, folders outside `path` that threads in the environment can also read and write, such as worktrees of sibling repositories.
+
+**Claiming a path.** Core claims a directory through `locate` or `setup(path)`. The optional `locate({ host, projectCheckout, inputs })` answers `{ path, reuse }` or null before `create` runs. With `reuse: true` the thread joins the environment recorded at that path. Without it, core refuses the launch while another live thread uses an environment there. Returning another environment's path without locating it fails.
+
+**Prepared environments.** `bb.sdk.environments.experimental_create({ projectId, hostId, provider: { id }, hold: "plugin" })` runs your `create` and setup without a thread, and threads cannot join the result. When a real thread arrives, find a ready one with `bb.sdk.environments.list({ heldBy: "plugin:<id>", limit })`, call `adopt` and return `created` with its path. The Worktree plugin keeps its warm worktrees this way (`plugins/environment-git-worktree/warm-pools.ts`).
+
+**availability.** The answer is cached per project and machine for the pickers. Core asks again at every thread creation, inside the plugin decision timeout, for the selected provider and machine only.
 
 **Worktree specifics.** Worktrees live at `<BB_DATA_DIR>/plugins/environment-git-worktree/host-data/worktrees/<thread-id>/<repo-name>`; `.worktreeinclude` (gitignore syntax) copies untracked local files after creation and before `.bb-env-setup.sh`; bb copies rather than symlinks, never overwrites what is already in the worktree, and skips symlinks in the source. Archiving the last thread starts a five-minute grace period, not a deletion.

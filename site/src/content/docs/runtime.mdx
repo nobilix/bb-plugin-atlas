@@ -11,7 +11,7 @@ This page is the reference for what bb does with a plugin while it runs: where e
 ## Where each entry runs
 
 Four processes are separated by two contracts: `@bb/server-contract` between the clients and the server, and `@bb/host-daemon-contract` between the server and the daemons. Each plugin entry runs in a different process at a different level of trust.
-{/* permalink: system-overview.md */}
+{/* permalink: packages/host-daemon-contract/src/protocol.ts */}
 
 {/* DiagramBoard: runtime-topology */}
 
@@ -19,7 +19,7 @@ The browser (or the Electron renderer) is one JS realm and one origin, shared by
 
 The server process is Node with SQLite as the source of truth, bound to `127.0.0.1` by default. Hono serves `/api/v1/*` behind the origin guard and `/internal/*` behind the daemon's bearer credentials: `/plugins/<id>/{assets, rpc, http, cli, token}`, `/plugin-app-assets/<hash16>/`, the `WebSocket /ws`, and `POST /plugins/reload`. The plugin's `server.ts` is bundled with esbuild and loaded into that same process with `require` or a native `import()`, at full trust (`fs`, `net`, `child_process`, `fetch`). `PluginService` owns `loadAll` / `loadOne` / `reload`, the eight status values, `wireLookup(loaded)`, and a `generation = randomUUID()` per artifact load.
 
-The host daemon runs once per enrolled machine. It forks the plugin host worker from `dist/host.js` (`fork(bb-plugin-host-worker.mjs)`, stdio `ignore, ignore, pipe, ipc`, sha256 verified before launch, at most 256 MiB) and the provider subprocess that is the agent. The provider is bridged over JSON-RPC 2.0 on stdio, while the delta assembler stays in the daemon (`claude-code`, `codex`, `pi`, `acp-*`). A remote machine created by a machine provider is reached through `MachineExecutor.exec(argv)`: the plugin owns the transport, stdin stays private, and output flows through `onOutput` into the progress log. That machine runs its own installed host daemon, which enrolls with the server and holds its own WebSocket session and its own copies of the plugins' host workers.
+The host daemon runs once per enrolled machine. It forks the plugin host worker from `dist/host.js` (`fork(bb-plugin-host-worker.mjs)`, stdio `ignore, pipe, pipe, ipc`, sha256 verified before launch, at most 256 MiB) and the provider subprocess that is the agent. The provider is bridged over JSON-RPC 2.0 on stdio, while the delta assembler stays in the daemon (`claude-code`, `codex`, `pi`, `acp-*`). A remote machine created by a machine provider is reached through `MachineExecutor.exec(argv)`: the plugin owns the transport, stdin stays private, and output flows through `onOutput` into the progress log. That machine runs its own installed host daemon, which enrolls with the server and holds its own WebSocket session and its own copies of the plugins' host workers.
 
 ### Load mechanisms
 
@@ -37,7 +37,7 @@ The built files each entry loads from are listed in [Package anatomy](/package/)
 
 The server entry has no sandbox and no isolation. There is no `worker_threads`, no `node:vm` and no spawn in `apps/server/src/services/plugins/`. The loader's one module hook, `registerHooks`, redirects the SDK, `better-sqlite3` and zod to the host's copies and adds the reload marker: no module allowlist and no import interception. Native addons are not supported, and the `ERR_DLOPEN_FAILED` error is annotated to say so.
 
-The app entry shares the application's realm but gets its own error boundary. `eval`, `new Function` and blob URLs are not used. The bundle is loaded from the content-addressed `/api/v1/plugin-app-assets/<hash16>/app.js`, served as immutable, and its default export must carry the brand `__bbPluginApp === true`. Every registration is wrapped in `PluginSlotBoundary`, and a slot that crashed stays dead until the end of the session or until the plugin reloads.
+The app entry shares the application's realm but gets its own error boundary. `eval`, `new Function` and blob URLs are not used. The bundle is loaded from the content-addressed `/api/v1/plugin-app-assets/<hash16>/app.js`, served as immutable with its lazy chunks under the same hash, and its default export must carry the brand `__bbPluginApp === true`. Every registration is wrapped in `PluginSlotBoundary`, and a slot that crashed stays dead until the end of the session or until the plugin reloads.
 {/* permalink: PluginSlotBoundary */}
 
 The host entry is delivered by content address. The daemon downloads the artifact from the internal API (`GET /internal/plugins/<id>/host/<sha256>`) and checks the length and the hash on download and on every reuse of the cache. It stores the artifact at `<daemonDataDir>/plugin-host-artifacts/<id>/<sha256>/host.mjs`.
@@ -91,7 +91,7 @@ export default function plugin(bb: BbPluginApi) {
 }
 ```
 
-The validator is Standard Schema v1, which zod 4 implements directly. `z.null()` on the input lets the frontend omit the argument. Method names are dotted segments of letters, digits, `-` and `_`. `useRpc<typeof rpcContract>()` calls `POST /plugins/<id>/rpc/<method>` with `auth: local` (the origin guard) and `no-store`: the input schema runs, then the handler, then the output schema. Unknown methods answer `404 unknown_method`, invalid input `400 invalid_input`. Each handler gets a context as its second argument: `experimental_caller` is `{ kind: "plugin", pluginId }` when another plugin called through `bb.sdk.plugins.callRpc`, and `{ kind: "client" }` otherwise. The contract-level `invalidates` is retired: the server entry refreshes open reads with `bb.rpc.experimental_invalidate(tags)` or `experimental_invalidateAll()` where the data changes.
+The validator is Standard Schema v1, which zod 4 implements directly. `z.null()` on the input lets the frontend omit the argument. Method names are dotted segments of letters, digits, `-` and `_`. `useRpc<typeof rpcContract>()` calls `POST /plugins/<id>/rpc/<method>` with `auth: local` and `no-store`: the input schema runs, then the handler, then the output schema. Unknown methods answer `404 unknown_method`, invalid input `400 invalid_input`, a plugin that is not running `503 plugin_not_running`, and a throwing handler `500 handler_error`. Each handler gets a context as its second argument: `experimental_caller` is `{ kind: "plugin", pluginId }` when another plugin called through `bb.sdk.plugins.callRpc`, and `{ kind: "client" }` otherwise; `experimental_user` is the bb user the call acts for; `experimental_signal` aborts when the caller stops waiting or the plugin instance is replaced. The contract-level `invalidates` is retired: the server entry refreshes open reads with `bb.rpc.experimental_invalidate(tags)` or `experimental_invalidateAll()` where the data changes.
 {/* permalink: defineRpcContract */}
 
 ### HTTP routes and the token
@@ -111,11 +111,13 @@ bb.http.experimental_websocket("/live", ({ request, url }) => ({
 }), { auth: "local" });
 ```
 
-`bb plugin token <id> [--rotate]` issues 32 random bytes in hex from `<dataDir>/plugins/<id>/secrets/.http-token`, mode `0o600`, compared with `timingSafeEqual`. The token covers exactly one plugin and only its routes with `auth: "token"`; it is not a user session and not an identity.
+`bb plugin token <id> [--rotate]` issues 32 random bytes in hex from `<dataDir>/plugins/<id>/secrets/.http-token`, mode `0o600`, compared with `timingSafeEqual`. The token covers exactly one plugin and only its routes with `auth: "token"`; it is not a user session and not an identity. Callers send it in the `x-bb-plugin-token` header or as `?token=`.
+
+With `auth: "local"`, the default, the caller must be signed in to bb, or can be anyone while **Require sign-in** is off. A browser's origin must be bb's own, and any method but GET needs the JSON content type. `bb.http.experimental_caller(context)` tells you who called: `machine`, `owner` or `other`.
 {/* permalink: bb plugin token */}
 
 :::caution[The global origin guard and its single exemption]
-Every route under `/api/v1/*` passes through `browserRequestProblem`, except `/api/v1/plugins/<id>/http/*`, which the `PLUGIN_WIRE_HTTP_PATH` pattern excludes so that `auth: "token"` and `auth: "none"` can work at all. This is CSRF and origin protection, **not authentication**: a local non-browser client with no `Origin` header passes it. `/internal/*` requires the daemon's bearer credentials, and the host artifact download lives there.
+Every route under `/api/v1/*` passes through `browserRequestProblem`, except `/api/v1/plugins/<id>/http/*`, which the `PLUGIN_WIRE_HTTP_PATH` pattern excludes so that `auth: "token"` and `auth: "none"` can work at all. This is CSRF and origin protection, **not authentication**: a local non-browser client with no `Origin` header passes it, unless **Require sign-in** is on. `/internal/*` requires the daemon's bearer credentials, and the host artifact download lives there.
 {/* permalink: PLUGIN_WIRE_HTTP_PATH */}
 :::
 
@@ -126,7 +128,7 @@ Every route under `/api/v1/*` passes through `browserRequestProblem`, except `/a
 
 ### CLI, agent tools and host RPC
 
-`bb <command> …` posts `{ argv, cwd?, threadId? }` to `POST /plugins/<id>/cli`; argv carries no command name. An agent tool is called inside the server process with `ctx: { threadId, projectId, signal }`, and reports an error as text rather than throwing.
+`bb <command> …` posts `{ argv, cwd?, threadId? }` to `POST /plugins/<id>/cli`; argv carries no command name. An agent tool is called inside the server process with `ctx: { threadId, projectId, callId, signal }`, and reports an error as text rather than throwing.
 
 The server calls a host entry with `bb.hosts.experimental_client({ contract }).call(method, input, { hostId, signal, timeoutMs })`. The wire is `plugin.host.call` / `.cancel` / `.dispose` over the daemon's WebSocket. In the other direction, `context.experimental_emitSignal(name, payload)` arrives at `experimental_onSignal`. An idle worker is evicted after 5 minutes. Output caps, payload sizes and timeouts for the CLI and host RPC are in the numeric limits table on [Backend namespaces](/backend/).
 {/* permalink: plugin-host-rpc.ts */}
@@ -144,14 +146,14 @@ export const pluginRuntimeStatusSchema = z.enum([
 
 | Status | Cause |
 |---|---|
-| `starting` | the row is enabled but not loaded yet |
+| `starting` | the row is enabled and its first load is waiting or in progress |
 | `disabled` | `!row.enabled`, a load-hold is active for that source, or plugin safe mode is on |
 | `missing` | `stat(row.rootDir)` failed → "plugin directory not found: … (reinstall)" |
-| `error` | the manifest does not parse; a host artifact problem; the factory threw or ran past the time-box; a service failed during activation |
+| `error` | the manifest does not parse; a host artifact problem; reading or building the plugin's files ran past 60 s; the factory threw or ran past 30 s; a service failed during activation |
 | `incompatible` | `engines.bb` or `engines.bbPluginSdk` did not match; a packaged-builtin artifact problem |
 | `needs-configuration` | `bb.status.needsConfiguration(msg)`, or a service that failed with `NeedsConfigurationError` |
-| `degraded` | a background service did not stop within `serviceStopTimeoutMs` (5 s); the plugin is not loaded again until it does |
-| `running` | a successful load, and the status that is kept when any step of a reload failed, with the detail "reload failed: …" |
+| `degraded` | a background service did not stop within `serviceStopTimeoutMs` (5 s); the plugin is not loaded again until it does. Also a plugin on [the new plugin API](/advanced/new-api/) that waits for a service or a setting: "Waiting for …" |
+| `running` | a successful load, and the status that is kept when a reload failed before the old instance was disposed, with the detail "reload failed: …" |
 
 {/* permalink: pluginRuntimeStatusSchema */}
 
@@ -159,7 +161,7 @@ export const pluginRuntimeStatusSchema = z.enum([
 
 ## Load and dispose order
 
-A reload loads the new instance first and disposes the old one afterwards. If the new factory throws, or an earlier step fails, the previous instance keeps running, because dispose sits in `loadOne` after the factory.
+A reload loads the new instance first and disposes the old one afterwards. If the new factory throws, or an earlier step fails, the previous instance keeps running, because dispose sits in `loadOne` after the factory. Steps 2 to 6 share a 60 s limit, and the factory has its own 30 s.
 
 {/* DiagramBoard: lifecycle-order */}
 
@@ -172,11 +174,11 @@ A reload loads the new instance first and disposes the old one afterwards. If th
 | 3 | `engines`, the SDK range, packaged-builtin artifacts | no match → `incompatible` |
 | 4 | app bundle and host artifact | the digest is checked against `host.meta.json` |
 | 5 | branding assets | the SVG validator can fail the load |
-| 6 | `createPluginApi` | the `bb` object for this load |
-| 7 | build or import the server entry + the factory | time-boxed to 30 s |
+| 6 | build or import the server entry | module code runs here, before `bb` exists |
+| 7 | `createPluginApi` + the factory | the `bb` object for this load; time-boxed to 30 s |
 | 8 | dispose of the previous instance | here, and only here: after the factory; if one of its services hangs, the new instance is discarded too |
-| 9 | `loaded.set(id, …)` | `wireLookup` starts seeing it |
-| 10 | `handle.activate()` | providers, AI services, ports |
+| 9 | `handle.activate()` | providers, AI services, ports; a failure here leaves neither instance running |
+| 10 | `loaded.set(id, …)` | `wireLookup` starts seeing it |
 | 11 | cron strings and services | → `setStatus("running")` |
 
 `disposePluginInstance` runs in a strict order:
@@ -201,9 +203,9 @@ The factory is time-boxed to 30 s: `DEFAULT_LOAD_TIMEOUT_MS = 30_000`, applied b
 `onDispose` hooks run in reverse registration order, and they are the place to clear timers and close connections. After `handle.invalidate()` every method of a stored `bb` throws `PluginContextStaleError`, which is why `bb` must not be kept in module-level state.
 {/* permalink: PluginContextStaleError */}
 
-HTTP and WS routes, RPC methods, agent tools, hooks, mention providers, environment and machine providers and schedules cannot be unregistered one at a time. They live on the handle and become unreachable when `loaded` changes, because every lookup goes through `wireLookup`, which reads only that map. Cron strings stay in `plugin_schedules`, but the sweep skips any whose plugin is not in `loaded`.
+HTTP and WS routes, RPC methods, agent tools, hooks, mention providers, environment and machine providers and schedules cannot be unregistered one at a time. They live on the handle and become unreachable when `loaded` changes, because every lookup goes through `wireLookup`, which reads only that map. Cron strings stay in `plugin_schedules`, but the sweep skips any whose plugin is not in `loaded`, and the next load removes those it no longer registers.
 
-A failed activation rolls back three things. Each entry in `rollbackGenerations`, run in reverse, restores a previous module-root epoch and puts back the evicted CommonJS entries; `discardCandidate` aborts the candidate, interrupts its interactions, closes its database handles and invalidates its handle; and the previous instance was never destroyed. The caller gets "&lt;message&gt; (the previous instance is still running)". Managed updates have a second rollback: a failed activation restores a state snapshot, and `pluginApplyUpdateResultSchema.outcome` includes `"rolled-back"`.
+A failed factory rolls back three things. Each entry in `rollbackGenerations`, run in reverse, restores a previous module-root epoch and puts back the evicted CommonJS entries; `discardCandidate` aborts the candidate, interrupts its interactions, runs the `onDispose` hooks it has registered, closes its database handles and invalidates its handle; and the previous instance was never destroyed. The caller gets "&lt;message&gt; (the previous instance is still running)". Managed updates have a second rollback: a failed activation restores a state snapshot, and `pluginApplyUpdateResultSchema.outcome` includes `"rolled-back"`.
 
 ### Three meanings of "generation"
 
@@ -218,7 +220,7 @@ A failed activation rolls back three things. Each entry in `rollbackGenerations`
 Both paths use `createPluginDevLoop`: a 300 ms debounce, ignoring `dist`, `node_modules`, `.git`; the cycle is `targets()` → build app → build host → reload.
 {/* permalink: createPluginDevLoop */}
 
-- `bb plugin dev [path]` watches `fs.watch(rootDir, { recursive: true })` and reloads over `POST /plugins/reload?id=…`. The directory must already be installed, and the app bundle is built without minification.
+- `bb plugin dev [path]` watches the plugin directory recursively and reloads over `POST /plugins/reload?id=…`. The directory must already be installed, and the app bundle is built without minification.
 - The server watches its own plugin sources only when `deps.watchBuiltinPluginSources` is set: an in-process rebuild, then `disposeOne` + `loadOne`. A watcher failure logs "source watcher failed; hot reload is off until the server restarts".
 - Open pages pick up the new UI over the `plugins-changed` WebSocket notification; a plugin whose bundle `hash` did not change is skipped. Dev build problems are folded into the status detail, labelled `frontend bundle build failed` / `host bundle build failed`.
 
@@ -226,4 +228,4 @@ Both paths use `createPluginDevLoop`: a 300 ms debounce, ignoring `dist`, `node_
 
 A service starts after the factory has finished and must resolve when its `signal` is aborted. A failure restarts it with bounded exponential backoff: base 1 s, maximum 60 s, health reset after 5 minutes. An error outside the `start` promise (an unhandled `'error'` on an EventEmitter, a throw in a timer, a detached rejection) also counts as a failure. Attribution goes through `AsyncLocalStorage`, so one plugin's uncaught throw does not kill the server process.
 
-A schedule is a 5-field cron in the server's local time, backed by a durable row keyed `(pluginId, name)` in `plugin_schedules`. A periodic sweep claims it by compare-and-swap on `next_run_at`, but only while the plugin is loaded. A throw from a schedule lands in `last_status`/`last_error` and shows up in `bb plugin list`; it does not change the plugin's status.
+A schedule is a 5-field cron in the server's local time, backed by a durable row keyed `(pluginId, name)` in `plugin_schedules`. A periodic sweep claims it by compare-and-swap on `next_run_at`, but only while the plugin is loaded. Runs missed while bb was down, the plugin was not loaded or the previous run was still going are caught up once, at the next sweep. Runs of one schedule never overlap and have no time limit. A throw from a schedule lands in `last_status`/`last_error` and shows up in `bb plugin list`; it does not change the plugin's status.

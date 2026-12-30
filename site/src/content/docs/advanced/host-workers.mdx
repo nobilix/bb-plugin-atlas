@@ -33,4 +33,4 @@ export default experimental_defineHostEntry({
 
 **The progress pattern.** The server hands the host an `operationId` of the form `create#${pathKey}#${attempt}`, the host stamps its signals with it, the server routes every signal to the right `report` and deletes the entry in a `finally`.
 
-**The environment.** A host worker gets "a normalized user `PATH` without the daemon-owned `BB_*` variables". That is hygiene, not a security boundary. `stdin`/`stdout` are `ignore`, and only stderr leaves, through the daemon's rate-limited warn logs (16 KiB per line, 1000 lines).
+**The environment.** A host worker gets a "normalized user `PATH` without daemon-owned `BB_*` variables". That is hygiene, not a security boundary. `stdin`/`stdout` are `ignore`, and only stderr leaves, through the daemon's rate-limited warn logs (16 KiB per line, 1000 lines).

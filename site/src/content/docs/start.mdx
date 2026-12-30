@@ -8,7 +8,7 @@ sourceSection: "s-quickstart"
 
 In this tutorial you create the plugin `bb plugin new` generates, install it into your bb, use it from three places, and change it while bb reloads it. The scaffold is a working todo list with one store and three ways in: a page in the sidebar, the `bb hello` command, and a skill that tells the agent to use that command. Every part of it maps onto a part of [How a plugin works](/architecture/), which this tutorial assumes you have read.
 
-You need a running bb 0.49 and npm. Keep the [UI zone map](/map/) open alongside if you want to see where each surface sits in the window.
+You need a running bb 0.52 and npm. Keep the [UI zone map](/map/) open alongside if you want to see where each surface sits in the window.
 
 ## 1. Create the plugin
 
@@ -23,7 +23,7 @@ Next steps:
 
 The command installs the dependencies itself. If that step fails, the output lists `npm install --include=dev` among the next steps; run it before step 5.
 
-The command takes no flags. The package is named `bb-plugin-hello`, and bb derives the plugin id `hello` from that name by dropping the `bb-plugin-` prefix. The id appears in the page's URL, in the storage path and as the CLI command name.
+The scaffold uses `@get-bb/plugin-sdk`; the flag `--preview-api` picks [the new plugin API](/advanced/new-api/), which this tutorial does not cover. The package is named `bb-plugin-hello`, and bb derives the plugin id `hello` from that name by dropping the `bb-plugin-` prefix. The id appears in the page's URL, in the storage path and as the CLI command name.
 {/* permalink: scaffoldPlugin */}
 
 ## 2. Find the entries in the scaffold
@@ -110,7 +110,7 @@ Now use the plugin the three ways the scaffold wires up:
 
 {/* DiagramBoard: quickstart-wiring */}
 
-All three paths end in the same `server.ts`, and none of them touches the store directly. `bb plugin logs hello -f` shows what the plugin logs, and `bb plugin list` shows its status.
+All three paths end in the same `server.ts`, and none of them touches the store directly. `bb plugin logs hello -f` shows what the plugin logs and any load or handler failure, and `bb plugin list` shows its status.
 {/* permalink: notifyPluginSignal */}
 
 ## 6. Change it
@@ -131,6 +131,8 @@ Save the file. `bb plugin dev` prints `reloaded hello`, and `bb hello count` pri
 bb reads the `commands` list without running your code and adds `bb hello count` to the skill it generates for plugin commands. Two texts are yours to update by hand: the `usage` string in `server.ts`, which `bb hello --help` prints, and the command table in `skills/example-todos/SKILL.md`, the skill the agent loads for this plugin.
 
 ## When something does not work
+
+`bb plugin doctor` checks the entries, SDK imports and dependency placement without running the plugin.
 
 | Symptom | Cause | Fix |
 |---|---|---|

@@ -1,9 +1,9 @@
 ---
 title: "Backend API: BbPluginApi"
-description: The single object a server entry receives (22 namespaces plus onDispose, onInstall and one internal method) and its numeric limits.
+description: The single object a server entry receives (22 fields plus experimental_experiment, onDispose, onInstall and four internal members) and its numeric limits.
 ---
 
-This page covers the single object a server entry receives: its 22 namespaces plus the `onDispose` and `onInstall` methods and the internal `internal_DO_NOT_USE_recordPluginUse`, in declaration order, and a table of numeric limits. Exactly five root fields carry the `experimental_` prefix; `hosts` and `sdk` do not, although their main members do.
+This page covers the single object a server entry receives: its 22 public fields, the `experimental_experiment`, `onDispose` and `onInstall` methods and four members that start with `internal_DO_NOT_USE_`, in declaration order, and a table of numeric limits. Exactly six root members carry the `experimental_` prefix; `hosts` and `sdk` do not, although their main members do.
 {/* permalink: BbPluginApi */}
 
 :::note[Namespaces that do not exist]
@@ -24,10 +24,12 @@ WebSockets live in `bb.http.experimental_websocket`, browsers in `bb.sdk.experim
 | instructions from `configure` and `contributeInstructions` | 32,768 characters; longer text is cut | `host-policy.ts` |
 | a `configure` selection | 256 ids | `host-policy.ts` |
 | a tool parameter override | 128 KiB | `host-policy.ts` |
+| a tool source (`experimental_registerToolSource`) | 128 tools, 128 namespaces | `host-policy.ts` |
+| contributed MCP servers per session | 16 | `host-policy.ts` |
 | `experimental_bridgeOptions` | 64 KiB, validated and frozen at registration | `host-policy.ts` |
 | provider env entries | 32 names, `[A-Z_][A-Z0-9_]*` | `host-policy.ts` |
-| the plugin factory | 30 s | `plugin-runtime.ts` |
-| the dispatch hook | 10 s, fail-closed | `plugin-hook-registry.ts` |
+| the plugin factory | 30 s, after up to 60 s of reading and building files | `plugin-runtime.ts` |
+| the dispatch hook | 10 s, fail-closed; `thread.delete_finalize` has the same limit, and a failure there means wait | `plugin-hook-registry.ts` |
 | a mention `search` | 2 s, isolated from failures | `backend-contract.ts` |
 | an environment `resource` | 16 KiB | `backend-events.md` |
 | host RPC | 32 MiB in / 8 MiB out, 30 s by default, ceiling 30 minutes | `plugin-host-rpc.ts` |

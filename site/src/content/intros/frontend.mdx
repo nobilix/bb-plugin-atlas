@@ -1,9 +1,9 @@
 ---
 title: "Frontend API: definePluginApp"
-description: The builder and its six registration surfaces, the 32 slots, the hooks, the embeddable host components, styling, and crash isolation.
+description: The builder and its six registration surfaces, the 39 slot methods, the hooks, the embeddable host components, styling, and crash isolation.
 ---
 
-This page is the reference for the frontend API: the builder and its six registration surfaces, the 32 slots, the hooks, the components a plugin can embed, styling, and crash isolation. `@get-bb/plugin-sdk/app` ships no runtime of its own: it reads `globalThis.__bbPluginRuntime.pluginSdkApp`, and the build replaces the import specifier with a shim onto that same global. A plugin bundle therefore only works inside bb, and importing the package outside the host yields `undefined` rather than throwing at module load.
+This page is the reference for the frontend API: the builder and its six registration surfaces, the 39 slot methods, the callback context, the hooks, the components a plugin can embed, styling, and crash isolation. `@get-bb/plugin-sdk/app` ships no runtime of its own: it reads `globalThis.__bbPluginRuntime.pluginSdkApp`, and the build replaces the import specifier with a shim onto that same global. A plugin bundle therefore only works inside bb, and importing the package outside the host yields `undefined` rather than throwing at module load.
 {/* permalink: @get-bb/plugin-sdk/app */}
 
 ## The builder: six registration surfaces
@@ -16,7 +16,7 @@ export function definePluginApp(setup: PluginAppSetup): PluginAppDefinition;
 
 app.experimental_icons        // ExperimentalAppIcons        experimental
 app.commands                  // PluginAppCommands           stable
-app.slots                     // PluginAppSlots — 32 methods stable
+app.slots                     // PluginAppSlots — 39 methods stable
 app.composer                  // PluginAppComposer           stable
 app.contentScripts            // PluginAppContentScripts     stable
 app.experimental_sidebarFooter// ExperimentalSidebarFooter   experimental
@@ -35,13 +35,28 @@ The host checks the brand before interpreting the bundle and re-runs `setup` aga
 - `messageDirective.id`: `/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/`
 - `timelineRenderer.kind`: `/^(tool|[a-z0-9-]+\/[a-z0-9-]+)$/u`
 - `navPanel.path`: the same pattern as an id ("it becomes a URL segment")
-- `fileOpener.extensions`: each one `/^[a-z0-9]+$/`, lowercase and without a dot
+- `fileOpener.extensions`: each one `/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/`, lowercase and without a dot; `experimental_filenames` takes exact names or `*` patterns, such as `.env.*`
 - unknown registration fields are rejected; renamed nav-panel keys are rejected with a hint naming the new one
 - ids are unique within a slot kind; commands share one namespace between `app.commands.register` and the deprecated `app.slots.commandPaletteAction`
 - `layout` is only `"padded"` or `"flush"`; `run`/`isAvailable`/`mount`/`onActivate` must be functions
 
-The collected shape is `CollectedPluginAppRegistrations`, the same 38 buckets the harness returns as `CapturedPluginApp`.
+The collected shape is `CollectedPluginAppRegistrations`, the same 45 buckets the harness returns as `CapturedPluginApp`.
 {/* permalink: CollectedPluginAppRegistrations */}
+
+## The callback context
+
+Callbacks cannot call hooks, so bb passes them the same tools as arguments. Commands, message actions, thread actions, panel actions, sidebar footer actions and composer callbacks all receive `{ sdk, navigate, panel, composer, threadRequests }` beside their own fields:
+
+- `sdk` is your plugin's `useSdk()` client and `navigate` its `useBbNavigate()`.
+- `panel` is the side panel's controller, the same object `experimental_useAppPanel()` returns. It was named `experimental_panel`; the old name still works in built plugins.
+- `composer` is the composer the callback acts on, or null.
+- `threadRequests` runs bb's own Archive and Delete flows, with their confirmation and Undo.
+
+`navigate`, `panel` and `composer` act on the surface that invoked the callback.
+
+### Loading UI on demand
+
+bb loads every enabled plugin's `app.js` at startup, so keep that entry small. `experimental_lazy(() => import("./Panel.js"))` returns a component you pass straight to a slot; the module's default export is the component. Call it once at module scope. bb downloads the chunk once startup settles, and a chunk that fails to load crashes only its slot.
 
 ## Hooks
 
@@ -51,28 +66,33 @@ The collected shape is `CollectedPluginAppRegistrations`, the same 38 buckets th
 | `useRealtime(channel, handler)` | `void`, active while mounted | stable |
 | `useRealtimeConnectionState()` | `"connecting" \| "connected" \| "reconnecting"` | stable |
 | `useSettings()` | `{ values: Record<string, string\|number\|boolean> \| undefined; isLoading }` (non-secret only) | stable |
-| `useBbContext()` | `{ projectId: string \| null; threadId: string \| null }`: this is the whole route/thread/project context | stable |
-| `useBbNavigate()` | `toThread` · `toProject` · `toPluginPanel` · `toCompose` · `openUrl` · `experimental_openFilePreview` · `experimental_openFileExternally` · `experimental_openTerminal`; each boolean means "the host accepted", not "the I/O finished" | stable |
+| `useBbContext()` | `{ projectId: string \| null; threadId: string \| null; experimental_pluginPanel }`: this is the whole route/thread/project context; `experimental_pluginPanel` names the plugin page on screen, or is null | stable |
+| `useBbNavigate()` | `toThread` · `toProject` · `toPluginPanel` · `toCompose` · `openUrl` · `experimental_openFilePreview` · `experimental_openFileExternally` · `experimental_openTerminal` · `experimental_toSettings` · `experimental_toPluginManagement` · `experimental_threadHref` · `experimental_settingsHref`. `toThread` takes `{ split, messageSeq }` to open a split or reveal one message; each boolean means "the host accepted", not "the I/O finished" | stable |
 | `experimental_useAppPanel()` | the side panel's controller: `openTab` · `toggleTab` · `close` · `getTabs` · `selectTab` · `closeTab`; it replaces `openThreadPanel`, `openFixedTab` and `ctx.openPanel` | `experimental_` |
 | `experimental_usePanelTabs()` | `{ open, selectedKey, tabs }`: every open tab, bb's and other plugins', in the tab strip's order | `experimental_` |
 | `experimental_useTabVisible()` | `boolean`: true while the calling tab is selected and the side panel is open | `experimental_` |
 | `experimental_useFixedTabTarget(tab)` | `{ sequence, target, clear() } \| null` | `experimental_` |
 | `useComposer()` | see below: draft writes, locking, mentions, submit, selection | stable |
 | `useComposers()` | every composer on screen that composer customizations mount in, oldest first | stable |
-| `useComposerView()` | `{ scope, layout: "expanded"\|"compact"\|"zen", draft:{text,isEmpty,attachmentCount}, run:{isRunning,isSubmitting} }` | stable |
+| `experimental_useActiveComposer()` | the focused surface's active composer or null, for overlays and plugin pages | `experimental_` |
+| `useComposerView()` | `{ scope, layout, draft, run }`; superseded by `useComposer()` and kept for older plugins | stable |
+| `experimental_useThread(threadId)` · `experimental_useEnvironment(id)` | one thread or one environment, kept current: `status` is `loading`, `ready`, `notFound` or `error` | `experimental_` |
+| `experimental_useConversationOutline(threadId, role)` · `experimental_useTimelineViewport()` | a thread's prompts or replies; the messages now in view | `experimental_` |
 | `experimental_useSidebarThreads(options?)` | `{ status, threads, projects, sections }`, which reads the host's cache and realtime subscriptions and costs no extra requests; the list is unbounded in length and object identity is stable, so window the rows | `experimental_` |
 | `experimental_useThreadActions(thread, options?)` | every menu thread action for one thread, bb's first, in menu order; the registrations' `useData` hooks run once for the app | `experimental_` |
-| `experimental_useSidebarThreadActions()` | `open` · `openNewThread` · `setPinned` · `setRead` · `rename` (no dialog) · `archive` (with children) · `requestDelete` (opens bb's confirmation; silent deletion is deliberately absent); superseded by `experimental_useThreadActions` and kept for older plugins | `experimental_` |
+| `experimental_useSidebarThreadActions()` | `open` · `openNewThread` · `setPinned` · `setRead` · `rename` (no dialog) · `archive` (with children) · `requestDelete` (opens bb's confirmation; silent deletion is deliberately absent); superseded by `experimental_useThreadActions` and `experimental_useThreadRequests` and kept for older plugins | `experimental_` |
+| `experimental_useThreadRequests()` | `requestArchive(ids)` · `requestDelete(ids)`: bb's own flows | `experimental_` |
 | `experimental_useSidebarThreadSplit(threadId)` | `{ splitProps, isAvailable, layout }` | `experimental_` |
 | `experimental_useProviders()` | `{ status, providers }`: the host's cached roster, so a plugin does not vendor provider names and icons | `experimental_` |
 | `experimental_useCodeTheme()` | `{ mode, name, theme }`: the real VS Code theme document; take it only if you render code with your own engine (Monaco, CodeMirror), and do not approximate the palette from `--canvas`/`--ink` | `experimental_` |
 | `experimental_useBranches(args)` | `{ branches, remoteBranches, isLoading, refresh() }` | `experimental_` |
 | `experimental_useCheckoutState(args)` | `{ isGit, unborn, detached, dirty, currentBranch, operation }` | `experimental_` |
 | `experimental_useRpcQuery` · `experimental_useRpcKeyedQuery` · `experimental_useRpcMutation` · `experimental_useRpcRefresh` | cached reads and writes over the plugin's own RPC: `{ data, error, isLoading, isFetching, refetch() }` for a query | `experimental_` |
+| `experimental_useCommandShortcut(commandId)` | the shortcut bound to your command, formatted for the platform, or null | `experimental_` |
 
 {/* permalink: app-contract.ts */}
 
-There are no `useTheme`, `useThread`, `useProject` or `useRoute` hooks. `experimental_useSidebarThreadPullRequest` is retired: a plugin-built row draws pull request state with `experimental_ThreadRowMetadata`. `PluginSidebarThreadIndicator` is an already-resolved status kind (`"unread-error" | "waiting-for-input" | "working-draft" | "workflow" | "background-agent" | "background-command" | "plan-mode" | "runtime" | "queued-failed" | "draft" | "unread-success" | "queued-waiting" | "none"`). The SDK gives you no status component: draw your own glyph, and treat an unfamiliar value as `"none"`, because bb adds kinds over time.
+There are no `useTheme`, `useProject` or `useRoute` hooks. `experimental_useSidebarThreadPullRequest` is retired: a plugin-built row draws pull request state with `experimental_ThreadRowMetadata`. `PluginSidebarThreadIndicator` is an already-resolved status kind (`"unread-error" | "waiting-for-input" | "working-draft" | "workflow" | "background-agent" | "background-command" | "plan-mode" | "runtime" | "queued-failed" | "draft" | "unread-success" | "queued-waiting" | "none"`). Draw it with `experimental_ThreadStatusGlyph`, which uses bb's own icons, colors and labels.
 
 ### `useComposer()`: where the writes land
 
@@ -99,26 +119,29 @@ experimental_openPopup · experimental_closePopup
 
 | Export | Props | Stability |
 |---|---|---|
-| `ThreadChat` | `{ threadId, variant?: "full"\|"compact"\|"timeline", layout?: "contained"\|"document", focusRequest?, permissionPolicy?: "inherit"\|"editable", className?, leadingContent?, messageActions? }` | stable |
-| `Markdown` | `{ content, className?, experimental_document?: { threadId, rootPath, target } }` | stable |
+| `ThreadChat` | `{ threadId, variant?: "full"\|"compact"\|"timeline", layout?: "contained"\|"document", focusRequest?, permissionPolicy?: "inherit"\|"editable", className?, leadingContent?, experimental_messageActions? }` | stable |
+| `Markdown` | `{ content, className?, experimental_document?: { threadId, rootPath, target }, experimental_message? }` | stable |
 | `UrlLink` | `{ href }` plus anchor props | stable |
 | `experimental_FileLink` | `{ target: ExperimentalLiveFileTarget, location?: ExperimentalFileLocation \| null }` | `experimental_` |
 | `experimental_NewThreadComposer` | `{ onSubmit, default*…, initialPrompt?, placeholder?, layout?, focusRequest?, draftKey? }` | `experimental_` |
-| `experimental_ProviderModelPicker` | `{ value: { providerId, model, reasoningLevel, serviceTier? }, onChange, routing?, allowProviderChange?, align?, disabled? }` | `experimental_` |
-| `experimental_PermissionModePicker` | `{ providerId, value, onChange, routing?, align? }` | `experimental_` |
+| `experimental_FollowUpComposer` | `{ threadIds, projectId, environmentId, providerId, onSubmit, destination?, executionControls?, … }`: one message to existing threads | `experimental_` |
+| `experimental_ProviderModelPicker` | `{ value: { providerId, model, reasoningLevel, serviceTier? }, onChange, routing?, allowProviderChange?, align?, disabled?, mixed?, className? }` | `experimental_` |
+| `experimental_PermissionModePicker` | `{ providerId, value, onChange, routing?, align?, disabled?, className? }` | `experimental_` |
 | `experimental_BranchPicker` | `{ hostId, projectId, value, onChange, label?, placeholder?, disabled? }` | `experimental_` |
 | `experimental_SourceCode` | `{ content, path, overflow?, highlightedLines?, className? }` | `experimental_` |
 | `experimental_Diff` | `{ patch, path, view?, overflow?, showLineNumbers?, experimental_fullFileContents? }` | `experimental_` |
 | `experimental_FilePreview` | `{ target, renderPreview }`: bb's preview of one live file, with your body in Preview mode for HTML, Markdown and CSV | `experimental_` |
+| `experimental_ThreadInfo` | `{ threadId, … }`: the whole body of the Info tab, for a thread tab of your own | `experimental_` |
+| `experimental_WideBlock` | lets a block in a message grow past the text column | `experimental_` |
 | `experimental_VoiceInputTextarea` | `{ value, onValueChange, onVoiceInputActiveChange? }` plus textarea attributes | `experimental_` |
 | `experimental_Icon` | `name` · `fallback?` (defaults to `Zap`) · `className?` · `style?` · `aria-*` | `experimental_` |
 | `experimental_ProviderIcon` | `{ providerKind, provider: { id, logoUrl?, icon?, strings? }, fallback? (Code), className? }` | `experimental_` |
 
 - Aliasing in JSX is mandatory for `experimental_*` components: JSX reads a lowercase-initial name as an intrinsic element, so `<experimental_Diff />` does not compile. Alias them on import: `import { experimental_Diff as Diff, experimental_FileLink as FileLink } from "@get-bb/plugin-sdk/app"`.
-- `ThreadChat` is a deliberate exception to "the SDK ships no UI kit": the host owns timeline loading, streaming, drafts, send/queue/steer/stop, attachments, execution controls, pending interactions and read marks. Do not proxy thread data through your own RPC. `permissionPolicy: "inherit"` (the default) pins sends to the thread's allowed default and disables the picker, so a plugin surface cannot widen permissions.
+- `ThreadChat` is bb's own chat rather than a piece of a UI kit, which the SDK does not ship. The host owns timeline loading, streaming, drafts, send/queue/steer/stop, attachments, execution controls, pending interactions and read marks. Do not proxy thread data through your own RPC. `permissionPolicy: "inherit"` (the default) pins sends to the thread's allowed default and disables the picker, so a plugin surface cannot widen permissions.
 - `experimental_Diff` takes the shared highlighting worker pool from React context: thread and nav panels have it, homepage and settings sections do not, so code there renders without highlighting rather than breaking.
 - `experimental_NewThreadComposer` allows the selection, but your plugin creates the thread. The draft is cleared once `onSubmit` resolves and kept if it threw. The `default*` props are seeds compared by value on every render: changing any of them after mount re-seeds the whole selection, including what the user has touched.
-- Removed: the old `EmptyState`, `PageBody` and `Spinner` are gone. Write your own; reference implementations are in `plugins/github/components/`.
+- The SDK exports no `EmptyState`, `PageBody` or `Spinner`. Vendor `@bb/empty-state` and `@bb/activity-motion` from bb's registry, and write your own page body.
 
 ## Styling: scoping, shims, tokens
 
@@ -130,13 +153,12 @@ export function pluginScopeRoots(pluginId: string): string {
 // the effective selector:
 // :where([data-bb-plugin=<id>],[data-bb-plugin-root]:not([data-bb-plugin]))
 // :where() keeps the scoping from adding specificity.
-// The host wrapper sets the attributes: PluginSlotMount.tsx renders
-// <div data-bb-plugin-root="" data-bb-plugin={pluginId} className="contents">
+// The host wrapper sets the attributes: PluginSlotMount.tsx spreads
+// pluginRootProps(pluginId) from portal-scope.ts onto its wrapper <div>
 ```
 
 - Only the `@layer utilities` block is rewritten, and each rule gets two branches: the descendant `${scope} ${selector}` and the compound `${scope}${selector}`; with `+`/`~` only the descendant branch remains. A class rule outside the utilities layer fails the build, because it would leak onto the host's page.
-- `@scope` is deliberately not used, because of style-recalc cost in WebKit; the repository rule in `AGENTS.md` names this file directly.
-- bb serves a plugin's stylesheet without the second branch (`dropAnonymousPluginRootScope`), so it matches only that plugin's own UI. An `app.js` that sets `data-bb-plugin-root` without `data-bb-plugin` keeps the slower legacy scope, and the build warns.
+- bb serves a plugin's stylesheet with that scope replaced by one attribute, `data-bb-plugin-scope-<id>` (`keyPluginScopeOnAttribute`), so it matches only that plugin's own UI. An `app.js` that sets `data-bb-plugin-root` without `data-bb-plugin` keeps the slower legacy scope, and the build warns.
 - The plugin's own `app.css` is concatenated after the scoped output and is not scoped.
 - Stylesheet lifetime: `<link rel="stylesheet" data-bb-plugin-css="<id>">` in `document.head`, refcounted with a 1500 ms grace on release, and `usePluginCss` runs in `useInsertionEffect`. This is not an app-wide CSS hook: application-wide palettes are `bb.themes` in the manifest.
 - Colors: the host's Tailwind token classes only (`bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `text-destructive`). No custom `@theme` colors and no hand-written `oklch(...)` or gray literals: the build's Tailwind pass emits utilities for the default theme only, and hard-coded colors break custom palettes. Each mode defines the two anchors `--canvas` and `--ink`, and the remaining neutrals are derived with `color-mix`; you do not need to read them directly.
@@ -149,7 +171,7 @@ export function pluginScopeRoots(pluginId: string): string {
 |---|---|
 | a throw while rendering an additive slot | the crash chip "plugin `<id>` crashed", or your own `crashFallback` |
 | a throw in a replacement slot | a fallback to bb's own component through `crashFallback={<PluginOwnerRenderer />}` |
-| a throw in the thread list or sidebar navigation | bb's UI plus a toast |
+| a throw in the thread list, the composer or the sidebar navigation | bb's own in its place, plus a toast |
 | a `messageDirective` that threw | the directive's source text |
 | the bundle failed to load | `status: "failed"`, the committed generation is deactivated, registrations and CSS are withdrawn |
 | `setup` threw | the previous generation is deactivated, and neither registrations nor CSS are published |
@@ -157,8 +179,12 @@ export function pluginScopeRoots(pluginId: string): string {
 
 {/* permalink: PluginSlotMount.tsx */}
 
-A boundary is keyed as `${pluginId}/${slotKind}/${slotId}[/${instanceId}]`, and a crashed key lands in the module-level map `crashedSlotInstances` together with the slot's reset key. The slot stays dead until the end of the session, until its reset key changes, or until `resetCrashedPluginSlots(pluginId)` clears it on reload. Diagnostics are published as `lastFailure.phase: "load" | "setup" | "mount" | "dispose"`. One plugin's failure cannot stop another's activation. Instead of crashing, every replacement slot has an `Original` bound to that call, so it can delegate without re-entering replacement resolution; `experimental_Original` was a deprecated alias, removed in bb 0.42.
+A boundary is keyed as `${pluginId}/${slotKind}/${slotId}[/${instanceId}]`, and a crashed key lands in the module-level map `crashedSlotInstances` together with the slot's reset key. The slot stays dead until the end of the session, until its reset key changes, or until `resetCrashedPluginSlots(pluginId)` clears it on reload. Diagnostics are published as `lastFailure.phase: "load" | "setup" | "mount" | "dispose"`. One plugin's failure cannot stop another's activation. Instead of crashing, every replacement slot has an `Original` bound to that call, so it can delegate without re-entering replacement resolution.
+
+## Which slot for thread context
+
+To show one piece of context about a thread, such as a pull request, register `app.slots.experimental_threadContextItem({ id, title, group, order?, banner?, card? })`. `banner` draws in the row above the composer, and `card` is `{ row }` or `{ section }` in the thread context card. bb picks one place per pane, so the same thing never shows twice. The narrower slots still work: `experimental_threadContextSegment` is banner-only, and `experimental_threadContextCardRow` and `experimental_threadContextCardSection` are card-only.
 
 ## The slots: one card each
 
-Slot kinds are **additive** (sits next to other plugins and next to bb's own UI), **replacement** (substitutes a bb component and falls back to it on a crash), **exclusive** (one plugin for the whole area) and **host chrome** (the plugin supplies no component and bb draws it).
+Slot kinds are **additive** (sits next to other plugins and next to bb's own UI), **replacement** (substitutes a bb component and falls back to it on a crash), **exclusive** (one plugin for the whole area, picked by the user in Settings → Appearance) and **host chrome** (the plugin supplies no component and bb draws it).

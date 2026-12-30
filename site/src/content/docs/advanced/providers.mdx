@@ -6,12 +6,12 @@ sidebar:
 sourceSection: "s8"
 ---
 
-An agent provider lets a plugin own the agent. It is two halves in one artifact: the declaration on the server and the bridge on the machine. This page also covers the ACP dialects and bridge record mode. The [Agent providers](/surfaces/provider-picker/) and [Provider bridges](/surfaces/provider-bridges/) surfaces list the SDK symbols of each half.
+An agent provider lets a plugin own the agent. It is two halves in one plugin: the declaration on the server and the bridge on the machine. The agent can also run in the server process, with no host entry. This page also covers the ACP dialects and bridge record mode. The [Agent providers](/surfaces/provider-picker/) and [Provider bridges](/surfaces/provider-bridges/) surfaces list the SDK symbols of each half.
 
 | Half | Import | Main names |
 |---|---|---|
 | declaration (server) | `@get-bb/plugin-sdk` | `bb.providers.register(declaration)` → `{ dispose() }` · `PluginProviderDeclaration` |
-| bridge (host) | `@get-bb/plugin-sdk/provider-bridge` | `experimental_defineProviderBridge` · `PROVIDER_BRIDGE_EXPORT_NAME` · `BRIDGE_REQUEST_METHODS` · `BRIDGE_JSON_RPC_ERRORS` · `PROVIDER_BRIDGE_PROTOCOL_VERSION` · `THREAD_DELTA_GRAMMAR_V2`/`V3` · `runBridgeRequest` · `createBridgeIo` · `addTokenUsage` · `experimental_spawnPortableProcess` · `experimental_killPortableProcess` · `experimental_scanSkillFiles` |
+| bridge (host) | `@get-bb/plugin-sdk/provider-bridge` | `experimental_defineProviderBridge` · `PROVIDER_BRIDGE_EXPORT_NAME` · `BRIDGE_REQUEST_METHODS` · `BRIDGE_JSON_RPC_ERRORS` · `PROVIDER_BRIDGE_PROTOCOL_VERSION` · `THREAD_DELTA_GRAMMAR_V2`/`V3` · `runBridgeRequest` · `createBridgeIo` · `addTokenUsage` · `experimental_spawnPortableProcess` · `experimental_killPortableProcess` · `experimental_buildProviderCliEnv` · `experimental_scanSkillFiles` · `experimental_normalizeMcpElicitation` |
 | ACP kit | `…/provider-bridge/acp` | `experimental_acpProviderBridge` · `experimental_acpLaunchSpecSchema` · `experimental_probeAcpAgent` · `experimental_registerAcpDialect` |
 | conformance | `…/provider-bridge/testing` | `experimental_runBridgeConformance` · `experimental_createBridgeJsonRpcTestHarness` · `experimental_captureBridgeJsonRpcOutput` · `experimental_createDeltaAssembler` · `experimental_replayRecording` · `experimental_compareParity` |
 
@@ -37,6 +37,8 @@ const handlers: Record<string, RequestHandler> = {
 export const experimental_providerBridge = experimental_defineProviderBridge({ handleLine, start });
 ```
 
+**Placement.** `experimental_placement` is `"host"` by default: the agent runs in the `bb.host` bridge on the thread's machine. `"server"` runs it in the bb server process through `experimental_serverBridge`, a factory core calls once per registration. Such a thread has no environment and no host, so `bb.agents.configure` receives `null` for both.
+
 **Transport.** Line-delimited JSON-RPC 2.0 over the bridge process's stdin/stdout in both directions; requests and responses are told apart by the presence of `method`, "never on result shape"; the two directions have independent id spaces. Non-protocol stdout is ignored; the bridge must guard its own stdout.
 
 **Grammar.** The assembler speaks only v3 (`[3, 3]`): a bridge whose range does not include 3 (including one that predates the field) is rejected at spawn with a clear error. A handshake fact can only narrow what the declaration announced, never widen it.
@@ -47,28 +49,31 @@ export const experimental_providerBridge = experimental_defineProviderBridge({ h
 
 **recovery.** Typed, never matched by text: `sessionArchived`, `authRequired`, `restartRecommended`, `staleTurn`, `rateLimited`. One payload, two carriers: a hint about a rejected request travels in `error.data.recovery`, an unsolicited one as a `provider/recovery` notification. "Never send both for one event."
 
-**Traps.** The SDK belongs in `dependencies`, not just `devDependencies`; private `@bb/*` is forbidden; importing the bridge module must start nothing (the daemon's bootstrap owns argv, `dataDir`/`tempDir`, the stdin framing and the signals); do not mint `providerThreadId` from a per-process counter; a bridge that spawns children must use `sanitizeInheritedChildProcessEnv`, and `experimental_spawnPortableProcess` in place of `spawn` for a provider executable.
+**MCP servers and forms.** Another plugin can add HTTP MCP servers to a session with `bb.agents.experimental_contributeMcpServers`. The bridge receives them as `mcpServers` on `thread/start`, `thread/resume` and `thread/fork`, but only if its handshake declares `mcpServers: { http: true }`. When an MCP server asks the user for input, `experimental_normalizeMcpElicitation` turns the request into a pending interaction payload, and `experimental_buildMcpElicitationResult` turns the answer into the MCP result. A bridge that stops waiting for an answer sends `notifications/cancelled` with the `requestId`, and bb closes the card.
 
-**Who ships one.** `provider-claude-code`, `provider-codex` (its `plugins/provider-codex/src/bridge/bridge.ts` is "the largest worked example"), `provider-pi`, `provider-acp` (no bridge of its own: it re-exports the ACP kit), and `examples/plugins/echo-provider` ("the smallest").
+**Traps.** The SDK belongs in `dependencies`, not just `devDependencies`; private `@bb/*` is forbidden; importing the bridge module must start nothing (the daemon's bootstrap owns argv, `dataDir`/`tempDir`, the stdin framing and the signals); do not mint `providerThreadId` from a per-process counter; every provider CLI a bridge starts gets its environment from `experimental_buildProviderCliEnv(envVars)` and is launched with `experimental_spawnPortableProcess` in place of `spawn`.
+
+**Who ships one.** `provider-claude-code`, `provider-codex` (its `plugins/provider-codex/src/bridge/bridge.ts` is "the largest worked example"), `provider-pi`, `provider-acp` (no bridge of its own: it re-exports the ACP kit), `bb-harness` (server-placed), and `examples/plugins/echo-provider` ("the smallest").
 
 Reference: `docs/provider-bridge-protocol.md` · `docs/provider-plugin-api.md`.
 
 ## ACP agents and dialects
 
-Five registered dialects, five shipped agents.
+Six registered dialects, six shipped agents.
 
 | provider id | displayName | launch spec |
 |---|---|---|
-| `acp-cursor` | Cursor | `cursor-agent acp` |
 | `acp-opencode` | opencode | `opencode acp` |
 | `acp-omp` | omp | `omp acp` |
 | `acp-grok` | Grok Build | `grok agent stdio` |
 | `acp-hermes-agent` | Hermes Agent | `hermes acp` |
+| `acp-antigravity` | Antigravity | `agy acp` |
+| `acp-fx` | fx | `fx acp` |
 
-The bridge ships five dialects: `acp` (the generic one), `cursor`, `grok`, `omp` and `opencode`. The SDK's own documentation now names all five.
+The bridge ships six dialects: `acp` (the generic one), `grok`, `omp`, `opencode`, `fx` and `antigravity`.
 {/* permalink: provider-bridge-acp.ts */}
 
-Selection is two-stage: an explicit `acpDialect` in the registration's bridge options wins; otherwise `basename(launch.command)` is matched against `DIALECT_IDS_BY_COMMAND`, and anything unknown falls back to the generic dialect. User agents come from the `customAgents` setting, which the official ACP registry also fills (`bb acp add <agent-id>`); they get an `acp-` prefix and the glyph `"Toolbox"`, and all ACP registrations share one family. A plugin adds its own dialect with `experimental_registerAcpDialect({ id, … })`, called at module load in the `bb.host` artifact that re-exports the bridge; a built-in id cannot be replaced, the registry is one per host artifact, and a dialect's hooks are unversioned.
+Selection is two-stage: an explicit `acpDialect` in the registration's bridge options wins; otherwise `basename(launch.command)` is matched against `DIALECT_IDS_BY_COMMAND`, and anything unknown falls back to the generic dialect. User agents come from the `customAgents` setting, which the official ACP registry also fills (`bb acp add <agent-id>`); they get an `acp-` prefix and the glyph `"Toolbox"`, and all ACP registrations share one family. A plugin adds its own dialect with `experimental_registerAcpDialect({ id, … })`, called at module load in the `bb.host` artifact that re-exports the bridge; a built-in id cannot be replaced, the registry is one per host artifact, and a dialect's hooks are unversioned. Set `deferBridgeTools: true` in a dialect whose agent keeps only part of a long MCP tool list: bb then lists the tools marked `experimental_alwaysListed` and serves the rest through `bb_search_tools` and `bb_call_tool`.
 
 ## Bridge record mode
 
